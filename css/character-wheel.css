@@ -356,53 +356,13 @@
   background-size: contain;
 }
 
-.midori-stage-sun {
-  top: 4%;
-  left: 50%;
-  width: min(63%, 52svh);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  background-image: url("../images/midori-stage/sun.webp");
-}
-
-.midori-stage-ivy-left,
-.midori-stage-ivy-right {
-  width: clamp(78px, 32%, 300px);
-  height: 89%;
-}
-
-.midori-stage-ivy-left {
-  top: 8%;
-  left: -1%;
-  background-image: url("../images/midori-stage/ivy-left.webp");
-}
-
-.midori-stage-ivy-right {
-  top: 5%;
-  right: -1%;
-  background-image: url("../images/midori-stage/ivy-right.webp");
-}
-
-.midori-stage-leaves {
-  bottom: 12%;
-  left: 26%;
-  width: 20%;
-  height: 23%;
-  opacity: .83;
-  background-image: url("../images/midori-stage/leaves.webp");
-}
-
-.midori-stage-cat {
-  right: 16%;
-  bottom: 6%;
-  width: 22%;
-  height: 25%;
-  background-image: url("../images/midori-stage/cat.webp");
+.midori-stage-background {
+  inset: 8% 3% 7%;
+  background-image: url("../images/midori-stage/botanical-eclipse.png");
 }
 
 @media (max-width: 520px) {
-  .midori-stage-sun { top: 15%; }
-  .midori-stage-ivy-left, .midori-stage-ivy-right { height: 72%; top: 17%; opacity: .8; }
-  .midori-stage-leaves { left: 13%; }
-  .midori-stage-cat { right: 8%; }
+  .midori-stage-background {
+    inset: 13% 0 10%;
+  }
 }
