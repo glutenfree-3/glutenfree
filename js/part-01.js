@@ -466,7 +466,6 @@ updateCharacterTheme();
 drawCharacterWheel(0);
 document.getElementById('characterPrevious').onclick=()=>stepCharacter(-1);
 document.getElementById('characterNext').onclick=()=>stepCharacter(1);
-document.getElementById('characterInspect').onclick=openCharacter;
 characterDetails.addEventListener('close',()=>characterReturnFocus?.focus());
 window.addEventListener('keydown',event=>{
   if(characterScreen.hidden || location.hash==='#gallery' ||

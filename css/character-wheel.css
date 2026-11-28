@@ -8,15 +8,15 @@
   --character-accent: #c8ff46;
   --print-ink: #15251a;
   --disc: #121813;
-  width: min(100%, 820px);
+  width: min(100%, max(820px, 98svh));
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(280px, 1fr) auto;
+  grid-template-rows: minmax(280px, 1fr);
 }
 
 .character-wheel {
   position: relative;
   isolation: isolate;
-  min-height: clamp(280px, 52svh, 680px);
+  min-height: max(280px, calc(100svh - var(--header-height) - 32px));
   touch-action: pan-y;
 }
 
@@ -29,12 +29,12 @@
 #character .character-slot {
   position: absolute;
   left: calc(50% + var(--orbit-x));
-  top: calc(72% + var(--orbit-y));
+  top: calc(74% + var(--orbit-y));
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   justify-items: center;
-  width: min(42%, 330px);
-  height: 72%;
+  width: 47%;
+  height: 75%;
   padding: 0;
   border: 0;
   background: none;
@@ -85,15 +85,19 @@
 }
 
 .character-wheel-controls {
-  display: grid;
-  grid-template-columns: auto minmax(130px, 210px) auto;
-  justify-content: center;
-  gap: 8px;
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 
 #character .character-wheel-controls button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: clamp(44px, 5vw, 58px);
+  min-height: clamp(44px, 5vw, 58px);
+  pointer-events: auto;
   border-radius: 6px;
   border-color: color-mix(in srgb, var(--character-accent) 57%, #142617);
   color: var(--character-accent);
@@ -107,9 +111,13 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--character-accent) 22%, transparent);
 }
 
-#characterInspect small {
-  display: block;
-  font: 500 .7rem system-ui, sans-serif;
+.character-selection-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 #characterDetails {
