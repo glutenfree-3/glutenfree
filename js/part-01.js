@@ -346,7 +346,7 @@ const charPortrait=document.getElementById('charPortrait');
 const characterWheel=document.getElementById('characterWheel');
 const characterStagePulse=document.getElementById('characterStagePulse');
 const characterPrintLayers=characterWheel.querySelectorAll(
-  '.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right'
+  '.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right, .midori-stage-piece'
 );
 const characterDetails=document.getElementById('characterDetails');
 const characterCurrent=document.getElementById('characterCurrent');
@@ -462,11 +462,15 @@ function updateCharacterTheme(){
   characterCurrent.textContent=name;
   characterScreen.style.setProperty('--character-accent',color);
   characterScreen.dataset.motif=name.toLowerCase();
-  if(reducedCharacterMotion.matches)return;
-  characterPrintLayers.forEach((layer,index)=>{
+  if(characterScreen.hidden || reducedCharacterMotion.matches)return;
+  const visibleLayers=[...characterPrintLayers].filter(layer=>getComputedStyle(layer).display!=='none');
+  visibleLayers.forEach((layer,index)=>{
     layer.getAnimations?.().filter(animation=>animation.id==='character-print-reveal')
       .forEach(animation=>animation.cancel());
-    const reveal=layer.animate?.([{opacity:0},{opacity:getComputedStyle(layer).opacity}],{
+    const reveal=layer.animate?.([
+      {opacity:0,translate:'0 7px'},
+      {opacity:getComputedStyle(layer).opacity,translate:'0 0'}
+    ],{
       duration:440,delay:index*95,easing:'ease-out',fill:'backwards'
     });
     if(reveal)reveal.id='character-print-reveal';
@@ -476,6 +480,9 @@ function updateCharacterTheme(){
 characterSlots[0].button.setAttribute('aria-current','true');
 updateCharacterTheme();
 drawCharacterWheel(0);
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#characters')updateCharacterTheme();
+});
 document.getElementById('characterPrevious').onclick=()=>stepCharacter(-1);
 document.getElementById('characterNext').onclick=()=>stepCharacter(1);
 characterDetails.addEventListener('close',()=>characterReturnFocus?.focus());
