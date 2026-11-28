@@ -345,8 +345,8 @@ window.addEventListener('keydown',e=>{
 const charPortrait=document.getElementById('charPortrait');
 const characterWheel=document.getElementById('characterWheel');
 const characterStagePulse=document.getElementById('characterStagePulse');
-const characterPrintLayers=characterWheel.querySelectorAll(
-  '.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right, .midori-stage-piece'
+const characterPrintLayers=document.querySelectorAll(
+  '#character :is(.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right, .midori-stage-background)'
 );
 const characterDetails=document.getElementById('characterDetails');
 const characterCurrent=document.getElementById('characterCurrent');
