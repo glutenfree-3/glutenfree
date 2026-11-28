@@ -1,7 +1,7 @@
 #pagePanel.charpage {
   background:
-    repeating-radial-gradient(ellipse at 40% 60%, #4f392808 0 .8px, transparent 1px 5px),
-    radial-gradient(ellipse at 50% 35%, #f0e2c8, #cbb798 75%, #a89273);
+    repeating-linear-gradient(124deg, #674f2f09 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 50% 42%, #f4e9d4 0 24%, #dfcba9 65%, #a78966 113%);
 }
 
 #character:not([hidden]) {
@@ -73,15 +73,19 @@
   width: max-content;
   min-width: min(74px, 100%);
   transform: translateX(-50%);
-  padding: 3px;
-  background: #091109e8;
-  border-bottom: 1px solid #53684d;
+  padding: 3px 10px;
+  border-bottom: 1px solid #e7dac48c;
+  background: #1b1716b8;
+  color: #fff6e6;
+  letter-spacing: .06em;
+  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
 }
 
 .character-slot[aria-current] span {
+  background: color-mix(in srgb, var(--print-ink) 34%, #1c1714);
   color: var(--character-accent);
   border-color: var(--character-accent);
-  box-shadow: 0 3px 13px color-mix(in srgb, var(--character-accent) 35%, transparent);
+  padding: 5px 16px;
 }
 
 .character-wheel-controls {
@@ -95,20 +99,23 @@
 }
 
 #character .character-wheel-controls button {
-  min-width: clamp(44px, 5vw, 58px);
-  min-height: clamp(44px, 5vw, 58px);
+  width: clamp(44px, 5vw, 58px);
+  height: clamp(44px, 5vw, 58px);
+  padding: 0;
   pointer-events: auto;
-  border-radius: 6px;
-  border-color: color-mix(in srgb, var(--character-accent) 57%, #142617);
-  color: var(--character-accent);
-  font: 800 1.2rem Oxanium, system-ui, sans-serif;
+  border: 1px solid var(--print-ink);
+  border-radius: 50%;
+  background: #f4e7cfe0;
+  color: var(--print-ink);
+  box-shadow: inset 0 0 0 3px #f4e7cf, inset 0 0 0 4px #52453572, 0 2px 5px #38251530;
+  font: 700 1.3rem Oxanium, system-ui, sans-serif;
 }
 
 #character .character-wheel-controls button:hover,
 #character .character-wheel-controls button:focus-visible {
-  border-color: var(--character-accent);
-  background: color-mix(in srgb, var(--character-accent) 16%, #111b14);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--character-accent) 22%, transparent);
+  color: #fff4df;
+  background: var(--print-ink);
+  box-shadow: inset 0 0 0 3px #f4e7cf;
 }
 
 .character-selection-status {
@@ -261,34 +268,74 @@
   50% { transform: translateY(-4px); }
 }
 
-.character-stage-lights::before,
-.character-stage-lights::after {
+.character-stage-engraving {
   position: absolute;
-  top: 62%;
-  left: 18%;
-  width: 16%;
-  aspect-ratio: 1.7;
+  inset: 1% auto 0 50%;
+  width: min(1440px, calc(100vw - 2 * var(--site-gutter)));
+  transform: translateX(-50%);
+  background-color: var(--print-ink);
+  opacity: .66;
+  mask: url("../images/character-stage-ink.webp") center / 100% 100% no-repeat;
+}
+
+.character-stage-disc {
+  box-shadow:
+    0 0 0 1px var(--print-ink),
+    0 0 0 7px #f1dfc880,
+    0 0 0 8px var(--print-ink),
+    0 0 0 13px #f1dfc880,
+    0 0 0 14px color-mix(in srgb, var(--print-ink) 70%, transparent);
+}
+
+@media (max-width: 620px) {
+  .character-stage-engraving { opacity: .43; }
+}
+
+#character {
+  --motif-art: url("../images/character-ornaments/midori.webp");
+}
+
+#character[data-motif="dai"] { --motif-art: url("../images/character-ornaments/dai.webp"); }
+#character[data-motif="kotobuki"] { --motif-art: url("../images/character-ornaments/kotobuki.webp"); }
+#character[data-motif="sho"] { --motif-art: url("../images/character-ornaments/sho.webp"); }
+#character[data-motif="tsukumo"] { --motif-art: url("../images/character-ornaments/tsukumo.webp"); }
+#character[data-motif="hiiro"] { --motif-art: url("../images/character-ornaments/hiiro.webp"); }
+#character[data-motif="gaku"] { --motif-art: url("../images/character-ornaments/gaku.webp"); }
+
+.character-stage-lights::before {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: min(1420px, calc(100vw - 2 * var(--site-gutter)));
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--character-accent) 20%, transparent), transparent 69%);
   content: "";
-  opacity: .65;
-  background:
-    radial-gradient(ellipse at 22% 66%, var(--print-ink) 0 13%, transparent 14%) 0 0 / 33% 55%,
-    radial-gradient(ellipse at 65% 34%, var(--print-ink) 0 12%, transparent 13%) 0 0 / 38% 52%;
-  transform: rotate(-34deg);
 }
 
-.character-stage-lights::after {
-  right: 18%;
+.character-stage-motif {
+  position: absolute;
+  top: 22%;
+  left: 8%;
+  width: min(28vw, 215px);
+  aspect-ratio: 1;
+  transform: rotate(-17deg);
+  background: color-mix(in srgb, var(--print-ink) 77%, var(--character-accent));
+  opacity: .86;
+  mask: var(--motif-art) center / contain no-repeat;
+}
+
+.character-stage-motif-right {
+  top: 53%;
+  right: 8%;
   left: auto;
-  transform: scaleX(-1) rotate(-34deg);
+  transform: scaleX(-1) rotate(-17deg);
 }
 
-[data-motif="tsukumo"] .character-stage-lights::before,
-[data-motif="tsukumo"] .character-stage-lights::after {
-  background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 6px, var(--print-ink) 7px 8px, transparent 9px 13px);
+.character-stage-engraving {
+  opacity: .78;
 }
 
-[data-motif="gaku"] .character-stage-lights::before,
-[data-motif="gaku"] .character-stage-lights::after {
-  background: repeating-conic-gradient(from -45deg at 50% 90%, var(--print-ink) 0 4deg, transparent 6deg 17deg);
-  mask-image: radial-gradient(ellipse at bottom, black 34%, transparent 72%);
+@media (max-width: 620px) {
+  .character-stage-engraving { opacity: .45; }
+  .character-stage-motif { left: 2%; }
+  .character-stage-motif-right { right: 2%; left: auto; }
 }

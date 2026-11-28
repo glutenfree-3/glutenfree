@@ -345,6 +345,9 @@ window.addEventListener('keydown',e=>{
 const charPortrait=document.getElementById('charPortrait');
 const characterWheel=document.getElementById('characterWheel');
 const characterStagePulse=document.getElementById('characterStagePulse');
+const characterPrintLayers=characterWheel.querySelectorAll(
+  '.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right'
+);
 const characterDetails=document.getElementById('characterDetails');
 const characterCurrent=document.getElementById('characterCurrent');
 const characterRoster=document.getElementById('roster');
@@ -459,6 +462,15 @@ function updateCharacterTheme(){
   characterCurrent.textContent=name;
   characterScreen.style.setProperty('--character-accent',color);
   characterScreen.dataset.motif=name.toLowerCase();
+  if(reducedCharacterMotion.matches)return;
+  characterPrintLayers.forEach((layer,index)=>{
+    layer.getAnimations?.().filter(animation=>animation.id==='character-print-reveal')
+      .forEach(animation=>animation.cancel());
+    const reveal=layer.animate?.([{opacity:0},{opacity:getComputedStyle(layer).opacity}],{
+      duration:440,delay:index*95,easing:'ease-out',fill:'backwards'
+    });
+    if(reveal)reveal.id='character-print-reveal';
+  });
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');
