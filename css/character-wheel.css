@@ -340,29 +340,18 @@
   .character-stage-motif-right { right: 2%; left: auto; }
 }
 
-.midori-stage-piece {
+.midori-stage-background {
   display: none;
 }
 
-[data-motif="midori"] .character-stage-lights > span:not(.midori-stage-piece):not(#characterStagePulse) {
+[data-motif="midori"] .character-stage-lights > span:not(#characterStagePulse) {
   display: none;
 }
 
-[data-motif="midori"] .midori-stage-piece {
+[data-motif="midori"] .midori-stage-background {
   display: block;
   position: absolute;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-
-.midori-stage-background {
-  inset: 8% 3% 7%;
-  background-image: url("../images/midori-stage/botanical-eclipse.png");
-}
-
-@media (max-width: 520px) {
-  .midori-stage-background {
-    inset: 13% 0 10%;
-  }
+  inset: 0;
+  pointer-events: none;
+  background: url("../images/midori-stage/botanical-eclipse.png") center / cover no-repeat;
 }
