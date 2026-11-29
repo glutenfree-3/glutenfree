@@ -165,10 +165,23 @@
   letter-spacing: .22em;
 }
 
+#characterQuote {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px 0 0;
+  padding: 3px 8px;
+  border-inline-start: 2px solid var(--character-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--character-accent) 12%, transparent), transparent);
+  color: #f2f3ed;
+  font: 600 clamp(.85rem, 1.1vw, 1rem)/1.45 system-ui, sans-serif;
+  text-align: start;
+  text-wrap: pretty;
+}
+
 .character-profile {
   position: relative;
   width: min(100%, 33rem);
-  margin-top: clamp(18px, 3vh, 32px);
+  margin-top: clamp(14px, 2.2vh, 24px);
 }
 
 .character-detail-tabs {
