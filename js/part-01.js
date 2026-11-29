@@ -341,12 +341,12 @@ const characterWheel=document.getElementById('characterWheel');
 const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',color:'#c8ff46'},
-  {name:'Dai',color:'#ff9a57'},
-  {name:'Kotobuki',color:'#ffd365'},
-  {name:'Sho',color:'#c4a3ff'},
-  {name:'Tsukumo',color:'#b7dfff'},
-  {name:'Hiiro',color:'#60ead5'},
-  {name:'Gaku',color:'#ff747c'}
+  {name:'Dai',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',color:'#ff9a57'},
+  {name:'Kotobuki',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',color:'#ffd365'},
+  {name:'Sho',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',color:'#c4a3ff'},
+  {name:'Tsukumo',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',color:'#b7dfff'},
+  {name:'Hiiro',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',color:'#60ead5'},
+  {name:'Gaku',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
 const characterProfile=document.getElementById('characterProfile');
@@ -441,7 +441,7 @@ function updateCharacterIntro(){
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
   const text=document.getElementById('characterIntroText');
-  const profile=document.getElementById(profileId??'sampleProfile');
+  const profile=document.getElementById(profileId);
   text.replaceChildren(profile.content.cloneNode(true));
   characterProfile.classList.add('is-revealed');
 }
