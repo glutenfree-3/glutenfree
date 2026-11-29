@@ -1,8 +1,5 @@
 #pagePanel.charpage {
-  background:
-    linear-gradient(#ffffff10 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, #ffffff10 1px, transparent 1px) 0 0 / 24px 24px,
-    #090b0a;
+  background: radial-gradient(ellipse at 70% 50%, #101913, #070a09 72%);
 }
 
 #character:not([hidden]) {
@@ -13,18 +10,6 @@
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(280px, 1fr);
-}
-
-#character::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  clip-path: polygon(45% 0, 100% 0, 100% 100%, 29% 100%);
-  background:
-    radial-gradient(circle, #ffffff21 1px, transparent 1.4px) 0 0 / 8px 8px,
-    linear-gradient(148deg, transparent 45%, var(--character-stripe) 45% 54%, var(--character-accent) 54% 54.5%, transparent 54.5% 76%, var(--character-stripe) 76% 78%, transparent 78%),
-    #111614;
 }
 
 .character-wheel {
@@ -91,7 +76,7 @@
 
 @media (min-width: 901px) {
   #character:not([hidden]) {
-    grid-template-columns: minmax(275px, 30%) minmax(0, 1fr);
+    grid-template-columns: minmax(275px, 39%) minmax(0, 1fr);
     column-gap: clamp(12px, 2vw, 34px);
   }
 
@@ -137,30 +122,54 @@
   padding: 18px clamp(12px, 2vw, 34px);
 }
 
-#characterIntroRoman {
-  width: fit-content;
-  margin: 0 0 8px;
-  padding: 7px 14px 7px 9px;
-  background: #111614;
+#characterRosterPosition {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
   color: var(--character-accent);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  font: 400 .85rem ArchivePixel, monospace;
-  letter-spacing: .14em;
+  font: 700 clamp(.9rem, 1.5vw, 1.2rem) Oxanium, system-ui, sans-serif;
+  letter-spacing: .15em;
+}
+
+.character-roster-position::after {
+  content: "";
+  width: clamp(45px, 9vw, 120px);
+  height: .6em;
+  transform: skewX(-30deg);
+  background: repeating-linear-gradient(90deg, var(--character-stripe) 0 8px, transparent 8px 11px);
 }
 
 #characterIntroName {
-  margin: 0 0 14px;
+  width: fit-content;
+  margin: 0;
   color: #f2f3ed;
-  font: 400 clamp(2.3rem, 4.2vw, 4.8rem)/1.1 "DotGothic16", Oxanium, system-ui, sans-serif;
-  letter-spacing: .025em;
-  text-shadow: .045em .045em 0 var(--character-stripe);
+  font: italic 900 clamp(2.25rem, 5.5vw, 6rem)/.98 Oxanium, system-ui, sans-serif;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  text-shadow: -3px 3px 0 var(--character-stripe);
   overflow-wrap: anywhere;
+}
+
+#characterIntroDisplayName {
+  margin: 10px 0 0;
+  color: #f2f3ed;
+  font: 400 clamp(1.4rem, 2.7vw, 2.6rem)/1.1 DotGothic16, system-ui, sans-serif;
+  letter-spacing: .1em;
+}
+
+#characterIntroRoman {
+  margin: 8px 0 0;
+  color: var(--character-accent);
+  font: 400 .8rem ArchivePixel, monospace;
+  letter-spacing: .22em;
 }
 
 #characterIntroText {
   max-width: 25rem;
-  margin: 0;
-  padding-top: 8px;
+  margin: 22px 0 0;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--character-accent);
   color: #d8dfd9;
   font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.8 "DotGothic16", system-ui, sans-serif;
   letter-spacing: .04em;
@@ -173,7 +182,7 @@
   }
 
   .character-wheel {
-    min-height: max(240px, calc(100svh - var(--header-height) - 172px));
+    min-height: max(240px, calc(100svh - var(--header-height) - 265px));
   }
 
   .character-introduction {
@@ -185,10 +194,72 @@
     text-align: center;
   }
 
-  #character::before {
-    clip-path: polygon(100% 30%, 100% 100%, 0 100%, 0 40%);
-  }
+  #characterIntroName { font-size: clamp(2.4rem, 9vw, 4.5rem); }
 
-  #characterIntroName { margin-bottom: 5px; }
-  #characterIntroText { padding-top: 0; }
+  #characterIntroText {
+    margin-top: 12px;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+
+.character-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(130deg, transparent 0 8px, var(--character-stripe) 8px 12px, transparent 12px 16px) right 3% bottom 7% / 70px 45px;
+  background-repeat: no-repeat;
+}
+
+.character-stage::before,
+.character-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--character-accent);
+  border-radius: 50%;
+}
+
+.character-stage::before {
+  top: 10%;
+  width: min(62%, 51vh);
+  aspect-ratio: 1;
+  outline: 1px dashed var(--character-stripe);
+  outline-offset: 10px;
+  background: radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--character-accent) 12%, transparent));
+  box-shadow: 0 0 18px var(--character-stripe), inset 0 0 10px var(--character-stripe);
+}
+
+.character-stage::after {
+  bottom: 3%;
+  width: min(68%, 420px);
+  height: 9%;
+  background: repeating-conic-gradient(from 1deg, var(--character-stripe) 0 1deg, transparent 1deg 12deg);
+  box-shadow: 0 0 16px var(--character-stripe), inset 0 0 12px var(--character-stripe);
+}
+
+.character-orbit {
+  background:
+    radial-gradient(ellipse at 50% 96%, color-mix(in srgb, var(--character-stripe) 60%, transparent), transparent 62%) bottom / 100% 22% no-repeat;
+}
+
+.character-wheel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 8% 0;
+  height: 28%;
+  transform: perspective(240px) rotateX(46deg);
+  transform-origin: bottom;
+  background:
+    repeating-linear-gradient(90deg, var(--character-stripe) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(0deg, var(--character-stripe) 0 1px, transparent 1px 24px);
+  mask-image: radial-gradient(ellipse at 50% 100%, #000, transparent 72%);
+  opacity: .55;
+  pointer-events: none;
 }
