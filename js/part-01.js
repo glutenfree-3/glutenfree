@@ -428,7 +428,13 @@ function settleCharacterWheel(target){
 
 function updateCharacterIntro(){
   const {name,displayName,roman,intro}=characters[characterSelected];
-  document.getElementById('characterIntroName').textContent=displayName??name;
+  document.getElementById('characterIntroName').textContent=name;
+  const nameLabel=document.getElementById('characterIntroDisplayName');
+  nameLabel.textContent=displayName??'';
+  nameLabel.hidden=!displayName;
+  const current=String(characterSelected+1).padStart(2,'0');
+  const total=String(characters.length).padStart(2,'0');
+  document.getElementById('characterRosterPosition').textContent=current+' / '+total;
   const romanLabel=document.getElementById('characterIntroRoman');
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
