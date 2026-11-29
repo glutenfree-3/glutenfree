@@ -340,7 +340,7 @@ window.addEventListener('keydown',e=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterRoster=document.getElementById('roster');
 const characters=[
-  {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',intro:'無愛想で皮肉屋。面倒くさがりだが、ゲームの腕は抜群。猫には甘い。',color:'#c8ff46'},
+  {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',color:'#c8ff46'},
   {name:'Dai',color:'#ff9a57'},
   {name:'Kotobuki',color:'#ffd365'},
   {name:'Sho',color:'#c4a3ff'},
@@ -429,7 +429,7 @@ function settleCharacterWheel(target){
 }
 
 function updateCharacterIntro(){
-  const {name,displayName,roman,intro}=characters[characterSelected];
+  const {name,displayName,roman,profileId}=characters[characterSelected];
   document.getElementById('characterIntroName').textContent=name;
   const nameLabel=document.getElementById('characterIntroDisplayName');
   nameLabel.textContent=displayName??'';
@@ -441,8 +441,9 @@ function updateCharacterIntro(){
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
   const text=document.getElementById('characterIntroText');
-  text.textContent=intro??'';
-  characterProfile.hidden=!intro;
+  const profile=profileId && document.getElementById(profileId);
+  text.replaceChildren(...(profile ? [profile.content.cloneNode(true)] : []));
+  characterProfile.hidden=!profile;
   characterProfile.classList.add('is-revealed');
 }
 

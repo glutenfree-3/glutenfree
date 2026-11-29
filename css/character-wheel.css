@@ -88,7 +88,7 @@
   .character-introduction {
     grid-column: 1;
     grid-row: 1;
-    align-self: center;
+    align-self: safe center;
   }
 }
 
@@ -110,7 +110,7 @@
 
 @font-face {
   font-family: "DotGothic16";
-  src: url("../fonts/dotgothic16-character.ttf") format("truetype");
+  src: url("../fonts/dotgothic16-character.ttf?v=midori-profile") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -168,7 +168,7 @@
 .character-profile {
   position: relative;
   width: min(100%, 29rem);
-  margin-top: clamp(20px, 4vh, 42px);
+  margin-top: clamp(18px, 3vh, 32px);
 }
 
 .character-profile:not(.is-revealed) {
@@ -193,10 +193,24 @@
   padding: 15px 12px 15px 30px;
   color: #d8dfd9;
   background: linear-gradient(90deg, color-mix(in srgb, var(--character-accent) 8%, transparent), transparent 92%);
-  font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.8 DotGothic16, system-ui, sans-serif;
+  font: 400 clamp(.9rem, 1.12vw, 1.05rem)/1.55 DotGothic16, system-ui, sans-serif;
   letter-spacing: .04em;
   text-align: start;
   text-wrap: pretty;
+}
+
+#characterIntroText p {
+  margin: 0;
+  color: inherit;
+}
+
+#characterIntroText p + p {
+  margin-top: .65em;
+}
+
+#characterIntroText em {
+  color: var(--character-accent);
+  font-style: normal;
 }
 
 #characterIntroText::before {
