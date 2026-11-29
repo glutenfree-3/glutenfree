@@ -167,7 +167,7 @@
 
 .character-profile {
   position: relative;
-  width: min(100%, 29rem);
+  width: min(100%, 33rem);
   margin-top: clamp(18px, 3vh, 32px);
 }
 
@@ -176,25 +176,33 @@
 }
 
 .character-profile-heading {
+  position: relative;
   margin: 0;
+  padding: 8px 0 8px 30px;
   color: #080e09;
   font: italic 800 1rem Oxanium, system-ui, sans-serif;
-
+  letter-spacing: .09em;
   text-align: start;
   background:
-    linear-gradient(120deg, transparent 16px, var(--character-accent) 17px 122px, transparent 123px),
+    linear-gradient(120deg, transparent 10px, var(--character-accent) 11px 137px, transparent 138px),
     linear-gradient(90deg, var(--character-stripe), transparent) center / 100% 1px no-repeat;
-  padding: 8px 0 8px 29px;
+}
+
+.character-profile-heading::after {
+  content: "";
+  position: absolute;
+  inset: 50% 4px auto auto;
+  width: 28px;
+  height: 3px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, var(--character-accent) 0 3px, transparent 3px 10px);
 }
 
 #characterIntroText {
-  position: relative;
-  margin: 0;
-  padding: 15px 12px 15px 30px;
+  padding-block: 10px 0;
   color: #d8dfd9;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--character-accent) 8%, transparent), transparent 92%);
   font: 400 clamp(.9rem, 1.12vw, 1.05rem)/1.55 DotGothic16, system-ui, sans-serif;
-  letter-spacing: .04em;
+  letter-spacing: .025em;
   text-align: start;
   text-wrap: pretty;
 }
@@ -202,26 +210,38 @@
 #characterIntroText p {
   margin: 0;
   color: inherit;
+  padding-inline: 12px 4px;
+}
+
+#characterIntroText p:first-child {
+  position: relative;
+  padding: 7px 8px 9px clamp(32px, 3.5vw, 55px);
+  color: #f2f3ed;
+  font-size: 1.15em;
+  line-height: 1.45;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--character-accent) 10%, transparent), transparent 88%);
+}
+
+#characterIntroText p:first-child::before {
+  content: "";
+  position: absolute;
+  top: .5em;
+  left: 9px;
+  width: clamp(15px, 2vw, 28px);
+  height: 1em;
+  transform: skewX(-30deg);
+  background: linear-gradient(90deg, var(--character-accent) 0 34%, transparent 34% 57%, var(--character-accent) 57%);
+  filter: drop-shadow(0 0 6px var(--character-stripe));
 }
 
 #characterIntroText p + p {
-  margin-top: .65em;
+  padding-block: .45em;
+  border-top: 1px solid color-mix(in srgb, var(--character-accent) 18%, transparent);
 }
 
 #characterIntroText em {
   color: var(--character-accent);
   font-style: normal;
-}
-
-#characterIntroText::before {
-  content: "";
-  position: absolute;
-  top: 1.2em;
-  left: 7px;
-  width: 14px;
-  height: .85em;
-  transform: skewX(-28deg);
-  background: linear-gradient(90deg, var(--character-accent) 0 35%, transparent 35% 58%, var(--character-accent) 58%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -279,8 +299,7 @@
   #characterIntroName { font-size: clamp(2.4rem, 9vw, 4.5rem); }
 
   .character-profile { margin-top: 14px; }
-  #characterIntroText { padding-block: 8px; }
-  #characterIntroText::before { top: .8em; }
+  #characterIntroText { padding-top: 8px; }
 }
 
 
@@ -312,7 +331,7 @@
   outline: 1px dashed var(--character-stripe);
   outline-offset: 10px;
   background: radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--character-accent) 12%, transparent));
-  box-shadow: 0 0 18px var(--character-stripe), inset 0 0 10px var(--character-stripe);
+  box-shadow: 0 0 5px var(--character-accent), 0 0 18px var(--character-stripe), inset 0 0 10px var(--character-stripe);
 }
 
 .character-stage::after {
