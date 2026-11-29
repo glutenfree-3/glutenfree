@@ -349,6 +349,7 @@ const characterPrintLayers=document.querySelectorAll(
   '#character :is(.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right, .midori-stage-background)'
 );
 const characterDetails=document.getElementById('characterDetails');
+const desktopCharacterLayout=matchMedia('(min-width: 901px)');
 const characterCurrent=document.getElementById('characterCurrent');
 const characterRoster=document.getElementById('roster');
 const characters=[
@@ -415,6 +416,7 @@ function selectCharacter(offset){
   const target=anchor+distance;
   characterSelected=destination;
   updateCharacterTheme();
+  if(characterDetails.open)updateCharacterDetails();
   characterSlots.forEach(({button},index)=>{
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
@@ -439,17 +441,22 @@ function selectCharacter(offset){
   wheelFrame=requestAnimationFrame(tick);
 }
 
-function openCharacter(){
-  if(characterDetails.open)return;
-  retroClick();
-  characterReturnFocus=document.activeElement;
+function updateCharacterDetails(){
   const {name}=characters[characterSelected];
   const art=characterSlots[characterSelected].image;
   document.getElementById('characterDetailName').textContent=name;
   document.getElementById('midoriDossier').hidden=characterSelected!==0;
   charPortrait.alt=name+'の立ち絵';
   charPortrait.src=art.hidden && characterSelected===0?visuals[1].src:art.src;
-  characterDetails.showModal();
+}
+
+function openCharacter(){
+  retroClick();
+  if(characterDetails.open)return;
+  characterReturnFocus=document.activeElement;
+  updateCharacterDetails();
+  if(desktopCharacterLayout.matches)characterDetails.show();
+  else characterDetails.showModal();
 }
 
 function stepCharacter(offset){
@@ -487,8 +494,13 @@ document.getElementById('characterPrevious').onclick=()=>stepCharacter(-1);
 document.getElementById('characterNext').onclick=()=>stepCharacter(1);
 characterDetails.addEventListener('close',()=>characterReturnFocus?.focus());
 window.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !event.defaultPrevented && characterDetails.open &&
+     !characterDetails.matches(':modal') && !document.querySelector('dialog:modal')){
+    characterDetails.close();
+    return;
+  }
   if(characterScreen.hidden || location.hash==='#gallery' ||
-     characterDetails.open || welcomeOverlays.some(overlay=>!overlay.hidden) ||
+     document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||
      event.altKey || event.ctrlKey || event.metaKey ||
      !['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
