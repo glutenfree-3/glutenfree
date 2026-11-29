@@ -1,8 +1,7 @@
 body {
   --site-gutter: clamp(14px, 3vw, 52px);
-  --brand-height: clamp(66px, 10vw, 120px);
-  --tab-height: 44px;
-  --header-height: var(--brand-height);
+  --tab-height: 38px;
+  --header-height: 66px;
 }
 
 .site-header {
@@ -11,9 +10,10 @@ body {
   z-index: 940;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2.4vw, 36px);
+  gap: clamp(8px, 1.3vw, 18px);
+  justify-content: flex-start;
   height: var(--header-height);
-  padding-inline: var(--site-gutter);
+  padding-inline: clamp(10px, 1.5vw, 24px);
   background: #090e0b;
   border-bottom: 1px solid #52663b;
 }
@@ -28,15 +28,15 @@ body {
 
 #pageBrand .logo {
   margin: 0;
-  font-size: clamp(25px, 5.6vw, 78px);
+  font-size: clamp(25px, 3.25vw, 42px);
   white-space: nowrap;
 }
 
 .page-tabs {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
   height: var(--tab-height);
   overflow-x: auto;
@@ -46,7 +46,7 @@ body {
 .page-tabs a {
   display: grid;
   align-items: center;
-  padding-inline: clamp(8px, 1.1vw, 18px);
+  padding-inline: clamp(8px, .85vw, 14px);
   color: #e0efd8;
   font-size: .875rem;
   font-weight: 700;
@@ -526,5 +526,35 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
   #character .chargrid {
     grid-template-columns: minmax(0, 1.2fr) minmax(310px, 1fr);
+  }
+}
+
+
+.site-header .mini-player {
+  min-height: 0;
+  padding-block: 3px;
+  gap: 3px;
+}
+
+.site-header .mini-player button {
+  min-height: 24px;
+}
+
+@media (max-width: 680px) {
+  body {
+    --header-height: 98px;
+    --tab-height: 32px;
+  }
+
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+  }
+
+  .page-tabs {
+    flex: 0 0 var(--tab-height);
+    max-width: 100%;
   }
 }
