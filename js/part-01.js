@@ -340,13 +340,13 @@ window.addEventListener('keydown',e=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterRoster=document.getElementById('roster');
 const characters=[
-  {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
-  {name:'Dai',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
-  {name:'Kotobuki',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:'#ffd365'},
-  {name:'Sho',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
-  {name:'Tsukumo',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',role:'雨を司る神',weapon:'蛇腹剣',color:'#b7dfff'},
-  {name:'Hiiro',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
-  {name:'Gaku',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
+  {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
+  {name:'Dai',quote:'「おっ、俺か？ よろしくな！」',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
+  {name:'Kotobuki',quote:'「おや、私をお選びになるとは。物好きですねぇ。」',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:'#ffd365'},
+  {name:'Sho',quote:'「えへへ、見る目あるじゃん！」',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
+  {name:'Tsukumo',quote:'「せっかくだし、少し話していかないかい？」',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',role:'雨を司る神',weapon:'蛇腹剣',color:'#b7dfff'},
+  {name:'Hiiro',quote:'「わてが君のヒーローになるで〜！」',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
+  {name:'Gaku',quote:'「なんちゃあ心配いらん。わしに任せちょけ！」',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
 const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
@@ -452,7 +452,7 @@ function settleCharacterWheel(target){
 }
 
 function updateCharacterIntro(){
-  const {name,displayName,roman,profileId,role,weapon}=characters[characterSelected];
+  const {name,displayName,roman,profileId,role,weapon,quote}=characters[characterSelected];
   document.getElementById('characterIntroName').textContent=name;
   const nameLabel=document.getElementById('characterIntroDisplayName');
   nameLabel.textContent=displayName??'';
@@ -463,6 +463,7 @@ function updateCharacterIntro(){
   const romanLabel=document.getElementById('characterIntroRoman');
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
+  document.getElementById('characterQuote').textContent=quote;
   document.getElementById('characterRole').textContent=role;
   document.getElementById('characterWeaponName').textContent=weapon??'未設定';
   const text=document.getElementById('characterIntroText');
