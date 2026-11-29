@@ -349,7 +349,6 @@ const characters=[
   {name:'Gaku',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
-const characterProfile=document.getElementById('characterProfile');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -398,9 +397,9 @@ function selectCharacter(offset){
   const distance=clockwise>count/2?clockwise-count:clockwise;
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
-  characterProfile.classList.remove('is-revealed');
   characterSelected=destination;
   updateCharacterTheme();
+  updateCharacterIntro();
   characterSlots.forEach(({button},index)=>{
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
@@ -414,7 +413,6 @@ function settleCharacterWheel(target){
   if(reducedCharacterMotion.matches || from===target){
     wheelTurn=target;
     drawCharacterWheel(wheelTurn);
-    updateCharacterIntro();
     return;
   }
   const start=performance.now();
@@ -423,7 +421,6 @@ function settleCharacterWheel(target){
     wheelTurn=from+(target-from)*(1-Math.pow(1-progress,3));
     drawCharacterWheel(wheelTurn);
     if(progress<1)wheelFrame=requestAnimationFrame(tick);
-    else updateCharacterIntro();
   };
   wheelFrame=requestAnimationFrame(tick);
 }
@@ -442,8 +439,10 @@ function updateCharacterIntro(){
   romanLabel.hidden=!roman;
   const text=document.getElementById('characterIntroText');
   const profile=document.getElementById(profileId);
-  text.replaceChildren(profile.content.cloneNode(true));
-  characterProfile.classList.add('is-revealed');
+  const scan=document.createElement('span');
+  scan.className='character-profile-scan';
+  scan.setAttribute('aria-hidden','true');
+  text.replaceChildren(profile.content.cloneNode(true),scan);
 }
 
 function stepCharacter(offset){

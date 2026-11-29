@@ -171,10 +171,6 @@
   margin-top: clamp(18px, 3vh, 32px);
 }
 
-.character-profile:not(.is-revealed) {
-  visibility: hidden;
-}
-
 .character-profile-heading {
   position: relative;
   margin: 0;
@@ -200,6 +196,7 @@
 }
 
 #characterIntroText {
+  position: relative;
   padding: 10px 13px 9px 10px;
   color: #d8dfd9;
   background:
@@ -255,35 +252,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .character-profile.is-revealed .character-profile-heading {
-    animation: character-profile-wipe .28s cubic-bezier(.2, .7, .2, 1) both;
-  }
-
-  .character-profile.is-revealed #characterIntroText {
-    animation: character-profile-panel-wipe .3s .16s steps(7, end) both;
-  }
-
-  .character-profile.is-revealed::after {
-    content: "";
+  .character-profile-scan {
     position: absolute;
-    z-index: 1;
-    inset: 34px auto 0 0;
+    inset: 0 auto 0 0;
     width: 2px;
     background: var(--character-accent);
-    box-shadow: 0 0 10px var(--character-accent);
+    box-shadow: 0 0 8px var(--character-stripe);
     pointer-events: none;
-    animation: character-profile-scan .3s .16s linear both;
+    animation: character-profile-scan .16s linear both;
   }
-}
-
-@keyframes character-profile-wipe {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
-}
-
-@keyframes character-profile-panel-wipe {
-  from { clip-path: polygon(0 0, 0 0, 0 10px, 0 100%, 0 100%); }
-  to { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 }
 
 @keyframes character-profile-scan {
