@@ -340,15 +340,41 @@ window.addEventListener('keydown',e=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterRoster=document.getElementById('roster');
 const characters=[
-  {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',color:'#c8ff46'},
-  {name:'Dai',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',color:'#ff9a57'},
-  {name:'Kotobuki',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',color:'#ffd365'},
-  {name:'Sho',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',color:'#c4a3ff'},
-  {name:'Tsukumo',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',color:'#b7dfff'},
-  {name:'Hiiro',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',color:'#60ead5'},
-  {name:'Gaku',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',color:'#ff747c'}
+  {name:'Midori',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
+  {name:'Dai',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
+  {name:'Kotobuki',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:'#ffd365'},
+  {name:'Sho',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
+  {name:'Tsukumo',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',role:'雨を司る神',weapon:'蛇腹剣',color:'#b7dfff'},
+  {name:'Hiiro',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
+  {name:'Gaku',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
+const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
+const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+
+function activateCharacterDetailTab(index){
+  characterDetailTabs.forEach((tab,tabIndex)=>{
+    const active=index===tabIndex;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex=active?0:-1;
+    characterDetailPanels[tabIndex].hidden=!active;
+  });
+  retroClick();
+}
+
+characterDetailTabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>activateCharacterDetailTab(index));
+  tab.addEventListener('keydown',event=>{
+    const count=characterDetailTabs.length;
+    const destinations={ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1};
+    if(!Object.hasOwn(destinations,event.key))return;
+    event.preventDefault();
+    event.stopPropagation();
+    const destination=destinations[event.key];
+    activateCharacterDetailTab(destination);
+    characterDetailTabs[destination].focus();
+  });
+});
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -426,7 +452,7 @@ function settleCharacterWheel(target){
 }
 
 function updateCharacterIntro(){
-  const {name,displayName,roman,profileId}=characters[characterSelected];
+  const {name,displayName,roman,profileId,role,weapon}=characters[characterSelected];
   document.getElementById('characterIntroName').textContent=name;
   const nameLabel=document.getElementById('characterIntroDisplayName');
   nameLabel.textContent=displayName??'';
@@ -437,6 +463,8 @@ function updateCharacterIntro(){
   const romanLabel=document.getElementById('characterIntroRoman');
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
+  document.getElementById('characterRole').textContent=role;
+  document.getElementById('characterWeaponName').textContent=weapon??'未設定';
   const text=document.getElementById('characterIntroText');
   const profile=document.getElementById(profileId);
   const scan=document.createElement('span');

@@ -171,31 +171,47 @@
   margin-top: clamp(18px, 3vh, 32px);
 }
 
-.character-profile-heading {
-  position: relative;
+.character-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+#character .character-detail-tabs button {
   margin: 0;
-  padding: 8px 0 8px 30px;
+  padding: 8px 2px;
+  min-height: 40px;
+  border: 0;
+  color: #e2ebe3;
+  background: var(--character-stripe);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  font: italic 800 clamp(.75rem, 1.5vw, 1rem) Oxanium, system-ui, sans-serif;
+}
+
+#character .character-detail-tabs button[aria-selected="true"] {
   color: #080e09;
-  font: italic 800 1rem Oxanium, system-ui, sans-serif;
-  letter-spacing: .09em;
-  text-align: start;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 3px, #080e0926 3px 4px) 17px center / 100px 64% no-repeat,
-    linear-gradient(120deg, transparent 10px, var(--character-accent) 11px 137px, transparent 138px),
-    linear-gradient(90deg, var(--character-stripe), transparent) center / 100% 1px no-repeat;
+  background: var(--character-accent);
 }
 
-.character-profile-heading::after {
-  content: "";
-  position: absolute;
-  inset: 50% 4px auto auto;
-  width: 28px;
-  height: 3px;
-  transform: translateY(-50%);
-  background: repeating-linear-gradient(90deg, var(--character-accent) 0 3px, transparent 3px 10px);
+#character .character-detail-tabs button:focus-visible {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
-#characterIntroText {
+.character-detail-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 4px;
+  font-family: system-ui, sans-serif;
+}
+
+.character-detail-panel dt { color: var(--character-accent); }
+.character-detail-panel dd { margin: 0; }
+
+.character-detail-panel {
   position: relative;
   padding: 10px 13px 9px 10px;
   color: #d8dfd9;
