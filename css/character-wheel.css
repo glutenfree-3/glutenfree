@@ -96,23 +96,43 @@
 }
 
 #character .character-wheel-controls button {
-  width: clamp(44px, 5vw, 58px);
-  height: clamp(44px, 5vw, 58px);
+  --chevron-angle: 45deg;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5vw, 62px);
+  height: 48px;
   padding: 0;
   pointer-events: auto;
-  border: 1px solid var(--print-ink);
-  border-radius: 50%;
-  background: #f4e7cfe0;
-  color: var(--print-ink);
-  box-shadow: inset 0 0 0 3px #f4e7cf, inset 0 0 0 4px #52453572, 0 2px 5px #38251530;
-  font: 700 1.3rem Oxanium, system-ui, sans-serif;
+  border: 1px solid color-mix(in srgb, var(--character-accent) 45%, #14201b);
+  background: #101915e8;
+  color: var(--character-accent);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+#character #characterPrevious {
+  --chevron-angle: 225deg;
+}
+
+.character-wheel-controls button::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(var(--chevron-angle));
 }
 
 #character .character-wheel-controls button:hover,
 #character .character-wheel-controls button:focus-visible {
-  color: #fff4df;
-  background: var(--print-ink);
-  box-shadow: inset 0 0 0 3px #f4e7cf;
+  border-color: var(--character-accent);
+  background: color-mix(in srgb, var(--character-accent) 18%, #101915);
+  box-shadow: inset 0 -2px var(--character-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #character .character-wheel-controls button {
+    transition: background-color .18s, border-color .18s, box-shadow .18s;
+  }
 }
 
 .character-selection-status {

@@ -363,7 +363,7 @@ let characterSelected=0;
 let wheelTurn=0;
 let wheelFrame;
 let characterReturnFocus;
-let swipeStart;
+let characterDrag;
 let suppressCharacterClickUntil=0;
 
 const characterSlots=characters.map(({name},index)=>{
@@ -406,9 +406,7 @@ function selectCharacter(offset){
   if(destination===characterSelected)return;
   const clockwise=(destination-characterSelected+count)%count;
   const distance=clockwise>count/2?clockwise-count:clockwise;
-  cancelAnimationFrame(wheelFrame);
-  const from=wheelTurn;
-  const anchor=characterSelected+Math.round((from-characterSelected)/count)*count;
+  const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
   characterSelected=destination;
   updateCharacterTheme();
@@ -417,7 +415,13 @@ function selectCharacter(offset){
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
   });
-  if(reducedCharacterMotion.matches){
+  settleCharacterWheel(target);
+}
+
+function settleCharacterWheel(target){
+  cancelAnimationFrame(wheelFrame);
+  const from=wheelTurn;
+  if(reducedCharacterMotion.matches || from===target){
     wheelTurn=target;
     drawCharacterWheel(wheelTurn);
     return;
@@ -481,15 +485,51 @@ window.addEventListener('keydown',event=>{
   event.preventDefault();
   stepCharacter(event.key==='ArrowLeft'?-1:1);
 });
-characterWheel.addEventListener('touchstart',event=>{swipeStart=event.touches[0]?.clientX;},{passive:true});
-characterWheel.addEventListener('touchend',event=>{
-  if(swipeStart===undefined || !event.changedTouches.length)return;
-  const distance=event.changedTouches[0].clientX-swipeStart;
-  swipeStart=undefined;
-  if(Math.abs(distance)<35)return;
-  suppressCharacterClickUntil=performance.now()+450;
-  stepCharacter(distance>0?-1:1);
+characterWheel.addEventListener('touchstart',event=>{
+  if(characterDrag || event.touches.length!==1 || event.target.closest('.character-wheel-controls'))return;
+  const {identifier,clientX,clientY}=event.touches[0];
+  characterDrag={identifier,clientX,clientY,horizontal:false};
 },{passive:true});
+
+characterWheel.addEventListener('touchmove',event=>{
+  if(!characterDrag || event.touches.length!==1)return;
+  const touch=event.touches[0];
+  if(touch.identifier!==characterDrag.identifier)return;
+  const dx=touch.clientX-characterDrag.clientX;
+  const dy=touch.clientY-characterDrag.clientY;
+  if(!characterDrag.horizontal){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    if(Math.abs(dy)>=Math.abs(dx)){characterDrag=undefined;return;}
+    characterDrag.horizontal=true;
+    characterDrag.from=wheelTurn;
+    characterDrag.stride=Math.max(80,Math.min(165,characterWheel.clientWidth*.23));
+    cancelAnimationFrame(wheelFrame);
+  }
+  if(reducedCharacterMotion.matches)return;
+  const offset=Math.max(-.9,Math.min(.9,-dx/characterDrag.stride));
+  wheelTurn=characterDrag.from+offset;
+  drawCharacterWheel(wheelTurn);
+},{passive:true});
+
+function finishCharacterDrag(event){
+  if(!characterDrag)return;
+  const touch=[...event.changedTouches].find(item=>item.identifier===characterDrag.identifier);
+  if(!touch)return;
+  const drag=characterDrag;
+  characterDrag=undefined;
+  if(!drag.horizontal)return;
+  suppressCharacterClickUntil=performance.now()+450;
+  const dx=touch.clientX-drag.clientX;
+  if(event.type==='touchend' && Math.abs(dx)>=drag.stride*.4){
+    stepCharacter(dx>0?-1:1);
+    return;
+  }
+  const count=characters.length;
+  settleCharacterWheel(characterSelected+Math.round((wheelTurn-characterSelected)/count)*count);
+}
+
+characterWheel.addEventListener('touchend',finishCharacterDrag,{passive:true});
+characterWheel.addEventListener('touchcancel',finishCharacterDrag,{passive:true});
 
 let typing, hits=0, unlocked=false;const talk=document.getElementById('charTalk');function say(line){clearInterval(typing);talk.textContent='';let j=0;typing=setInterval(()=>{talk.textContent=line.slice(0,++j);if(j>=line.length)clearInterval(typing)},35)}
 const profile='<p>雨水 翠（あまみ みどり）</p><p>AGE / 28　HEIGHT / 178 cm<br>所属 / 異祓士・第二弟子</p><p>無愛想で皮肉屋。面倒くさがりだが、ゲームの腕は抜群。猫には甘い。</p>';
