@@ -63,28 +63,6 @@
   filter: drop-shadow(0 0 11px color-mix(in srgb, var(--character-accent) 65%, transparent));
 }
 
-.character-slot span {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: max-content;
-  min-width: min(74px, 100%);
-  transform: translateX(-50%);
-  padding: 3px 10px;
-  border-bottom: 1px solid #e7dac48c;
-  background: #1b1716b8;
-  color: #fff6e6;
-  letter-spacing: .06em;
-  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
-}
-
-.character-slot[aria-current] span {
-  background: color-mix(in srgb, var(--print-ink) 34%, #1c1714);
-  color: var(--character-accent);
-  border-color: var(--character-accent);
-  padding: 5px 16px;
-}
-
 .character-wheel-controls {
   position: absolute;
   inset: 50% 0 auto;
