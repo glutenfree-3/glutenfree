@@ -441,9 +441,8 @@ function updateCharacterIntro(){
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
   const text=document.getElementById('characterIntroText');
-  const profile=profileId && document.getElementById(profileId);
-  text.replaceChildren(...(profile ? [profile.content.cloneNode(true)] : []));
-  characterProfile.hidden=!profile;
+  const profile=document.getElementById(profileId??'sampleProfile');
+  text.replaceChildren(profile.content.cloneNode(true));
   characterProfile.classList.add('is-revealed');
 }
 
