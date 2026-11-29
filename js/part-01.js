@@ -349,6 +349,7 @@ const characters=[
   {name:'Gaku',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
+const characterProfile=document.getElementById('characterProfile');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -397,6 +398,7 @@ function selectCharacter(offset){
   const distance=clockwise>count/2?clockwise-count:clockwise;
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
+  characterProfile.classList.remove('is-revealed');
   characterSelected=destination;
   updateCharacterTheme();
   characterSlots.forEach(({button},index)=>{
@@ -440,7 +442,8 @@ function updateCharacterIntro(){
   romanLabel.hidden=!roman;
   const text=document.getElementById('characterIntroText');
   text.textContent=intro??'';
-  text.hidden=!intro;
+  characterProfile.hidden=!intro;
+  characterProfile.classList.add('is-revealed');
 }
 
 function stepCharacter(offset){

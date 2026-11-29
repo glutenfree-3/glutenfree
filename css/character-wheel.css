@@ -165,15 +165,83 @@
   letter-spacing: .22em;
 }
 
+.character-profile {
+  position: relative;
+  width: min(100%, 29rem);
+  margin-top: clamp(20px, 4vh, 42px);
+}
+
+.character-profile:not(.is-revealed) {
+  visibility: hidden;
+}
+
+.character-profile-heading {
+  margin: 0;
+  color: #080e09;
+  font: italic 800 1rem Oxanium, system-ui, sans-serif;
+
+  text-align: start;
+  background:
+    linear-gradient(120deg, transparent 16px, var(--character-accent) 17px 122px, transparent 123px),
+    linear-gradient(90deg, var(--character-stripe), transparent) center / 100% 1px no-repeat;
+  padding: 8px 0 8px 29px;
+}
+
 #characterIntroText {
-  max-width: 25rem;
-  margin: 22px 0 0;
-  padding-inline-start: 16px;
-  border-inline-start: 3px solid var(--character-accent);
+  position: relative;
+  margin: 0;
+  padding: 15px 12px 15px 30px;
   color: #d8dfd9;
-  font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.8 "DotGothic16", system-ui, sans-serif;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--character-accent) 8%, transparent), transparent 92%);
+  font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.8 DotGothic16, system-ui, sans-serif;
   letter-spacing: .04em;
+  text-align: start;
   text-wrap: pretty;
+}
+
+#characterIntroText::before {
+  content: "";
+  position: absolute;
+  top: 1.2em;
+  left: 7px;
+  width: 14px;
+  height: .85em;
+  transform: skewX(-28deg);
+  background: linear-gradient(90deg, var(--character-accent) 0 35%, transparent 35% 58%, var(--character-accent) 58%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .character-profile.is-revealed .character-profile-heading {
+    animation: character-profile-wipe .28s cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  .character-profile.is-revealed #characterIntroText {
+    animation: character-profile-wipe .3s .16s steps(7, end) both;
+  }
+
+  .character-profile.is-revealed::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 34px auto 0 0;
+    width: 2px;
+    background: var(--character-accent);
+    box-shadow: 0 0 10px var(--character-accent);
+    pointer-events: none;
+    animation: character-profile-scan .3s .16s linear both;
+  }
+}
+
+@keyframes character-profile-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes character-profile-scan {
+  0% { left: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: calc(100% - 2px); opacity: 0; }
 }
 
 @media (max-width: 900px) {
@@ -196,11 +264,9 @@
 
   #characterIntroName { font-size: clamp(2.4rem, 9vw, 4.5rem); }
 
-  #characterIntroText {
-    margin-top: 12px;
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
+  .character-profile { margin-top: 14px; }
+  #characterIntroText { padding-block: 8px; }
+  #characterIntroText::before { top: .8em; }
 }
 
 
