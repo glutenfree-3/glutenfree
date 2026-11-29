@@ -485,42 +485,41 @@ window.addEventListener('keydown',event=>{
   event.preventDefault();
   stepCharacter(event.key==='ArrowLeft'?-1:1);
 });
-characterWheel.addEventListener('touchstart',event=>{
-  if(characterDrag || event.touches.length!==1 || event.target.closest('.character-wheel-controls'))return;
-  const {identifier,clientX,clientY}=event.touches[0];
-  characterDrag={identifier,clientX,clientY,horizontal:false};
-},{passive:true});
+characterWheel.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary || event.button!==0 || event.target.closest('.character-wheel-controls'))return;
+  const {pointerId,clientX,clientY}=event;
+  characterDrag={pointerId,clientX,clientY,horizontal:false};
+});
 
-characterWheel.addEventListener('touchmove',event=>{
-  if(!characterDrag || event.touches.length!==1)return;
-  const touch=event.touches[0];
-  if(touch.identifier!==characterDrag.identifier)return;
-  const dx=touch.clientX-characterDrag.clientX;
-  const dy=touch.clientY-characterDrag.clientY;
+characterWheel.addEventListener('pointermove',event=>{
+  if(!characterDrag || event.pointerId!==characterDrag.pointerId)return;
+  const dx=event.clientX-characterDrag.clientX;
+  const dy=event.clientY-characterDrag.clientY;
   if(!characterDrag.horizontal){
     if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
     if(Math.abs(dy)>=Math.abs(dx)){characterDrag=undefined;return;}
     characterDrag.horizontal=true;
     characterDrag.from=wheelTurn;
     characterDrag.stride=Math.max(80,Math.min(165,characterWheel.clientWidth*.23));
+    characterWheel.setPointerCapture(event.pointerId);
+    characterWheel.classList.add('is-dragging');
     cancelAnimationFrame(wheelFrame);
   }
   if(reducedCharacterMotion.matches)return;
   const offset=Math.max(-.9,Math.min(.9,-dx/characterDrag.stride));
   wheelTurn=characterDrag.from+offset;
   drawCharacterWheel(wheelTurn);
-},{passive:true});
+});
 
 function finishCharacterDrag(event){
-  if(!characterDrag)return;
-  const touch=[...event.changedTouches].find(item=>item.identifier===characterDrag.identifier);
-  if(!touch)return;
+  if(!characterDrag || event.pointerId!==characterDrag.pointerId)return;
   const drag=characterDrag;
   characterDrag=undefined;
   if(!drag.horizontal)return;
+  characterWheel.classList.remove('is-dragging');
   suppressCharacterClickUntil=performance.now()+450;
-  const dx=touch.clientX-drag.clientX;
-  if(event.type==='touchend' && Math.abs(dx)>=drag.stride*.4){
+  const dx=event.clientX-drag.clientX;
+  if(event.type==='pointerup' && Math.abs(dx)>=drag.stride*.4){
     stepCharacter(dx>0?-1:1);
     return;
   }
@@ -528,8 +527,14 @@ function finishCharacterDrag(event){
   settleCharacterWheel(characterSelected+Math.round((wheelTurn-characterSelected)/count)*count);
 }
 
-characterWheel.addEventListener('touchend',finishCharacterDrag,{passive:true});
-characterWheel.addEventListener('touchcancel',finishCharacterDrag,{passive:true});
+characterWheel.addEventListener('pointerup',finishCharacterDrag);
+characterWheel.addEventListener('pointercancel',finishCharacterDrag);
+characterWheel.addEventListener('lostpointercapture',event=>{
+  if(event.target===characterWheel)finishCharacterDrag(event);
+});
+characterWheel.addEventListener('pointerleave',event=>{
+  if(characterDrag && !characterDrag.horizontal)finishCharacterDrag(event);
+});
 
 let typing, hits=0, unlocked=false;const talk=document.getElementById('charTalk');function say(line){clearInterval(typing);talk.textContent='';let j=0;typing=setInterval(()=>{talk.textContent=line.slice(0,++j);if(j>=line.length)clearInterval(typing)},35)}
 const profile='<p>雨水 翠（あまみ みどり）</p><p>AGE / 28　HEIGHT / 178 cm<br>所属 / 異祓士・第二弟子</p><p>無愛想で皮肉屋。面倒くさがりだが、ゲームの腕は抜群。猫には甘い。</p>';

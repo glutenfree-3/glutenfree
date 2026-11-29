@@ -259,3 +259,19 @@
     width: 100%;
   }
 }
+
+.character-wheel {
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .character-wheel,
+  #character .character-slot {
+    cursor: grab;
+  }
+
+  .character-wheel.is-dragging,
+  #character .character-wheel.is-dragging .character-slot {
+    cursor: grabbing;
+  }
+}
