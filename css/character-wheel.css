@@ -184,6 +184,7 @@
   letter-spacing: .09em;
   text-align: start;
   background:
+    repeating-linear-gradient(0deg, transparent 0 3px, #080e0926 3px 4px) 17px center / 100px 64% no-repeat,
     linear-gradient(120deg, transparent 10px, var(--character-accent) 11px 137px, transparent 138px),
     linear-gradient(90deg, var(--character-stripe), transparent) center / 100% 1px no-repeat;
 }
@@ -199,12 +200,20 @@
 }
 
 #characterIntroText {
-  padding-block: 10px 0;
+  padding: 10px 13px 9px 10px;
   color: #d8dfd9;
+  background:
+    linear-gradient(var(--character-accent), var(--character-stripe)) left top / 1px 38px no-repeat,
+    linear-gradient(90deg, var(--character-accent), transparent) left top / 62px 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--character-accent)) right bottom / 56px 1px no-repeat,
+    linear-gradient(135deg, transparent 50%, var(--character-accent) 51%) right bottom / 10px 10px no-repeat,
+    repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 4px),
+    linear-gradient(115deg, color-mix(in srgb, var(--character-accent) 9%, #080e0b), #080e0b 75%);
   font: 400 clamp(.9rem, 1.12vw, 1.05rem)/1.55 DotGothic16, system-ui, sans-serif;
   letter-spacing: .025em;
   text-align: start;
   text-wrap: pretty;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
 #characterIntroText p {
@@ -250,7 +259,7 @@
   }
 
   .character-profile.is-revealed #characterIntroText {
-    animation: character-profile-wipe .3s .16s steps(7, end) both;
+    animation: character-profile-panel-wipe .3s .16s steps(7, end) both;
   }
 
   .character-profile.is-revealed::after {
@@ -269,6 +278,11 @@
 @keyframes character-profile-wipe {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
+}
+
+@keyframes character-profile-panel-wipe {
+  from { clip-path: polygon(0 0, 0 0, 0 10px, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 }
 
 @keyframes character-profile-scan {
