@@ -344,10 +344,6 @@ window.addEventListener('keydown',e=>{
 
 const charPortrait=document.getElementById('charPortrait');
 const characterWheel=document.getElementById('characterWheel');
-const characterStagePulse=document.getElementById('characterStagePulse');
-const characterPrintLayers=document.querySelectorAll(
-  '#character :is(.character-stage-disc, .character-stage-ornament, .character-stage-motif-left, .character-stage-motif-right, .midori-stage-background)'
-);
 const characterDetails=document.getElementById('characterDetails');
 const desktopCharacterLayout=matchMedia('(min-width: 901px)');
 const characterCurrent=document.getElementById('characterCurrent');
@@ -426,11 +422,6 @@ function selectCharacter(offset){
     drawCharacterWheel(wheelTurn);
     return;
   }
-  characterStagePulse.getAnimations?.().forEach(animation=>animation.cancel());
-  characterStagePulse.animate?.([
-    {opacity:.8,transform:'scale(.6)'},
-    {opacity:0,transform:'scale(1.42)'}
-  ],{duration:570,easing:'cubic-bezier(.16,1,.3,1)'});
   const start=performance.now();
   const tick=now=>{
     const progress=Math.min(1,(now-start)/380);
@@ -469,27 +460,11 @@ function updateCharacterTheme(){
   characterCurrent.textContent=name;
   characterScreen.style.setProperty('--character-accent',color);
   characterScreen.dataset.motif=name.toLowerCase();
-  if(characterScreen.hidden || reducedCharacterMotion.matches)return;
-  const visibleLayers=[...characterPrintLayers].filter(layer=>getComputedStyle(layer).display!=='none');
-  visibleLayers.forEach((layer,index)=>{
-    layer.getAnimations?.().filter(animation=>animation.id==='character-print-reveal')
-      .forEach(animation=>animation.cancel());
-    const reveal=layer.animate?.([
-      {opacity:0,translate:'0 7px'},
-      {opacity:getComputedStyle(layer).opacity,translate:'0 0'}
-    ],{
-      duration:440,delay:index*95,easing:'ease-out',fill:'backwards'
-    });
-    if(reveal)reveal.id='character-print-reveal';
-  });
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');
 updateCharacterTheme();
 drawCharacterWheel(0);
-window.addEventListener('hashchange',()=>{
-  if(location.hash==='#characters')updateCharacterTheme();
-});
 document.getElementById('characterPrevious').onclick=()=>stepCharacter(-1);
 document.getElementById('characterNext').onclick=()=>stepCharacter(1);
 characterDetails.addEventListener('close',()=>characterReturnFocus?.focus());

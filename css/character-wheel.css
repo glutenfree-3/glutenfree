@@ -1,13 +1,10 @@
 #pagePanel.charpage {
-  background:
-    repeating-linear-gradient(124deg, #674f2f09 0 1px, transparent 1px 5px),
-    radial-gradient(ellipse at 50% 42%, #f4e9d4 0 24%, #dfcba9 65%, #a78966 113%);
+  background: #090e0b;
 }
 
 #character:not([hidden]) {
   --character-accent: #c8ff46;
   --print-ink: #15251a;
-  --disc: #121813;
   width: min(100%, max(820px, 98svh));
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(280px, 1fr);
@@ -189,175 +186,21 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-#character[data-motif="dai"] { --print-ink: #a94d1f; --disc: #b04f23; }
-#character[data-motif="kotobuki"] { --print-ink: #815616; --disc: #211c16; }
-#character[data-motif="sho"] { --print-ink: #69378e; --disc: #553078; }
-#character[data-motif="tsukumo"] { --print-ink: #456982; --disc: #182e42; }
-#character[data-motif="hiiro"] { --print-ink: #125c53; --disc: #0e2925; }
-#character[data-motif="gaku"] { --print-ink: #8e1c21; --disc: #67171c; }
-
-.character-stage-lights {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.character-stage-disc,
-.character-stage-ornament {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  width: min(64%, 56svh);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-}
-
-.character-stage-disc {
-  background: radial-gradient(circle at 57% 62%, var(--disc), #131310 95%);
-  box-shadow: 0 0 0 1px var(--print-ink), 0 0 0 5px #f1dfc880, 0 0 0 6px var(--print-ink);
-}
-
-.character-stage-ornament {
-  width: min(76%, 67svh);
-  opacity: .8;
-  background: repeating-conic-gradient(from 10deg, var(--print-ink) 0 1.6deg, transparent 1.9deg 14deg);
-  mask-image: radial-gradient(circle, transparent 55%, black 55.5% 66%, transparent 68%);
-}
-
-[data-motif="dai"] .character-stage-ornament {
-  background: repeating-conic-gradient(from 4deg, #b95521 0 2deg, transparent 2.3deg 9deg);
-  mask-image: radial-gradient(circle, transparent 45%, black 46% 68%, transparent 69%);
-}
-
-[data-motif="kotobuki"] .character-stage-ornament {
-  background: repeating-conic-gradient(from 15deg, #94631c 0 3deg, transparent 3.4deg 15deg);
-  mask-image: repeating-radial-gradient(circle, transparent 0 8%, black 8.5% 9.5%, transparent 10% 12%);
-}
-
-[data-motif="sho"] .character-stage-ornament {
-  background: repeating-conic-gradient(from 20deg,
-    #83799a 0 5deg, #67388e 5deg 9deg, transparent 9deg 24deg);
-  mask-image: radial-gradient(circle, transparent 51%, black 52% 61%, transparent 64%);
-}
-
-[data-motif="tsukumo"] .character-stage-ornament,
-[data-motif="gaku"] .character-stage-ornament {
-  background: repeating-radial-gradient(circle, transparent 0 6px, var(--print-ink) 7px 8px, transparent 9px 14px);
-}
-
-[data-motif="hiiro"] .character-stage-disc {
-  background: radial-gradient(circle at 38% 43%, #d4bfa0 0 52%, var(--disc) 53%);
-}
-
-#characterStagePulse {
-  position: absolute;
-  inset: 45% 19% 12%;
-  opacity: 0;
-  border: 1px solid var(--print-ink);
-  border-radius: 50%;
-  box-shadow: 0 0 24px var(--character-accent);
-}
+#character[data-motif="dai"] { --print-ink: #a94d1f; }
+#character[data-motif="kotobuki"] { --print-ink: #815616; }
+#character[data-motif="sho"] { --print-ink: #69378e; }
+#character[data-motif="tsukumo"] { --print-ink: #456982; }
+#character[data-motif="hiiro"] { --print-ink: #125c53; }
+#character[data-motif="gaku"] { --print-ink: #8e1c21; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .character-stage-ornament { animation: character-print-rotate 64s linear infinite; }
-  .character-slot[aria-current] img { animation: character-stage-idle 3.6s ease-in-out infinite; }
-}
-
-@keyframes character-print-rotate {
-  to { rotate: 1turn; }
+  .character-slot[aria-current] img {
+    animation: character-stage-idle 3.6s ease-in-out infinite;
+  }
 }
 
 @keyframes character-stage-idle {
   50% { transform: translateY(-4px); }
-}
-
-.character-stage-engraving {
-  position: absolute;
-  inset: 1% auto 0 50%;
-  width: min(1440px, calc(100vw - 2 * var(--site-gutter)));
-  transform: translateX(-50%);
-  background-color: var(--print-ink);
-  opacity: .66;
-  mask: url("../images/character-stage-ink.webp") center / 100% 100% no-repeat;
-}
-
-.character-stage-disc {
-  box-shadow:
-    0 0 0 1px var(--print-ink),
-    0 0 0 7px #f1dfc880,
-    0 0 0 8px var(--print-ink),
-    0 0 0 13px #f1dfc880,
-    0 0 0 14px color-mix(in srgb, var(--print-ink) 70%, transparent);
-}
-
-@media (max-width: 620px) {
-  .character-stage-engraving { opacity: .43; }
-}
-
-#character {
-  --motif-art: url("../images/character-ornaments/midori.webp");
-}
-
-#character[data-motif="dai"] { --motif-art: url("../images/character-ornaments/dai.webp"); }
-#character[data-motif="kotobuki"] { --motif-art: url("../images/character-ornaments/kotobuki.webp"); }
-#character[data-motif="sho"] { --motif-art: url("../images/character-ornaments/sho.webp"); }
-#character[data-motif="tsukumo"] { --motif-art: url("../images/character-ornaments/tsukumo.webp"); }
-#character[data-motif="hiiro"] { --motif-art: url("../images/character-ornaments/hiiro.webp"); }
-#character[data-motif="gaku"] { --motif-art: url("../images/character-ornaments/gaku.webp"); }
-
-.character-stage-lights::before {
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: min(1420px, calc(100vw - 2 * var(--site-gutter)));
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--character-accent) 20%, transparent), transparent 69%);
-  content: "";
-}
-
-.character-stage-motif {
-  position: absolute;
-  top: 22%;
-  left: 8%;
-  width: min(28vw, 215px);
-  aspect-ratio: 1;
-  transform: rotate(-17deg);
-  background: color-mix(in srgb, var(--print-ink) 77%, var(--character-accent));
-  opacity: .86;
-  mask: var(--motif-art) center / contain no-repeat;
-}
-
-.character-stage-motif-right {
-  top: 53%;
-  right: 8%;
-  left: auto;
-  transform: scaleX(-1) rotate(-17deg);
-}
-
-.character-stage-engraving {
-  opacity: .78;
-}
-
-@media (max-width: 620px) {
-  .character-stage-engraving { opacity: .45; }
-  .character-stage-motif { left: 2%; }
-  .character-stage-motif-right { right: 2%; left: auto; }
-}
-
-.midori-stage-background {
-  display: none;
-}
-
-[data-motif="midori"] .character-stage-lights > span:not(#characterStagePulse) {
-  display: none;
-}
-
-[data-motif="midori"] .midori-stage-background {
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url("../images/midori-stage/botanical-eclipse.png") center / cover no-repeat;
 }
 
 @media (min-width: 901px) {
@@ -370,11 +213,6 @@
   .character-wheel {
     grid-column: 2;
     grid-row: 1;
-  }
-
-  .character-stage-engraving,
-  .character-stage-lights::before {
-    width: 100%;
   }
 
   #characterDetails[open]:not(:modal) {
