@@ -123,14 +123,13 @@
 }
 
 #characterDetails {
-  width: min(860px, calc(100% - 24px));
+  width: min(560px, calc(100% - 24px));
   max-height: calc(100svh - 24px);
-  padding: 14px;
+  padding: 12px clamp(14px, 2vw, 24px) 18px;
   overflow: auto;
-  border: 1px solid var(--character-accent);
-  border-radius: 12px;
-  background: #101911;
-  color: #e6f9d9;
+  border: 0;
+  background: #101914;
+  color: #eef7ed;
 }
 
 #characterDetails::backdrop {
@@ -140,40 +139,94 @@
 .character-detail-actions {
   display: flex;
   justify-content: end;
-  margin-bottom: 8px;
 }
 
-#characterDetails .character-detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+#characterDetails .character-detail-actions button {
+  background: #17231b;
+  border: 0;
+  font-size: 1.25rem;
 }
 
-#characterDetails .portrait {
-  height: min(64svh, 640px);
-  aspect-ratio: auto;
+.character-detail-nameplate {
+  padding: 7px 24px 8px 12px;
+  margin-bottom: 16px;
+  width: fit-content;
+  max-width: 100%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, #ffffff0b 3px 4px),
+    linear-gradient(110deg, color-mix(in srgb, var(--character-accent) 26%, #101b13), #101b13 88%);
+  border-left: 3px solid var(--character-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+
+#characterDetails #characterDetailRoman {
+  margin: 0;
+  color: var(--character-accent);
+  letter-spacing: .12em;
+  font: 800 .85rem Oxanium, system-ui, sans-serif;
 }
 
 #characterDetailName {
-  color: var(--character-accent);
-  margin: 0 0 8px;
-  font-family: Oxanium, system-ui, sans-serif;
+  margin: 0;
+  color: #f3fcf1;
+  text-shadow: 2px 2px color-mix(in srgb, var(--character-accent) 55%, #223a27);
+  font: 850 clamp(1.9rem, 4vw, 3.8rem)/1.1 Oxanium, system-ui, sans-serif;
 }
 
 #character #midoriDossier[hidden] {
   display: none;
 }
 
-@media (max-width: 620px) {
-  #characterDetails .character-detail-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #characterDetails .portrait {
-    height: 44svh;
-  }
+#characterDetails .charinfo {
+  padding: 8px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
 }
 
+#characterDetails #commandTitle {
+  width: fit-content;
+  margin: 0 0 9px;
+  padding: 4px 14px 3px 8px;
+  border: 0;
+  color: #132013;
+  background: var(--character-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  font: 800 .8rem Oxanium, system-ui, sans-serif;
+}
+
+#characterDetails .character-intro {
+  margin: 0 0 10px;
+  max-width: 24em;
+  color: #eef7ed;
+  font: 650 clamp(1rem, 1.5vw, 1.25rem)/1.75 system-ui, sans-serif;
+}
+
+#characterDetails .character-facts {
+  margin: 0;
+  color: #c4d6bf;
+  font: 500 .875rem/1.6 system-ui, sans-serif;
+}
+
+#characterDetails .commands button,
+#characterDetails #characterArt {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #17231a;
+}
+
+#characterDetails .commands button.on {
+  color: var(--character-accent);
+  box-shadow: inset 0 -2px var(--character-accent);
+}
+
+#characterDetails #characterArt {
+  margin-top: 12px;
+  color: var(--character-accent);
+  font-size: .8rem;
+}
 @media (prefers-reduced-motion: no-preference) {
   .character-slot img { transition: filter .22s ease; }
   #characterDetails[open] { animation: character-detail-in .2s ease-out both; }
@@ -223,19 +276,10 @@
     width: 100%;
     max-height: max(260px, calc(100svh - var(--header-height) - 48px));
     margin: 0;
-    background: #101911f5;
+    background: linear-gradient(110deg, #101911f2, #090e0b00);
   }
 
-  #characterDetails:not(:modal) .character-detail-grid {
-    grid-template-columns: 1fr;
-  }
 
-  #characterDetails:not(:modal) .portrait {
-    grid-row: 2;
-    max-width: 160px;
-    height: 112px;
-    width: 100%;
-  }
 }
 
 .character-wheel {
