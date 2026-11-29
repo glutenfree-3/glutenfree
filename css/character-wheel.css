@@ -210,6 +210,7 @@
     repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 4px),
     linear-gradient(115deg, color-mix(in srgb, var(--character-accent) 9%, #080e0b), #080e0b 75%);
   font: 400 clamp(.9rem, 1.12vw, 1.05rem)/1.55 DotGothic16, system-ui, sans-serif;
+  -webkit-text-stroke: .35px currentColor;
   letter-spacing: .025em;
   text-align: start;
   text-wrap: pretty;
