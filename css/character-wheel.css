@@ -1,12 +1,13 @@
 #pagePanel.charpage {
   background:
-    linear-gradient(#151b1714 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, #151b1714 1px, transparent 1px) 0 0 / 24px 24px,
-    #f2f3ed;
+    linear-gradient(#ffffff10 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #ffffff10 1px, transparent 1px) 0 0 / 24px 24px,
+    #090b0a;
 }
 
 #character:not([hidden]) {
   --character-accent: #c8ff46;
+  --character-stripe: color-mix(in srgb, var(--character-accent) 40%, #111614);
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -21,27 +22,9 @@
   inset: 0;
   clip-path: polygon(45% 0, 100% 0, 100% 100%, 29% 100%);
   background:
-    radial-gradient(circle, #ffffff35 1px, transparent 1.4px) 0 0 / 8px 8px,
-    linear-gradient(148deg, transparent 45%, var(--character-accent) 45% 54%, #f2f3ed 54% 54.5%, transparent 54.5% 76%, var(--character-accent) 76% 78%, transparent 78%),
+    radial-gradient(circle, #ffffff21 1px, transparent 1.4px) 0 0 / 8px 8px,
+    linear-gradient(148deg, transparent 45%, var(--character-stripe) 45% 54%, var(--character-accent) 54% 54.5%, transparent 54.5% 76%, var(--character-stripe) 76% 78%, transparent 78%),
     #111614;
-}
-
-.character-stage-portrait {
-  position: absolute;
-  inset: 0 0 0 24%;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(125deg, transparent 12%, black 40% 73%, transparent 98%);
-}
-
-.character-stage-portrait img {
-  position: absolute;
-  top: -13%;
-  inset-inline-end: -26%;
-  width: 146%;
-  max-width: none;
-  opacity: .48;
-  filter: grayscale(1);
 }
 
 .character-wheel {
@@ -167,10 +150,10 @@
 
 #characterIntroName {
   margin: 0 0 14px;
-  color: #111614;
+  color: #f2f3ed;
   font: 400 clamp(2.3rem, 4.2vw, 4.8rem)/1.1 "DotGothic16", Oxanium, system-ui, sans-serif;
   letter-spacing: .025em;
-  text-shadow: .045em .045em 0 var(--character-accent);
+  text-shadow: .045em .045em 0 var(--character-stripe);
   overflow-wrap: anywhere;
 }
 
@@ -178,7 +161,7 @@
   max-width: 25rem;
   margin: 0;
   padding-top: 8px;
-  color: #19221c;
+  color: #d8dfd9;
   font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.8 "DotGothic16", system-ui, sans-serif;
   letter-spacing: .04em;
   text-wrap: pretty;

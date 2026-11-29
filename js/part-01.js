@@ -375,7 +375,7 @@ const characterSlots=characters.map(({name},index)=>{
     retroClick();
   });
   characterRoster.append(button);
-  return {button,image};
+  return {button};
 });
 
 function drawCharacterWheel(turn){
@@ -428,7 +428,6 @@ function settleCharacterWheel(target){
 
 function updateCharacterIntro(){
   const {name,displayName,roman,intro}=characters[characterSelected];
-  document.getElementById('characterStagePortrait').src=characterSlots[characterSelected].image.src;
   document.getElementById('characterIntroName').textContent=displayName??name;
   const romanLabel=document.getElementById('characterIntroRoman');
   romanLabel.textContent=roman??'';
