@@ -26,12 +26,12 @@
 #character .character-slot {
   position: absolute;
   left: calc(50% + var(--orbit-x));
-  top: calc(74% + var(--orbit-y));
+  top: calc(79% + var(--orbit-y));
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   justify-items: center;
-  width: 47%;
-  height: 75%;
+  width: 52%;
+  height: 68%;
   padding: 0;
   border: 0;
   background: none;
