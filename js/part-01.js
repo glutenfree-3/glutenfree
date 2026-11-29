@@ -376,9 +376,8 @@ const characterSlots=characters.map(({name},index)=>{
   image.alt='';
   image.draggable=false;
   image.addEventListener('error',()=>{image.hidden=true;button.classList.add('missing-art');});
-  const label=document.createElement('span');
-  label.textContent=name;
-  button.append(image,label);
+  button.setAttribute('aria-label',name);
+  button.append(image);
   button.addEventListener('pointerenter',retroHover);
   button.addEventListener('click',()=>{
     if(performance.now()<suppressCharacterClickUntil)return;
