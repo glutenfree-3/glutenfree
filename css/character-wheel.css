@@ -88,7 +88,7 @@
   .character-introduction {
     grid-column: 1;
     grid-row: 1;
-    align-self: safe center;
+    align-self: start;
   }
 }
 
@@ -313,7 +313,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: center;
   }
 
