@@ -37,6 +37,9 @@ const musicBtn=document.getElementById('musicBtn');
 const bgmHint=document.getElementById('bgmHint');
 const sfxToggle=document.getElementById('sfxToggle');
 let sfxEnabled=true;
+const characterVoice=new Audio();
+characterVoice.preload='none';
+characterVoice.volume=.65;
 const lastTrackKey='glutenfree:last-bgm';
 let currentTrack;
 let activated=false;
@@ -235,6 +238,7 @@ const siteBrand=document.querySelector('.brand-cluster');
 const homeBrand=document.getElementById('homeBrand');
 const pageBrand=document.getElementById('pageBrand');
 function navigate(idx,writeHash=true){
+ if(idx!==1 || location.hash==='#gallery')characterVoice.pause();
  resetWelcome();
  const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;document.getElementById("placeholder").hidden=idx===1;
  document.body.classList.toggle("is-home",idx===0);
@@ -397,7 +401,8 @@ const characterSlots=characters.map(({name},index)=>{
   button.addEventListener('pointerenter',retroHover);
   button.addEventListener('click',()=>{
     if(performance.now()<suppressCharacterClickUntil)return;
-    selectCharacter(index-characterSelected);
+    if(index===characterSelected)playCharacterVoice();
+    else selectCharacter(index-characterSelected);
     retroClick();
   });
   characterRoster.append(button);
@@ -424,6 +429,7 @@ function selectCharacter(offset){
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
   characterSelected=destination;
+  playCharacterVoice();
   updateCharacterTheme();
   updateCharacterIntro();
   characterSlots.forEach(({button},index)=>{
@@ -431,6 +437,13 @@ function selectCharacter(offset){
     else button.removeAttribute('aria-current');
   });
   settleCharacterWheel(target);
+}
+
+function playCharacterVoice(){
+  const name=characters[characterSelected].name.toLowerCase();
+  characterVoice.pause();
+  characterVoice.src='audio/characters/'+name+'.mp3';
+  characterVoice.play().catch(()=>{});
 }
 
 function settleCharacterWheel(target){
