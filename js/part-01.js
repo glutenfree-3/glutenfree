@@ -488,6 +488,22 @@ function updateCharacterIntro(){
   text.replaceChildren(profile.content.cloneNode(true),scan);
 }
 
+let characterColorInputs='';
+let lastCharacterColorInput=0;
+
+function recordCharacterDirection(direction){
+  const now=performance.now();
+  if(now-lastCharacterColorInput>1600)characterColorInputs='';
+  lastCharacterColorInput=now;
+  characterColorInputs=(characterColorInputs+direction).slice(-4);
+  if(characterColorInputs==='RRLR'){
+    characterScreen.closest('#pagePanel').classList.toggle('character-ui-inverted');
+    characterColorInputs='';
+  }
+}
+
+window.addEventListener('hashchange',()=>{characterColorInputs='';});
+
 function stepCharacter(offset){
   selectCharacter(offset);
   retroClick();
@@ -508,7 +524,9 @@ window.addEventListener('keydown',event=>{
      event.altKey || event.ctrlKey || event.metaKey ||
      !['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
-  stepCharacter(event.key==='ArrowLeft'?-1:1);
+  const left=event.key==='ArrowLeft';
+  if(!event.repeat)recordCharacterDirection(left?'L':'R');
+  stepCharacter(left?-1:1);
 });
 characterWheel.addEventListener('pointerdown',event=>{
   if(!event.isPrimary || event.button!==0)return;
@@ -545,6 +563,7 @@ function finishCharacterDrag(event){
   suppressCharacterClickUntil=performance.now()+450;
   const dx=event.clientX-drag.clientX;
   if(event.type==='pointerup' && Math.abs(dx)>=drag.stride*.4){
+    recordCharacterDirection(dx>0?'R':'L');
     stepCharacter(dx>0?-1:1);
     return;
   }
