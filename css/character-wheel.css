@@ -165,12 +165,14 @@
   letter-spacing: .22em;
 }
 
-#characterQuote {
+#character #characterQuote {
   width: fit-content;
   max-width: 100%;
   margin: 12px 0 0;
   padding: 3px 8px;
+  border: 0;
   border-inline-start: 2px solid var(--character-accent);
+  cursor: pointer;
   background: linear-gradient(90deg, color-mix(in srgb, var(--character-accent) 12%, transparent), transparent);
   color: #f2f3ed;
   font: 600 clamp(.85rem, 1.1vw, 1rem)/1.45 system-ui, sans-serif;
