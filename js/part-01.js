@@ -401,8 +401,7 @@ const characterSlots=characters.map(({name},index)=>{
   button.addEventListener('pointerenter',retroHover);
   button.addEventListener('click',()=>{
     if(performance.now()<suppressCharacterClickUntil)return;
-    if(index===characterSelected)playCharacterVoice();
-    else selectCharacter(index-characterSelected);
+    selectCharacter(index-characterSelected);
     retroClick();
   });
   characterRoster.append(button);
@@ -429,7 +428,7 @@ function selectCharacter(offset){
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
   characterSelected=destination;
-  playCharacterVoice();
+  characterVoice.pause();
   updateCharacterTheme();
   updateCharacterIntro();
   characterSlots.forEach(({button},index)=>{
@@ -438,6 +437,8 @@ function selectCharacter(offset){
   });
   settleCharacterWheel(target);
 }
+
+document.getElementById('characterQuote').addEventListener('click',playCharacterVoice);
 
 function playCharacterVoice(){
   const name=characters[characterSelected].name.toLowerCase();
