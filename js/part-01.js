@@ -442,7 +442,7 @@ function selectCharacter(offset){
 function playCharacterVoice(){
   const name=characters[characterSelected].name.toLowerCase();
   characterVoice.pause();
-  characterVoice.src='audio/characters/'+name+'.mp3';
+  characterVoice.src='audio/characters/'+name+'.mp3'+(name==='midori'?'?v=2':'');
   characterVoice.play().catch(()=>{});
 }
 
