@@ -344,7 +344,7 @@ window.addEventListener('keydown',e=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterRoster=document.getElementById('roster');
 const characters=[
-  {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'AMAMI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
+  {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
   {name:'Dai',quote:'「おっ、俺か？ よろしくな！がんばるぞ～！」',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
   {name:'Kotobuki',quote:'「おや、私をお選びになるとは。物好きですねぇ。」',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:'#ffd365'},
   {name:'Sho',quote:'「やった～！うれし～♪見る目あるじゃん！」',displayName:'音花 菖',roman:'OTOKA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
