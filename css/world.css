@@ -1,0 +1,119 @@
+#pagePanel.world-page {
+  background: radial-gradient(ellipse at 78% 30%, #152019, #090e0b 69%);
+}
+
+.world-page #pageTitle,
+#worldArchive[hidden],
+.world-chapter[hidden] {
+  display: none;
+}
+
+#worldArchive {
+  --world-accent: #c8ff46;
+  display: grid;
+  grid-template-columns: clamp(150px, 19vw, 240px) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 70px);
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vh, 60px) 0;
+}
+
+.world-tabs {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+#worldArchive .world-tabs button {
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-inline-start: 2px solid #526446;
+  background: #101a14;
+  color: #d9e5d7;
+  text-align: start;
+  font: italic 800 clamp(.8rem, 1.5vw, 1.15rem) Oxanium, sans-serif;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+#worldArchive .world-tabs button[aria-selected="true"] {
+  border-inline-start-color: var(--world-accent);
+  background: linear-gradient(90deg, #30451d, #152318);
+  color: var(--world-accent);
+}
+
+#worldArchive .world-tabs button:focus-visible {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.world-chapter {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding-inline-end: clamp(0px, 4vw, 44px);
+}
+
+.world-chapter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5% 0 auto auto;
+  width: min(43vw, 440px);
+  aspect-ratio: 1;
+  border: 1px solid #c8ff4640;
+  outline: 1px dashed #c8ff4640;
+  outline-offset: -12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 55%, #c8ff4612 70%, transparent 71%),
+    linear-gradient(0deg, transparent 49.8%, #c8ff4633 50%, transparent 50.3%),
+    linear-gradient(90deg, transparent 49.8%, #c8ff4633 50%, transparent 50.3%);
+  opacity: .55;
+  pointer-events: none;
+}
+
+#worldArchive .world-chapter h2 {
+  margin: 0 0 10px;
+  color: var(--world-accent);
+  font: italic 900 clamp(2.1rem, 6vw, 6rem)/1 Oxanium, system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+#worldArchive .world-chapter p {
+  max-width: 41rem;
+  margin: 0 0 .68em;
+  color: #d8e5d9;
+  font: 400 clamp(.91rem, 1.25vw, 1.06rem)/1.7 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+#worldArchive .world-chapter .world-lead {
+  margin-bottom: .75em;
+  padding: .45em .65em;
+  border-inline-start: 3px solid var(--world-accent);
+  background: linear-gradient(90deg, #c8ff461c, transparent 95%);
+  color: #f1f8ed;
+  font-size: clamp(1.08rem, 2.3vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  #worldArchive {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 14px;
+  }
+
+  .world-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    padding-top: 0;
+  }
+
+  #worldArchive .world-tabs button {
+    padding: 8px 6px;
+    min-height: 38px;
+  }
+}

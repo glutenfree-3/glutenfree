@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/arcade-home.css?v=menu-hover">
 <link rel="stylesheet" href="css/site-layout.css?v=compact-tabs">
 <link rel="stylesheet" href="css/character-wheel.css?v=character-color-code">
+<link rel="stylesheet" href="css/world.css?v=1">
 </head>
 <body class="is-home">
 <header class="site-header">
@@ -74,6 +75,63 @@
 <section class="pagepanel" id="pagePanel" hidden>
   <h2 id="pageTitle"></h2>
   <p id="placeholder">COMING SOON</p>
+  <section id="worldArchive" aria-label="世界観" hidden>
+    <div class="world-tabs" role="tablist" aria-label="世界観の章" lang="en">
+      <button type="button" role="tab" id="world-tab-world" aria-controls="world-world" aria-selected="true">WORLD</button>
+      <button type="button" role="tab" id="world-tab-exorcer" aria-controls="world-exorcer" aria-selected="false" tabindex="-1">EXORCER</button>
+      <button type="button" role="tab" id="world-tab-anomaly" aria-controls="world-anomaly" aria-selected="false" tabindex="-1">ANOMALY</button>
+      <button type="button" role="tab" id="world-tab-divinity" aria-controls="world-divinity" aria-selected="false" tabindex="-1">DIVINITY</button>
+      <button type="button" role="tab" id="world-tab-their-days" aria-controls="world-their-days" aria-selected="false" tabindex="-1">THEIR DAYS</button>
+    </div>
+    <article class="world-chapter" id="world-world" role="tabpanel" aria-labelledby="world-tab-world" tabindex="0">
+      <h2 lang="en">WORLD</h2>
+      <p class="world-lead">日常の裏側に、もうひとつの世界がある。</p>
+      <p>人が生き、笑い、愛し、憎む世界。</p>
+      <p>一見、何の変哲もないこの世界には、人の目には映らない存在が潜んでいる。</p>
+      <p>人間の抱く憎悪、嫉妬、悲しみ、執着。<br>行き場を失った負の感情は怨念となり、やがて人に憑き、その心を蝕んでいく。</p>
+      <p>憑かれた者と怨念の意思が重なったとき、それは人の姿を失い、異形の存在へと変貌する。</p>
+      <p>人々の知らないところで、そうした脅威に立ち向かう者たちがいる。</p>
+    </article>
+    <article class="world-chapter" id="world-exorcer" role="tabpanel" aria-labelledby="world-tab-exorcer" tabindex="0" hidden>
+      <h2 lang="en">EXORCER</h2>
+      <p class="world-lead">異祓士（いふつし）</p>
+      <p>通称、エクサー。</p>
+      <p>人に害をなす異質な存在を祓う、特殊な素質を持った者たち。</p>
+      <p>彼らの存在は一般社会には公表されておらず、その活動を知る者はごく一部に限られている。</p>
+      <p>生まれながらにその力を持つ者。<br>ある出来事をきっかけに力が目覚めた者。</p>
+      <p>異なる過去と素質を持ちながら、彼らは人の世に潜む脅威と対峙する。</p>
+      <p>寿与司郎と、その弟子である火縅橙、雨水翠、音花菖もまた、そんな異祓士たちである。</p>
+    </article>
+    <article class="world-chapter" id="world-anomaly" role="tabpanel" aria-labelledby="world-tab-anomaly" tabindex="0" hidden>
+      <h2 lang="en">ANOMALY</h2>
+      <p class="world-lead">ならざるもの</p>
+      <p>人の怨念に起因する異形の存在。</p>
+      <p>人間に取り憑き、その感情や行動に干渉する。</p>
+      <p>憑依された人間と怨念の意思が一致することで、両者は融合し、人ならざる姿へと変貌する。</p>
+      <p>その姿は一様ではなく、黒く歪んだ肉体や、煙のように揺らめく身体を持つ。</p>
+      <p>その根源にあるのは、いつだって人間の感情である。</p>
+    </article>
+    <article class="world-chapter" id="world-divinity" role="tabpanel" aria-labelledby="world-tab-divinity" tabindex="0" hidden>
+      <h2 lang="en">DIVINITY</h2>
+      <p class="world-lead">神々と人ならざる者</p>
+      <p>この世界に存在するのは、人間と怨念だけではない。</p>
+      <p>雨を司る神、月雲。<br>火を司る神、赫空。<br>そして、猫の姿を持つ神使、翡彩。</p>
+      <p>彼らは人間とは異なる理のもとに生き、異なる時間を過ごしている。</p>
+      <p>人間の営みに興味を抱き、ときに手を差し伸べ、ときにその傍らで時を過ごす。</p>
+      <p>神であることと、人を想うこと。</p>
+      <p>その二つは、必ずしも相反するものではない。</p>
+    </article>
+    <article class="world-chapter" id="world-their-days" role="tabpanel" aria-labelledby="world-tab-their-days" tabindex="0" hidden>
+      <h2 lang="en">THEIR DAYS</h2>
+      <p class="world-lead">それぞれの日常</p>
+      <p>戦いに身を置く者も、神として生きる者も、いつも特別な時間を過ごしているわけではない。</p>
+      <p>食卓を囲み、くだらないことで笑い、時には喧嘩をする。</p>
+      <p>好きなものがあり、苦手なものがあり、それぞれに譲れないものがある。</p>
+      <p>人間も、神も、神使も。</p>
+      <p>生きる理は違えど、交わる時間は確かに存在する。</p>
+      <p>これは、そんな七人が生きる世界の物語。</p>
+    </article>
+  </section>
   <div id="character" hidden>
     <section class="character-introduction" aria-labelledby="characterIntroName" aria-live="polite">
       <p id="characterRosterPosition" class="character-roster-position" aria-label="キャラクター番号">01 / 07</p>
@@ -146,6 +204,6 @@
 </section>
 <div id="pageSweep" aria-hidden="true" hidden></div>
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong>OCEAN ARCHIVE</strong><br>▶ ENTER / DEMO</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section><section id="extraWorld" hidden><div class="seaStars"></div><button class="extraBack" id="seaBack">← Extra archive</button><div class="seaContent"><svg class="seaArt" viewBox="0 0 400 420" aria-label="クラゲの仮イラスト"><defs><linearGradient id="seaGlow" x2="0" y2="1"><stop stop-color="#d5f9ff"/><stop offset="1" stop-color="#589cce" stop-opacity=".35"/></linearGradient></defs><circle cx="200" cy="170" r="145" fill="none" stroke="#b9eaff" opacity=".25"/><circle cx="200" cy="170" r="120" fill="none" stroke="#b9eaff" opacity=".4" stroke-dasharray="2 8"/><path d="M80 190Q80 60 200 60T320 190Q290 220 260 190Q230 220 200 190Q170 220 140 190Q110 220 80 190Z" fill="url(#seaGlow)" stroke="#c3f5ff" stroke-width="2"/><g fill="none" stroke="#a9e7ff" stroke-width="2" opacity=".8"><path d="M110 200Q60 250 130 300T110 390M150 200Q210 260 150 310T160 400M200 200Q160 270 220 320T200 405M250 200Q310 250 250 320T260 390M290 200Q240 260 310 320T290 380"/></g></svg><div><p>EXTRA 01 / A WORLD APART</p><h1>Ocean<br>Archive</h1><p>海の底に眠る、もうひとつの物語。</p><p>ZEESH / DEMO SLOT</p><button id="seaTalk">波の音を聴く</button><p id="seaLine" aria-live="polite"></p></div></div><div class="seaFoot">DEMO WORLD / 仮イラスト・仮演出</div></section><div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" autoplay playsinline></audio>
-<script src="js/part-01.js?v=character-color-code"></script>
+<script src="js/part-01.js?v=world-page"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script></body>
 </html>
