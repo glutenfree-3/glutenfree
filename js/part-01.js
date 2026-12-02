@@ -7,6 +7,7 @@ const visuals = [
   {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
 ];
 const tracks = [
+  {src:'music/ghost-protocol.m4a', title:'GHOST PROTOCOL'},
   {src:'music/track-01.m4a', title:'403 Forbidden'},
   {src:'music/track-02.m4a', title:'404 Not Found'},
   {src:'music/track-03.m4a', title:'Double Stack Attack!'},
@@ -53,7 +54,7 @@ function initialTrack(){
   }catch{
     // Playback still works when browser storage is unavailable.
   }
-  return visualIndex;
+  return 0;
 }
 
 function loadTrack(idx){
