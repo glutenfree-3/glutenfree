@@ -49,6 +49,22 @@
   color: #efffe9;
 }
 
+#character .character-slot:focus-visible {
+  outline: none;
+}
+
+#character .character-slot:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: 18px;
+  height: 5px;
+  transform: translateX(-50%);
+  background: var(--character-accent);
+  border: 1px solid #111614;
+  pointer-events: none;
+}
+
 .character-slot img {
   max-width: 100%;
   width: 100%;
