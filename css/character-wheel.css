@@ -1,3 +1,9 @@
+@property --character-backdrop-accent {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #c8ff46;
+}
+
 #pagePanel.charpage {
   background: radial-gradient(ellipse at 70% 50%, #101913, #070a09 72%);
 }
@@ -17,6 +23,30 @@
   isolation: isolate;
   min-height: max(280px, calc(100svh - var(--header-height) - 32px));
   touch-action: pan-y;
+}
+
+.character-wheel::after {
+  --character-backdrop-accent: var(--character-accent);
+  content: "";
+  position: absolute;
+  inset: 2% 0 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #e9f4ed2e 1px, transparent 1.5px) 0 0 / 18px 18px,
+    linear-gradient(155deg,
+      transparent 34%, color-mix(in srgb, var(--character-backdrop-accent) 48%, transparent) 34% 34.5%,
+      transparent 34.5% 37%, color-mix(in srgb, var(--character-backdrop-accent) 24%, transparent) 37% 63%,
+      transparent 63% 66%, color-mix(in srgb, var(--character-backdrop-accent) 30%, transparent) 66% 67%,
+      transparent 67%),
+    radial-gradient(ellipse at 65% 48%, color-mix(in srgb, var(--character-backdrop-accent) 16%, transparent), transparent 70%);
+  mask-image: radial-gradient(ellipse at 62% 48%, #000 26%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .character-wheel::after {
+    transition: --character-backdrop-accent .24s ease-out;
+  }
 }
 
 .character-orbit {
@@ -404,6 +434,7 @@
 
 .character-ui-inverted .character-introduction,
 .character-ui-inverted .character-stage,
-.character-ui-inverted .character-wheel::before {
+.character-ui-inverted .character-wheel::before,
+.character-ui-inverted .character-wheel::after {
   filter: invert(1);
 }
