@@ -8,7 +8,9 @@ body:not(.is-home):has(#pagePanel.world-page) {
   height: auto;
   overflow: visible;
   background:
-    linear-gradient(90deg, #c8ff4608 1px, transparent 1px) center / 64px 100%,
+    radial-gradient(ellipse at 68% 16%, #26391570, transparent 58%),
+    linear-gradient(90deg, #c8ff4608 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(#c8ff4608 1px, transparent 1px) center / 32px 32px,
     #090e0b;
 }
 
@@ -35,19 +37,55 @@ body:not(.is-home):has(#pagePanel.world-page) {
   padding-block: 12px;
 }
 
-.world-index a {
-  padding: 8px 12px;
-  border-inline-start: 1px solid #526446;
-  color: #c5d2c5;
+.world-index a,
+.world-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-inline-start: 2px solid #536943;
+  background: #151e13;
+  color: #d8e5d9;
   text-decoration: none;
-  font: italic 750 clamp(.82rem, 1.5vw, 1.05rem) Oxanium, system-ui, sans-serif;
+  font: italic 800 clamp(.8rem, 1.35vw, 1.05rem) Oxanium, system-ui, sans-serif;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
 }
 
 .world-index a:hover,
-.world-index a:focus-visible {
+.world-index a:focus-visible,
+.world-next:hover,
+.world-next:focus-visible,
+#worldArchive:has(#world-world:target) a[href="#world-world"],
+#worldArchive:has(#world-exorcer:target) .world-index a[href="#world-exorcer"],
+#worldArchive:has(#world-anomaly:target) .world-index a[href="#world-anomaly"] {
   border-color: var(--world-accent);
-  background: linear-gradient(90deg, #c8ff4621, transparent);
+  background: linear-gradient(90deg, #354a1f, #182512);
   color: var(--world-accent);
+}
+
+.world-index a:focus-visible,
+.world-next:focus-visible {
+  text-decoration: underline;
+}
+
+.world-next {
+  width: fit-content;
+  margin-top: 22px;
+  color: var(--world-accent);
+  gap: 16px;
+}
+
+.world-log {
+  --log-line: color-mix(in srgb, var(--chapter-accent) 32%, #111b13);
+  padding: clamp(16px, 3.4vw, 38px);
+  background:
+    linear-gradient(90deg, var(--chapter-accent), transparent) top left / 94px 2px no-repeat,
+    linear-gradient(270deg, var(--chapter-accent), transparent) bottom right / 55px 2px no-repeat,
+    linear-gradient(125deg, #17261bcf, #0d140fcc 72%);
+  border: 1px solid var(--log-line);
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
 }
 
 .world-chapters,
@@ -96,10 +134,11 @@ body:not(.is-home):has(#pagePanel.world-page) {
   display: grid;
   align-items: end;
   min-height: clamp(270px, 42vw, 480px);
-  margin-bottom: clamp(20px, 4vw, 42px);
+  margin-bottom: 10px;
   padding: clamp(16px, 4vw, 45px);
   overflow: hidden;
-  border-bottom: 2px solid var(--world-accent);
+  border: 1px solid #8ca65780;
+  border-bottom: 3px solid var(--world-accent);
   background: #151f15;
   clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
@@ -177,7 +216,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
   }
 
   .world-index a {
-    padding: 8px 5px;
+    padding: 8px 6px;
+    justify-content: center;
   }
 
   #world-world {
