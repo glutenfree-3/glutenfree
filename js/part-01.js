@@ -552,6 +552,9 @@ window.addEventListener('keydown',event=>{
   const left=event.key==='ArrowLeft';
   if(!event.repeat)recordCharacterDirection(left?'L':'R');
   stepCharacter(left?-1:1);
+  if(event.target.closest?.('.character-slot')){
+    characterSlots[characterSelected].button.focus({preventScroll:true});
+  }
 });
 characterWheel.addEventListener('pointerdown',event=>{
   if(!event.isPrimary || event.button!==0)return;

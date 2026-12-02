@@ -162,7 +162,7 @@ body:not(.is-home):has(#pagePanel.world-page) {
   max-width: 42rem;
   margin: 0 0 .82em;
   color: #d8e5d9;
-  font: 400 clamp(1rem, 1.35vw, 1.25rem)/1.85 "World Misaki Gothic", DotGothic16, system-ui, sans-serif;
+  font: 400 clamp(1rem, 1.35vw, 1.25rem)/1.5 "World Misaki Gothic", DotGothic16, system-ui, sans-serif;
   letter-spacing: .035em;
   overflow-wrap: anywhere;
 }
