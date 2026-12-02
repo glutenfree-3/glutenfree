@@ -159,7 +159,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
   max-width: 42rem;
   margin: 0 0 .82em;
   color: #d8e5d9;
-  font: 400 clamp(.95rem, 1.3vw, 1.1rem)/1.8 system-ui, sans-serif;
+  font: 400 clamp(.95rem, 1.3vw, 1.1rem)/1.85 DotGothic16, system-ui, sans-serif;
+  letter-spacing: .035em;
   overflow-wrap: anywhere;
 }
 
@@ -170,8 +171,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
   background: linear-gradient(90deg, color-mix(in srgb, var(--chapter-accent) 11%, transparent), transparent 95%);
   color: #f1f8ed;
   font-size: clamp(1.08rem, 2.2vw, 1.65rem);
-  font-weight: 700;
-  line-height: 1.45;
+  -webkit-text-stroke: .45px currentColor;
+  line-height: 1.5;
 }
 
 @media (max-width: 760px) {
