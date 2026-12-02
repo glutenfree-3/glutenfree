@@ -281,7 +281,10 @@ function route(){
     chapter.scrollIntoView({block:'start'});
     return;
   }
-  const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===hash);
+  const removedWorldChapter=hash==='world-divinity' || hash==='world-their-days';
+  if(removedWorldChapter)history.replaceState(history.state,'','#world');
+  const page=removedWorldChapter?'world':hash;
+  const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===page);
   navigate(Math.max(0,index),false);
   window.scrollTo(0,0);
 }

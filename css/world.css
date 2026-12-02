@@ -90,16 +90,6 @@ body:not(.is-home):has(#pagePanel.world-page) {
   --chapter-pattern: repeating-radial-gradient(ellipse at 75% 30%, transparent 0 9px, var(--chapter-accent) 10px, transparent 12px 17px);
 }
 
-#world-divinity {
-  --chapter-accent: #91dfe2;
-  --chapter-pattern: repeating-conic-gradient(from 15deg, var(--chapter-accent) 0 .7deg, transparent 1deg 15deg);
-}
-
-#world-their-days {
-  --chapter-accent: #f5d895;
-  --chapter-pattern: radial-gradient(circle, var(--chapter-accent) 1px, transparent 1.7px) 0 0 / 12px 12px;
-}
-
 .world-cover {
   position: relative;
   isolation: isolate;
