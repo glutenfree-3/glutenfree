@@ -237,10 +237,41 @@ const pageTabs=[...document.querySelectorAll('.page-tabs a')];
 const siteBrand=document.querySelector('.brand-cluster');
 const homeBrand=document.getElementById('homeBrand');
 const pageBrand=document.getElementById('pageBrand');
+const worldArchive=document.getElementById('worldArchive');
+const worldTabs=[...worldArchive.querySelectorAll('[role="tab"]')];
+const worldPanels=worldTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+
+function selectWorldChapter(index){
+  worldTabs.forEach((tab,tabIndex)=>{
+    const active=index===tabIndex;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex=active?0:-1;
+    worldPanels[tabIndex].hidden=!active;
+  });
+  retroClick();
+}
+
+worldTabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectWorldChapter(index));
+  tab.addEventListener('keydown',event=>{
+    const count=worldTabs.length;
+    const previous=(index+count-1)%count;
+    const next=(index+1)%count;
+    const targets={ArrowLeft:previous,ArrowUp:previous,ArrowRight:next,ArrowDown:next,Home:0,End:count-1};
+    if(!Object.hasOwn(targets,event.key))return;
+    event.preventDefault();
+    const destination=targets[event.key];
+    selectWorldChapter(destination);
+    worldTabs[destination].focus();
+  });
+});
+
 function navigate(idx,writeHash=true){
  if(idx!==1 || location.hash==='#gallery')characterVoice.pause();
  resetWelcome();
- const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;document.getElementById("placeholder").hidden=idx===1;
+ const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;document.getElementById("placeholder").hidden=idx===1 || idx===2;
+ panel.classList.toggle('world-page',idx===2);
+ worldArchive.hidden=idx!==2;
  document.body.classList.toggle("is-home",idx===0);
  const brand=idx===0?homeBrand:pageBrand;
  if(siteBrand.parentElement!==brand)brand.prepend(siteBrand);
