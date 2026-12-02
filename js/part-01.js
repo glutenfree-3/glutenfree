@@ -238,34 +238,6 @@ const siteBrand=document.querySelector('.brand-cluster');
 const homeBrand=document.getElementById('homeBrand');
 const pageBrand=document.getElementById('pageBrand');
 const worldArchive=document.getElementById('worldArchive');
-const worldTabs=[...worldArchive.querySelectorAll('[role="tab"]')];
-const worldPanels=worldTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
-
-function selectWorldChapter(index){
-  worldTabs.forEach((tab,tabIndex)=>{
-    const active=index===tabIndex;
-    tab.setAttribute('aria-selected',String(active));
-    tab.tabIndex=active?0:-1;
-    worldPanels[tabIndex].hidden=!active;
-  });
-  retroClick();
-}
-
-worldTabs.forEach((tab,index)=>{
-  tab.addEventListener('click',()=>selectWorldChapter(index));
-  tab.addEventListener('keydown',event=>{
-    const count=worldTabs.length;
-    const previous=(index+count-1)%count;
-    const next=(index+1)%count;
-    const targets={ArrowLeft:previous,ArrowUp:previous,ArrowRight:next,ArrowDown:next,Home:0,End:count-1};
-    if(!Object.hasOwn(targets,event.key))return;
-    event.preventDefault();
-    const destination=targets[event.key];
-    selectWorldChapter(destination);
-    worldTabs[destination].focus();
-  });
-});
-
 function navigate(idx,writeHash=true){
  if(idx!==1 || location.hash==='#gallery')characterVoice.pause();
  resetWelcome();
@@ -293,7 +265,26 @@ document.getElementById('crtBack').onclick=()=>{retroClick();location.hash='char
 document.getElementById('crtHome').onclick=()=>{retroClick();location.hash='home';};
 
 
-function route(){if(location.hash==='#gallery'){navigate(1,false);showCRT();return;}hideCRT();const i=menuBtns.findIndex(b=>b.dataset.name.toLowerCase()===location.hash.slice(1));navigate(Math.max(0,i),false);}
+function route(){
+  const hash=location.hash.slice(1);
+  if(hash==='gallery'){
+    navigate(1,false);
+    showCRT();
+    window.scrollTo(0,0);
+    return;
+  }
+  hideCRT();
+  const chapter=hash.startsWith('world-')?document.getElementById(hash):null;
+  if(chapter?.matches('.world-chapter')){
+    if(worldArchive.hidden)navigate(2,false);
+    chapter.focus({preventScroll:true});
+    chapter.scrollIntoView({block:'start'});
+    return;
+  }
+  const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===hash);
+  navigate(Math.max(0,index),false);
+  window.scrollTo(0,0);
+}
 const welcomeLights=document.getElementById('welcomeLights');
 const welcomeTrack=tracks.findIndex(track=>track.title==='WELCOME.exe');
 const welcomeOverlays=['extraGate','extraWorld','extraBoot'].map(id=>document.getElementById(id));
@@ -343,7 +334,7 @@ window.addEventListener('keydown',event=>{
   if(welcomeKeys==='welcome')startWelcome();
 });
 
-window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
+window.addEventListener('hashchange',route);
 route();
 for(const link of pageTabs){
   link.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')retroHover();});
