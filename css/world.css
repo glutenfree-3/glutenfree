@@ -60,35 +60,96 @@ body:not(.is-home):has(#pagePanel.world-page) {
   isolation: isolate;
   padding: clamp(32px, 7vh, 76px) 0;
   scroll-margin-top: var(--header-height);
+  --chapter-accent: var(--world-accent);
 }
 
 .world-chapter + .world-chapter {
   border-top: 1px solid #c8ff463b;
 }
 
-.world-chapter::before {
+.world-chapter:not(:first-child)::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 22px 0 auto auto;
-  width: min(28vw, 330px);
+  width: min(35vw, 300px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 18px, #c8ff4625 19px, transparent 20px 28px);
-  mask-image: linear-gradient(140deg, transparent 18%, #000);
+  background: var(--chapter-pattern);
+  mask-image: radial-gradient(ellipse at 65% 36%, #000, transparent 71%);
+  opacity: .32;
   pointer-events: none;
 }
 
-.world-chapter:nth-child(even)::before {
-  border-radius: 0;
+#world-exorcer {
+  --chapter-pattern: repeating-linear-gradient(131deg, transparent 0 15px, var(--chapter-accent) 16px 17px, transparent 18px 28px);
+}
+
+#world-anomaly {
+  --chapter-accent: #f6a279;
+  --chapter-pattern: repeating-radial-gradient(ellipse at 75% 30%, transparent 0 9px, var(--chapter-accent) 10px, transparent 12px 17px);
+}
+
+#world-divinity {
+  --chapter-accent: #91dfe2;
+  --chapter-pattern: repeating-conic-gradient(from 15deg, var(--chapter-accent) 0 .7deg, transparent 1deg 15deg);
+}
+
+#world-their-days {
+  --chapter-accent: #f5d895;
+  --chapter-pattern: radial-gradient(circle, var(--chapter-accent) 1px, transparent 1.7px) 0 0 / 12px 12px;
+}
+
+.world-cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(270px, 42vw, 480px);
+  margin-bottom: clamp(20px, 4vw, 42px);
+  padding: clamp(16px, 4vw, 45px);
+  overflow: hidden;
+  border-bottom: 2px solid var(--world-accent);
+  background: #151f15;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+
+.world-cover img,
+.world-cover::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.world-cover img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 64% 50%;
+}
+
+.world-cover::after {
+  content: "";
+  z-index: -1;
   background:
-    repeating-linear-gradient(130deg, transparent 0 15px, #c8ff461e 16px 17px, transparent 18px 27px);
-  mask-image: linear-gradient(145deg, transparent 34%, #000 70%, transparent);
+    repeating-linear-gradient(0deg, transparent 0 3px, #090e0b22 3px 4px),
+    linear-gradient(90deg, #090e0bbf, transparent 78%),
+    linear-gradient(0deg, #090e0bf5, transparent 72%);
+  pointer-events: none;
+}
+
+#worldArchive .world-cover h2 {
+  font-size: clamp(3rem, 9vw, 8rem);
+}
+
+#worldArchive .world-cover .world-lead {
+  margin-bottom: 0;
+  background: none;
 }
 
 #worldArchive .world-chapter h2 {
   margin: 0 0 16px;
-  color: var(--world-accent);
+  color: var(--chapter-accent);
   font: italic 900 clamp(2.35rem, 6.6vw, 6.6rem)/.98 Oxanium, system-ui, sans-serif;
   letter-spacing: -.035em;
   overflow-wrap: anywhere;
@@ -105,8 +166,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
 #worldArchive .world-chapter .world-lead {
   margin-bottom: 1em;
   padding: .4em .65em;
-  border-inline-start: 3px solid var(--world-accent);
-  background: linear-gradient(90deg, #c8ff461c, transparent 95%);
+  border-inline-start: 3px solid var(--chapter-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--chapter-accent) 11%, transparent), transparent 95%);
   color: #f1f8ed;
   font-size: clamp(1.08rem, 2.2vw, 1.65rem);
   font-weight: 700;
@@ -126,5 +187,9 @@ body:not(.is-home):has(#pagePanel.world-page) {
 
   .world-index a {
     padding: 8px 5px;
+  }
+
+  #world-world {
+    padding-top: 14px;
   }
 }
