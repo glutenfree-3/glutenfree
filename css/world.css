@@ -136,10 +136,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
 .world-chapter::after {
   content: "";
   z-index: -1;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 3px, #090e0b18 3px 4px),
-    linear-gradient(var(--shade-direction), #090e0b20, #090e0b70 43%, #090e0be0 100%),
-    linear-gradient(0deg, #090e0b88, transparent 55%);
+  background: linear-gradient(var(--shade-direction),
+    transparent 12%, #090e0b76 38%, #090e0bc7 56%, #090e0bdc 100%);
 }
 
 .world-title,
@@ -190,8 +188,7 @@ body:not(.is-home):has(#pagePanel.world-page) {
 
 .world-log {
   padding: clamp(14px, 2.2vw, 30px);
-  border-inline-start: 2px solid var(--chapter-accent);
-  background: linear-gradient(115deg, #09100cef, #09100cb8);
+  text-shadow: 0 1px 4px #060a06;
 }
 
 #worldArchive .world-log p {
@@ -226,6 +223,7 @@ body:not(.is-home):has(#pagePanel.world-page) {
 
   .world-chapter,
   #world-exorcer {
+    --shade-direction: 180deg;
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
     padding-top: clamp(26px, 10vw, 68px);
