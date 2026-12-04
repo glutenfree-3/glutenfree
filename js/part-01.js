@@ -483,7 +483,8 @@ const characterSlots=characters.map(({name},index)=>{
   button.type='button';
   button.className='character-slot';
   const image=document.createElement('img');
-  const standingSrc='images/characters/'+name.toLowerCase()+'.png?v=standing-art';
+  const assetName=name.toLowerCase();
+  const standingSrc='images/characters/'+assetName+'.png?v=standing-art';
   image.src=standingSrc;
   const bounds=standingArtBounds[name];
   if(bounds){
@@ -496,6 +497,7 @@ const characterSlots=characters.map(({name},index)=>{
   image.alt='';
   image.draggable=false;
   image.addEventListener('error',()=>{image.hidden=true;button.classList.add('missing-art');});
+  image.addEventListener('load',()=>{image.hidden=false;button.classList.remove('missing-art');});
   button.setAttribute('aria-label',name);
   button.append(image);
   button.addEventListener('pointerenter',retroHover);
@@ -505,14 +507,21 @@ const characterSlots=characters.map(({name},index)=>{
     retroClick();
   });
   characterRoster.append(button);
-  return {button,image,standingSrc};
+  return {button,image,standingSrc,assetName};
 });
 
 function updateCharacterPose(){
   const actionEnabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
-  characterSlots.forEach(({button,image,standingSrc},index)=>{
+  const isSecondPalette=characterScreen.closest('#pagePanel').classList.contains('character-ui-inverted');
+  characterSlots.forEach(({button,image,standingSrc,assetName},index)=>{
     const isAction=actionEnabled && index===characterSelected;
-    const source=isAction?'images/characters/action/'+characters[index].name.toLowerCase()+'.webp':standingSrc;
+    let source=standingSrc;
+    if(isSecondPalette){
+      const pose=isAction?'action':'standing';
+      source='images/characters/2p/'+pose+'/'+assetName+'.webp';
+    }else if(isAction){
+      source='images/characters/action/'+assetName+'.webp';
+    }
     if(image.getAttribute('src')!==source)image.src=source;
     button.classList.toggle('action-pose',isAction);
   });

@@ -176,6 +176,11 @@
   translate: 0 var(--standing-offset, 0%);
 }
 
+.character-ui-inverted .character-slot:not(.action-pose) img {
+  scale: none;
+  translate: none;
+}
+
 .character-slot[aria-current] img {
   opacity: 1;
   filter: drop-shadow(0 0 11px color-mix(in srgb, var(--character-accent) 65%, transparent));
