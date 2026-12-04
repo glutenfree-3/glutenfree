@@ -37,8 +37,7 @@ body:not(.is-home):has(#pagePanel.world-page) {
   padding-block: 12px;
 }
 
-.world-index a,
-.world-next {
+.world-index a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,8 +54,6 @@ body:not(.is-home):has(#pagePanel.world-page) {
 
 .world-index a:hover,
 .world-index a:focus-visible,
-.world-next:hover,
-.world-next:focus-visible,
 #worldArchive:has(#world-world:target) a[href="#world-world"],
 #worldArchive:has(#world-exorcer:target) .world-index a[href="#world-exorcer"],
 #worldArchive:has(#world-anomaly:target) .world-index a[href="#world-anomaly"] {
@@ -65,16 +62,8 @@ body:not(.is-home):has(#pagePanel.world-page) {
   color: var(--world-accent);
 }
 
-.world-index a:focus-visible,
-.world-next:focus-visible {
+.world-index a:focus-visible {
   text-decoration: underline;
-}
-
-.world-next {
-  width: fit-content;
-  margin-top: 22px;
-  color: var(--world-accent);
-  gap: 16px;
 }
 
 .world-chapters {
