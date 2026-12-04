@@ -106,8 +106,6 @@ body:not(.is-home):has(#pagePanel.world-page) {
   grid-area: 1 / 1;
 }
 
-#world-anomaly { --chapter-accent: #f6a279; }
-
 .world-backdrop,
 .world-chapter::after {
   position: absolute;
