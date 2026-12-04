@@ -570,13 +570,13 @@ const characters=[
   {name:'Hiiro',quote:'「わてが君のヒーローになるで〜！」',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
   {name:'Gaku',quote:'「なんちゃあ心配いらん。わしに任せちょけ！」',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
-const galleryCharacterBoxes=document.getElementById('galleryCharacterBoxes');
+const characterColorBoxes=document.getElementById('characterColorBoxes');
 for(const {name,color} of characters){
   const box=document.createElement('span');
-  box.className='gallery-character-box';
+  box.className='character-color-box';
   box.dataset.character=name.toLowerCase();
   box.style.setProperty('--character-color',color);
-  galleryCharacterBoxes.append(box);
+  characterColorBoxes.append(box);
 }
 
 const characterScreen=document.getElementById('character');

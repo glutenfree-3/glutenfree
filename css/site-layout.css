@@ -1,7 +1,7 @@
 body {
   --site-gutter: clamp(14px, 3vw, 52px);
   --tab-height: 38px;
-  --header-height: 66px;
+  --header-height: 86px;
 }
 
 .site-header {
@@ -151,6 +151,21 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 .is-home .site-brand {
   display: grid;
   gap: clamp(6px, 1.2svh, 12px);
+}
+
+.character-color-boxes {
+  display: flex;
+  gap: 4px;
+}
+
+#pageBrand .character-color-boxes {
+  margin-top: 3px;
+}
+
+.character-color-box {
+  inline-size: clamp(9px, .9vw, 12px);
+  aspect-ratio: 1;
+  background: var(--character-color);
 }
 
 .is-home .menu {
@@ -542,7 +557,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
 @media (max-width: 680px) {
   body {
-    --header-height: 98px;
+    --header-height: 118px;
     --tab-height: 32px;
   }
 
