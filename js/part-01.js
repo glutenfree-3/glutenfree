@@ -270,6 +270,10 @@ const galleryArcade=document.getElementById('galleryArcade');
 const galleryArtwork=document.getElementById('galleryArtwork');
 const galleryCaption=document.getElementById('galleryCaption');
 const galleryChannels=document.getElementById('galleryChannels');
+const galleryNeighbors=[
+  [document.getElementById('galleryPrevious'),-1],
+  [document.getElementById('galleryNext'),1]
+];
 let galleryIndex=0;
 const galleryButtons=visuals.map(({src,name,code},index)=>{
   const button=document.createElement('button');
@@ -291,13 +295,24 @@ const galleryButtons=visuals.map(({src,name,code},index)=>{
 });
 
 function showGalleryArtwork(index){
-  galleryIndex=index;
-  const {src,name,code}=visuals[index];
+  galleryIndex=(index+visuals.length)%visuals.length;
+  const {src,name,code}=visuals[galleryIndex];
   galleryArtwork.src=src;
   galleryArtwork.alt=name;
   galleryCaption.textContent='CH '+code+' / '+name;
+  for(const [button,offset] of galleryNeighbors){
+    const adjacent=visuals[(galleryIndex+offset+visuals.length)%visuals.length];
+    button.querySelector('img').src=adjacent.src;
+  }
   galleryButtons.forEach((button,buttonIndex)=>{
-    button.setAttribute('aria-pressed',String(buttonIndex===index));
+    button.setAttribute('aria-pressed',String(buttonIndex===galleryIndex));
+  });
+}
+
+for(const [button,offset] of galleryNeighbors){
+  button.addEventListener('click',()=>{
+    showGalleryArtwork(galleryIndex+offset);
+    retroClick();
   });
 }
 
