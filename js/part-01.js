@@ -472,7 +472,7 @@ const characterSlots=characters.map(({name},index)=>{
   button.type='button';
   button.className='character-slot';
   const image=document.createElement('img');
-  image.src='images/characters/'+name.toLowerCase()+'.png';
+  image.src='images/characters/'+name.toLowerCase()+'.png?v=standing-art';
   image.loading='lazy';
   image.alt='';
   image.draggable=false;
