@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=menu-hover">
 <link rel="stylesheet" href="css/site-layout.css?v=compact-tabs">
-<link rel="stylesheet" href="css/character-wheel.css?v=even-standing-art">
+<link rel="stylesheet" href="css/character-wheel.css?v=inline-names">
 <link rel="stylesheet" href="css/world.css?v=full-gradient">
 <link rel="stylesheet" href="css/media-arcade.css?v=1">
 </head>
@@ -153,8 +153,10 @@
     <section class="character-introduction" aria-labelledby="characterIntroName" aria-live="polite">
       <p id="characterRosterPosition" class="character-roster-position" aria-label="キャラクター番号">01 / 07</p>
       <h2 id="characterIntroName" lang="en">Midori</h2>
-      <p id="characterIntroDisplayName" lang="ja">雨水 翠</p>
-      <p id="characterIntroRoman" lang="en">USUI MIDORI</p>
+      <div class="character-full-name">
+        <p id="characterIntroDisplayName" lang="ja">雨水 翠</p>
+        <p id="characterIntroRoman" lang="en">USUI MIDORI</p>
+      </div>
       <button type="button" id="characterQuote" lang="ja"></button>
       <div class="character-profile" id="characterProfile">
         <div class="character-detail-tabs" role="tablist" aria-label="キャラクター詳細" lang="en">
