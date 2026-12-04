@@ -5,7 +5,7 @@
 }
 
 #pagePanel.charpage {
-  background: radial-gradient(ellipse at 70% 50%, #101913, #070a09 72%);
+  background: radial-gradient(ellipse at 78% 45%, #111214, #070708 68%);
 }
 
 #character:not([hidden]) {
@@ -27,20 +27,24 @@
 
 .character-wheel::after {
   --character-backdrop-accent: var(--character-accent);
+  --backdrop-edge: color-mix(in srgb, var(--character-backdrop-accent) 75%, transparent);
+  --backdrop-field: color-mix(in srgb, var(--character-backdrop-accent) 31%, #09090a);
   content: "";
   position: absolute;
-  inset: 2% 0 0;
+  inset: 2% 0;
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(circle, #e9f4ed2e 1px, transparent 1.5px) 0 0 / 18px 18px,
-    linear-gradient(155deg,
-      transparent 34%, color-mix(in srgb, var(--character-backdrop-accent) 48%, transparent) 34% 34.5%,
-      transparent 34.5% 37%, color-mix(in srgb, var(--character-backdrop-accent) 24%, transparent) 37% 63%,
-      transparent 63% 66%, color-mix(in srgb, var(--character-backdrop-accent) 30%, transparent) 66% 67%,
-      transparent 67%),
-    radial-gradient(ellipse at 65% 48%, color-mix(in srgb, var(--character-backdrop-accent) 16%, transparent), transparent 70%);
-  mask-image: radial-gradient(ellipse at 62% 48%, #000 26%, transparent 75%);
+    repeating-linear-gradient(90deg, transparent 0 23px, #07070845 23px 24px),
+    repeating-linear-gradient(0deg, transparent 0 23px, #07070845 23px 24px),
+    linear-gradient(128deg,
+      transparent 31%, var(--backdrop-edge) 31% 31.3%,
+      transparent 31.3% 34%, var(--backdrop-field) 34% 64%,
+      #080809 64% 65.5%, var(--backdrop-edge) 65.5% 66%,
+      transparent 66%),
+    radial-gradient(ellipse at 70% 48%, color-mix(in srgb, var(--character-backdrop-accent) 18%, transparent), transparent 68%);
+  clip-path: polygon(0 22%, 17% 0, 100% 0, 100% 75%, 80% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
