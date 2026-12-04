@@ -176,6 +176,10 @@
   translate: 0 var(--standing-offset, 0%);
 }
 
+.character-ui-inverted #character {
+  --character-glow: rgb(from var(--character-accent) calc(255 - r) calc(255 - g) calc(255 - b));
+}
+
 .character-ui-inverted .character-slot:not(.action-pose) img {
   scale: none;
   translate: none;
@@ -183,7 +187,7 @@
 
 .character-slot[aria-current] img {
   opacity: 1;
-  filter: drop-shadow(0 0 11px color-mix(in srgb, var(--character-accent) 65%, transparent));
+  filter: drop-shadow(0 0 11px color-mix(in srgb, var(--character-glow, var(--character-accent)) 65%, transparent));
 }
 
 @media (prefers-reduced-motion: no-preference) {
