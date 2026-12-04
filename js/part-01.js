@@ -423,6 +423,7 @@ window.addEventListener('keydown',e=>{
 });
 
 const characterWheel=document.getElementById('characterWheel');
+const characterLine=document.querySelector('.character-connector span');
 const characterPoseToggle=document.getElementById('characterPoseToggle');
 const characterRoster=document.getElementById('roster');
 const characters=[
@@ -546,6 +547,13 @@ function selectCharacter(offset){
   characterSelected=destination;
   characterVoice.pause();
   updateCharacterTheme();
+  if(!reducedCharacterMotion.matches && characterLine.getClientRects().length){
+    characterLine.getAnimations().forEach(animation=>animation.cancel());
+    characterLine.animate([
+      {opacity:1,boxShadow:'0 0 8px currentColor'},
+      {opacity:.38,boxShadow:'0 0 0 transparent'}
+    ],{duration:260,easing:'ease-out'});
+  }
   updateCharacterIntro();
   characterSlots.forEach(({button},index)=>{
     if(index===destination)button.setAttribute('aria-current','true');

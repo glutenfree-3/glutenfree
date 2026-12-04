@@ -18,6 +18,36 @@
   grid-template-rows: minmax(280px, 1fr);
 }
 
+.character-connector {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .character-connector {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 4% 24% 22% 26%;
+    pointer-events: none;
+    background-size: 28px 28px;
+    color: var(--character-accent);
+    mask-image: radial-gradient(ellipse at 59% 44%, #000, transparent 72%);
+    background-image:
+      linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 1px, transparent 1px);
+  }
+
+  .character-connector span {
+    position: absolute;
+    top: 36%;
+    inset-inline: 17% 3%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, currentColor 37%, currentColor 74%, transparent);
+    transform: rotate(-11deg);
+    opacity: .38;
+  }
+}
+
 .character-wheel {
   position: relative;
   isolation: isolate;
@@ -487,6 +517,7 @@
   background: radial-gradient(ellipse at 70% 50%, #efe6ec, #f8f5f6 72%);
 }
 
+.character-ui-inverted .character-connector,
 .character-ui-inverted .character-introduction,
 .character-ui-inverted .character-stage,
 .character-ui-inverted #characterPoseToggle,
