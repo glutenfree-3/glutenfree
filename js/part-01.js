@@ -423,6 +423,7 @@ window.addEventListener('keydown',e=>{
 });
 
 const characterWheel=document.getElementById('characterWheel');
+const characterPoseToggle=document.getElementById('characterPoseToggle');
 const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
@@ -472,7 +473,8 @@ const characterSlots=characters.map(({name},index)=>{
   button.type='button';
   button.className='character-slot';
   const image=document.createElement('img');
-  image.src='images/characters/'+name.toLowerCase()+'.png?v=standing-art';
+  const standingSrc='images/characters/'+name.toLowerCase()+'.png?v=standing-art';
+  image.src=standingSrc;
   image.loading='lazy';
   image.alt='';
   image.draggable=false;
@@ -486,7 +488,24 @@ const characterSlots=characters.map(({name},index)=>{
     retroClick();
   });
   characterRoster.append(button);
-  return {button};
+  return {button,image,standingSrc};
+});
+
+function updateCharacterPose(){
+  const actionEnabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
+  characterSlots.forEach(({button,image,standingSrc},index)=>{
+    const isAction=actionEnabled && index===characterSelected;
+    const source=isAction?'images/characters/action/'+characters[index].name.toLowerCase()+'.webp':standingSrc;
+    if(image.getAttribute('src')!==source)image.src=source;
+    button.classList.toggle('action-pose',isAction);
+  });
+}
+
+characterPoseToggle.addEventListener('click',()=>{
+  const enabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
+  characterPoseToggle.setAttribute('aria-pressed',String(!enabled));
+  updateCharacterPose();
+  retroClick();
 });
 
 function drawCharacterWheel(turn){
@@ -516,6 +535,7 @@ function selectCharacter(offset){
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
   });
+  updateCharacterPose();
   settleCharacterWheel(target);
 }
 
@@ -613,7 +633,7 @@ window.addEventListener('keydown',event=>{
   }
 });
 characterWheel.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary || event.button!==0)return;
+  if(!event.isPrimary || event.button!==0 || event.target===characterPoseToggle)return;
   const {pointerId,clientX,clientY}=event;
   characterDrag={pointerId,clientX,clientY,horizontal:false};
 });
