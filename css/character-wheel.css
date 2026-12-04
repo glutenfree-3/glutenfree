@@ -136,6 +136,16 @@
   opacity: .69;
 }
 
+.character-slot:not(.action-pose) img {
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  align-self: center;
+  transform-origin: center bottom;
+  scale: var(--standing-scale, 1);
+  translate: 0 var(--standing-offset, 0%);
+}
+
 .character-slot[aria-current] img {
   opacity: 1;
   filter: drop-shadow(0 0 11px color-mix(in srgb, var(--character-accent) 65%, transparent));

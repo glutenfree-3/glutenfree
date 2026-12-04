@@ -468,6 +468,15 @@ let wheelFrame;
 let characterDrag;
 let suppressCharacterClickUntil=0;
 
+// Visible vertical bounds within the 1216px standing-art canvases.
+const standingArtBounds={
+  Midori:[74,1191],
+  Dai:[75,1207],
+  Kotobuki:[61,1215],
+  Sho:[85,1196],
+  Tsukumo:[62,1215]
+};
+
 const characterSlots=characters.map(({name},index)=>{
   const button=document.createElement('button');
   button.type='button';
@@ -475,6 +484,13 @@ const characterSlots=characters.map(({name},index)=>{
   const image=document.createElement('img');
   const standingSrc='images/characters/'+name.toLowerCase()+'.png?v=standing-art';
   image.src=standingSrc;
+  const bounds=standingArtBounds[name];
+  if(bounds){
+    const [top,bottom]=bounds;
+    const scale=1215/(bottom-top);
+    image.style.setProperty('--standing-scale',scale);
+    image.style.setProperty('--standing-offset',((1216-bottom)*scale/1216*100)+'%');
+  }
   image.loading='lazy';
   image.alt='';
   image.draggable=false;
