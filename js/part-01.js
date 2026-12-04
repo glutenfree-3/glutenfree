@@ -425,6 +425,7 @@ window.addEventListener('keydown',e=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterLine=document.querySelector('.character-connector span');
 const characterPoseToggle=document.getElementById('characterPoseToggle');
+const characterPoseKey='glutenfree:action-pose';
 const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
@@ -528,8 +529,9 @@ function updateCharacterPose(){
 }
 
 characterPoseToggle.addEventListener('click',()=>{
-  const enabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
-  characterPoseToggle.setAttribute('aria-pressed',String(!enabled));
+  const enabled=characterPoseToggle.getAttribute('aria-pressed')!=='true';
+  characterPoseToggle.setAttribute('aria-pressed',String(enabled));
+  try{localStorage.setItem(characterPoseKey,String(enabled));}catch{}
   updateCharacterPose();
   retroClick();
 });
@@ -649,6 +651,10 @@ function updateCharacterTheme(){
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');
+try{
+  if(localStorage.getItem(characterPoseKey)==='true')characterPoseToggle.setAttribute('aria-pressed','true');
+}catch{}
+updateCharacterPose();
 updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
