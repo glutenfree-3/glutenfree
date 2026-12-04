@@ -264,6 +264,41 @@
   font-size: clamp(.65rem, 1.6vw, 1.3rem);
 }
 
+@media (width > 700px) {
+  #pagePanel .gallery-arcade button.gallery-side {
+    --gallery-stack-height: min(20vw, var(--gallery-height));
+    align-self: start;
+    height: var(--gallery-stack-height);
+    margin-block-start: calc((var(--gallery-height) - var(--gallery-stack-height)) / 2);
+    background: transparent;
+  }
+
+  .gallery-side .gallery-card {
+    inset: 50% auto auto 0;
+    aspect-ratio: 3 / 2;
+    transform: translateY(-50%);
+  }
+
+  .gallery-side .gallery-card--rear {
+    width: 49%;
+  }
+
+  .gallery-side .gallery-card--front {
+    inset-inline: auto 1%;
+    width: 73%;
+  }
+
+  #galleryNext .gallery-card--rear { inset-inline: auto 0; }
+  #galleryNext .gallery-card--front { inset-inline: 1% auto; }
+
+  .gallery-card img {
+    object-fit: contain;
+  }
+
+  #galleryPrevious > span:last-child { left: 62.5%; }
+  #galleryNext > span:last-child { left: 37.5%; }
+}
+
 .gallery-channels {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
