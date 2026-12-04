@@ -137,25 +137,6 @@
   font-size: clamp(1.25rem, 2vw, 1.85rem);
 }
 
-.gallery-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.gallery-character-boxes {
-  display: flex;
-  flex-shrink: 0;
-  gap: clamp(4px, .45vw, 8px);
-}
-
-.gallery-character-box {
-  inline-size: clamp(14px, 1.65vw, 28px);
-  aspect-ratio: 1;
-  background: var(--character-color);
-}
-
 .gallery-reel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 66%) minmax(0, 1fr);
