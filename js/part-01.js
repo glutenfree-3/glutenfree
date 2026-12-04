@@ -267,6 +267,8 @@ const homeBrand=document.getElementById('homeBrand');
 const pageBrand=document.getElementById('pageBrand');
 const worldArchive=document.getElementById('worldArchive');
 const galleryArcade=document.getElementById('galleryArcade');
+const galleryReel=galleryArcade.querySelector('.gallery-reel');
+const galleryReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const galleryArtwork=document.getElementById('galleryArtwork');
 const galleryCaption=document.getElementById('galleryCaption');
 const galleryChannels=document.getElementById('galleryChannels');
@@ -275,6 +277,9 @@ const galleryNeighbors=[
   [document.getElementById('galleryNext'),1]
 ];
 let galleryIndex=0;
+let galleryDrag;
+let galleryCoastTimer;
+let suppressGalleryClick=false;
 const galleryButtons=visuals.map(({src,name,code},index)=>{
   const button=document.createElement('button');
   button.type='button';
@@ -287,6 +292,7 @@ const galleryButtons=visuals.map(({src,name,code},index)=>{
   channel.textContent='CH '+code;
   button.append(thumbnail,channel);
   button.addEventListener('click',()=>{
+    clearTimeout(galleryCoastTimer);
     showGalleryArtwork(index);
     retroClick();
   });
@@ -295,14 +301,17 @@ const galleryButtons=visuals.map(({src,name,code},index)=>{
 });
 
 function showGalleryArtwork(index){
-  galleryIndex=(index+visuals.length)%visuals.length;
+  const count=visuals.length;
+  galleryIndex=((index%count)+count)%count;
   const {src,name,code}=visuals[galleryIndex];
   galleryArtwork.src=src;
   galleryArtwork.alt=name;
   galleryCaption.textContent='CH '+code+' / '+name;
   for(const [button,offset] of galleryNeighbors){
-    const adjacent=visuals[(galleryIndex+offset+visuals.length)%visuals.length];
-    button.querySelector('img').src=adjacent.src;
+    button.querySelectorAll('.gallery-card img').forEach((image,depth)=>{
+      const adjacent=visuals[(galleryIndex+offset*(2-depth)+count)%count];
+      image.src=adjacent.src;
+    });
   }
   galleryButtons.forEach((button,buttonIndex)=>{
     button.setAttribute('aria-pressed',String(buttonIndex===galleryIndex));
@@ -311,10 +320,119 @@ function showGalleryArtwork(index){
 
 for(const [button,offset] of galleryNeighbors){
   button.addEventListener('click',()=>{
-    showGalleryArtwork(galleryIndex+offset);
-    retroClick();
+    selectGalleryNeighbor(offset);
   });
 }
+
+function selectGalleryNeighbor(offset){
+  clearTimeout(galleryCoastTimer);
+  showGalleryArtwork(galleryIndex+offset);
+  retroClick();
+}
+
+galleryArcade.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();
+  selectGalleryNeighbor(event.key==='ArrowLeft'?-1:1);
+});
+
+galleryReel.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary || event.button!==0)return;
+  clearTimeout(galleryCoastTimer);
+  suppressGalleryClick=false;
+  galleryDrag={
+    id:event.pointerId,
+    x:event.clientX,
+    y:event.clientY,
+    lastX:event.clientX,
+    lastTime:event.timeStamp,
+    velocity:0,
+    startIndex:galleryIndex,
+    stride:Math.max(68,Math.min(165,galleryReel.clientWidth*.2)),
+    horizontal:false,
+    steps:0
+  };
+});
+
+function updateGalleryDrag(event){
+  const drag=galleryDrag;
+  const distance=drag.x-event.clientX;
+  if(!drag.horizontal){
+    const dy=Math.abs(event.clientY-drag.y);
+    if(Math.max(Math.abs(distance),dy)<8)return;
+    if(dy>=Math.abs(distance)){galleryDrag=undefined;return;}
+    drag.horizontal=true;
+    suppressGalleryClick=true;
+    galleryReel.setPointerCapture(event.pointerId);
+    galleryReel.classList.add('is-dragging');
+  }
+  if(event.clientX!==drag.lastX){
+    drag.velocity=(drag.lastX-event.clientX)/Math.max(8,event.timeStamp-drag.lastTime);
+    drag.lastX=event.clientX;
+    drag.lastTime=event.timeStamp;
+  }
+  const steps=Math.sign(distance)*Math.floor(Math.abs(distance)/drag.stride+.5);
+  if(steps!==drag.steps){
+    drag.steps=steps;
+    showGalleryArtwork(drag.startIndex+steps);
+  }
+  if(!galleryReducedMotion.matches){
+    const residual=steps*drag.stride-distance;
+    galleryReel.style.setProperty('--gallery-shift',Math.max(-26,Math.min(26,residual*.4))+'px');
+  }
+}
+
+galleryReel.addEventListener('pointermove',event=>{
+  if(event.pointerId===galleryDrag?.id)updateGalleryDrag(event);
+});
+
+function finishGalleryDrag(event){
+  const drag=galleryDrag;
+  if(!drag || event.pointerId!==drag.id)return;
+  if(event.type==='pointerup' && drag.horizontal)updateGalleryDrag(event);
+  galleryDrag=undefined;
+  if(!drag.horizontal)return;
+  galleryReel.classList.remove('is-dragging');
+  galleryReel.style.removeProperty('--gallery-shift');
+  if(event.type!=='pointerup')return;
+
+  const distance=drag.x-event.clientX;
+  const velocity=event.timeStamp-drag.lastTime<85?drag.velocity:0;
+  const projected=distance+Math.max(-3*drag.stride,Math.min(3*drag.stride,velocity*115));
+  const units=projected/drag.stride;
+  const target=Math.sign(units)*Math.floor(Math.abs(units)+.5);
+  let remaining=Math.min(3,Math.abs(target-drag.steps));
+  const direction=Math.sign(target-drag.steps);
+  if(!remaining)return;
+  if(galleryReducedMotion.matches){
+    showGalleryArtwork(galleryIndex+remaining*direction);
+    return;
+  }
+  let delay=70;
+  function coast(){
+    showGalleryArtwork(galleryIndex+direction);
+    if(--remaining>0){
+      delay+=40;
+      galleryCoastTimer=setTimeout(coast,delay);
+    }
+  }
+  coast();
+}
+
+galleryReel.addEventListener('pointerup',finishGalleryDrag);
+galleryReel.addEventListener('pointercancel',finishGalleryDrag);
+galleryReel.addEventListener('lostpointercapture',event=>{
+  if(event.target===galleryReel)finishGalleryDrag(event);
+});
+galleryReel.addEventListener('pointerleave',event=>{
+  if(!galleryDrag?.horizontal)finishGalleryDrag(event);
+});
+galleryReel.addEventListener('click',event=>{
+  if(!suppressGalleryClick || event.detail===0)return;
+  suppressGalleryClick=false;
+  event.stopImmediatePropagation();
+  event.preventDefault();
+},true);
 
 document.getElementById('galleryEnlarge').addEventListener('click',()=>{
   gfOpenArt(visuals[galleryIndex].src);
@@ -325,6 +443,7 @@ function navigate(idx,writeHash=true){
  const page=menuBtns[idx].dataset.name.toLowerCase();
  musicArcade.hidden=page!=='music';
  galleryArcade.hidden=page!=='gallery';
+ if(galleryArcade.hidden)clearTimeout(galleryCoastTimer);
  if(!galleryArcade.hidden&&!galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
  const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;document.getElementById("placeholder").hidden=idx===1 || idx===2 || !musicArcade.hidden || !galleryArcade.hidden;
  panel.classList.toggle('media-page',!musicArcade.hidden || !galleryArcade.hidden);
