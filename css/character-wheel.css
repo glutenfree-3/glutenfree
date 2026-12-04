@@ -62,12 +62,13 @@
 #character .character-slot {
   position: absolute;
   left: calc(50% + var(--orbit-x));
-  top: calc(79% + var(--orbit-y));
+  top: calc(79% + var(--orbit-y) + 9px);
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   justify-items: center;
-  width: 52%;
-  height: 68%;
+  --character-art-growth: calc(20px / var(--orbit-scale));
+  width: calc(52% + var(--character-art-growth) * 832 / 1216);
+  height: calc(68% + var(--character-art-growth));
   padding: 0;
   border: 0;
   background: none;
@@ -352,6 +353,10 @@
 }
 
 @media (max-width: 900px) {
+  #character .character-slot {
+    top: calc(79% + var(--orbit-y) + 19px);
+  }
+
   #character:not([hidden]) {
     grid-template-rows: auto minmax(240px, 1fr);
   }
