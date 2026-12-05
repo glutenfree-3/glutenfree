@@ -691,12 +691,7 @@ function drawCharacterWheel(turn){
 function selectCharacter(offset){
   const count=characters.length;
   const destination=(characterSelected+offset+count)%count;
-  if(destination!==characterSelected)applyCharacterSelection(destination);
-  characterRoster.dispatchEvent(new CustomEvent('character-select',{detail:characters[destination]}));
-}
-
-function applyCharacterSelection(destination){
-  const count=characters.length;
+  if(destination===characterSelected)return;
   const clockwise=(destination-characterSelected+count)%count;
   const distance=clockwise>count/2?clockwise-count:clockwise;
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
