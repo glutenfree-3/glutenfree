@@ -2,7 +2,7 @@
   const secret = {
     id: 'secret-select',
     command: ['Midori', 'Dai', 'Kotobuki', 'Sho', 'Tsukumo', 'Hiiro', 'Gaku'],
-    artwork: {src: 'images/secret-art/preview.webp?v=collage-quick', name: 'SECRET ART', code: '06'},
+    preview: 'images/secret-art/preview.webp?v=collage-quick',
     tones: [523, 659, 784, 988, 1319]
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
@@ -56,29 +56,20 @@
   let revealTimer;
   const revealDelay = 540;
   const revealDuration = 260;
-  let galleryAdded = false;
+  let rewardUnlocked = false;
   let artReady;
   let artRun;
 
   const colorFor = character => character.name === 'Tsukumo' ? '#aeb7bf' : character.color;
 
-  function addRewardToGallery() {
-    if (galleryAdded) return;
-    galleryAdded = true;
-    appendGalleryArtwork(secret.artwork);
-    galleryChannels.style.setProperty('--gallery-channel-count', galleryButtons.length);
-  }
-
   function unlockReward() {
+    if (rewardUnlocked) return;
+    rewardUnlocked = true;
     try { localStorage.setItem(storageKey, 'true'); } catch {}
-    if (galleryAdded) return;
-    addRewardToGallery();
     document.dispatchEvent(new CustomEvent('site:secret-unlocked', {detail: {id: secret.id}}));
   }
 
-  try {
-    if (localStorage.getItem(storageKey) === 'true') addRewardToGallery();
-  } catch {}
+  try { rewardUnlocked = localStorage.getItem(storageKey) === 'true'; } catch {}
 
   for (const name of hueOrder) {
     const character = rosterByName.get(name);
@@ -307,7 +298,7 @@
   const zoom = () => {
     const source = matchMedia('(orientation: portrait)').matches
       ? 'images/secret-art/preview-portrait.webp?v=collage-quick'
-      : secret.artwork.src;
+      : secret.preview;
     gfOpenArt(source);
   };
   zoomButton.addEventListener('click', zoom);
