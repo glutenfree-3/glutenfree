@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
-<link rel="stylesheet" href="css/media-arcade.css?v=movies-short">
+<link rel="stylesheet" href="css/media-arcade.css?v=movie-console">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
 <body class="is-home">
@@ -87,12 +87,23 @@
   </section>
   <section class="media-arcade movies-arcade" id="moviesArcade" aria-labelledby="moviesHeading" hidden>
     <h2 id="moviesHeading" lang="en">MOVIES</h2>
-    <iframe id="moviePlayer"
-      title="DOUBLE STACK ATTACK!（YouTubeショート）"
-      data-src="https://www.youtube-nocookie.com/embed/VKW2_SahTNs?playsinline=1"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    <a class="movie-source" href="https://www.youtube.com/shorts/VKW2_SahTNs" target="_blank" rel="noopener">YouTubeで見る ↗</a>
+    <div class="movie-console">
+      <div class="movie-console-label">
+        <p lang="en">DOUBLE STACK ATTACK!</p>
+        <span class="movie-console-power" aria-hidden="true"></span>
+      </div>
+      <div class="movie-console-bezel">
+        <iframe id="moviePlayer"
+          title="DOUBLE STACK ATTACK!（YouTubeショート）"
+          data-src="https://www.youtube-nocookie.com/embed/VKW2_SahTNs?playsinline=1"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="movie-console-controls">
+        <a class="movie-source" href="https://www.youtube.com/shorts/VKW2_SahTNs" target="_blank" rel="noopener">YouTubeで見る ↗</a>
+        <span class="movie-console-speaker" aria-hidden="true"></span>
+      </div>
+    </div>
   </section>
   <section class="media-arcade gallery-arcade" id="galleryArcade" aria-labelledby="galleryHeading" hidden>
     <h2 id="galleryHeading" lang="en">GALLERY</h2>
