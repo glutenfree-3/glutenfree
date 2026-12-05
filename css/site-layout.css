@@ -18,10 +18,6 @@ body {
   border-bottom: 1px solid #52663b;
 }
 
-.is-home .site-header {
-  display: none;
-}
-
 #pageBrand {
   flex: none;
 }
@@ -59,7 +55,7 @@ body {
   color: #e5ffa8;
 }
 
-.page-tabs a[aria-current="page"] {
+.page-tabs a[aria-current="location"] {
   color: #c8ff46;
   background: #263618;
   box-shadow: inset 0 -2px #c8ff46;
@@ -85,23 +81,6 @@ body {
 #character .commands button {
   min-width: 0;
   padding: 7px 12px !important;
-}
-
-@media (min-width: 901px) and (min-height: 620px) {
-  body:not(.is-home) {
-    overflow: hidden;
-  }
-
-  #pagePanel:not([hidden]) {
-    height: calc(100svh - var(--header-height));
-    overflow: auto;
-  }
-
-  #pagePanel.charpage:not([hidden]) {
-    display: grid;
-  }
-
-
 }
 
 #extraBoot,

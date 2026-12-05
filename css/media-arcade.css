@@ -1,11 +1,10 @@
-#pagePanel.media-page {
+#media.media-page {
   background:
     linear-gradient(90deg, #c8ff460a 1px, transparent 1px) center / 32px 32px,
     linear-gradient(#c8ff460a 1px, transparent 1px) center / 32px 32px,
     radial-gradient(ellipse at 75% 0%, #202f17, #090e0b 58%);
 }
 
-.media-page #pageTitle,
 .media-arcade[hidden] {
   display: none;
 }

@@ -1,4 +1,4 @@
-#pagePanel:has(#musicArcade:not([hidden])) {
+#media.media-page {
   background: #080a09;
 }
 

@@ -141,6 +141,7 @@ characterVoice.volume=.65;
 const lastTrackKey='glutenfree:last-bgm';
 let currentTrack;
 let activated=false;
+let activeSection='home';
 let actx;
 bgm.volume=.2;
 
@@ -209,7 +210,7 @@ function playRelativeTrack(offset,shuffle=false){
 }
 
 async function playTrack(){
-  if(!musicArcade.hidden)audioArchive.enableAnalysis();
+  if(activeSection==='media')audioArchive.enableAnalysis();
   try{
     await bgm.play();
     activated=true;
@@ -230,12 +231,12 @@ function updatePlayer(){
 
 function unlock(event){
   const openingMedia=event.target.closest('.page-tabs a[href="#media"], .menu [data-name="MEDIA"]') ||
-    (event.key==='Enter' && document.body.classList.contains('is-home') && event.target===document.body && menuBtns[menuIndex].dataset.name==='MEDIA');
+    (event.key==='Enter' && activeSection==='home' && event.target===document.body && menuBtns[menuIndex].dataset.name==='MEDIA');
   if(openingMedia){
     if(!bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(!musicArcade.hidden || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton'))return;
+  if(activeSection==='media' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -301,7 +302,7 @@ let hoverIndex=-1;
 function setMenu(i, hover=false){
   const previousMenu=menuIndex;
   menuIndex=(i+menuBtns.length)%menuBtns.length;
-  if(document.body.classList.contains("is-home") && menuIndex===0) menuIndex=i<0||i===0&&hover&&previousMenu===1?menuBtns.length-1:1;
+  if(activeSection==='home' && menuIndex===0) menuIndex=i<0||i===0&&hover&&previousMenu===1?menuBtns.length-1:1;
   menuBtns.forEach((button,index)=>{
     const selected=index===menuIndex;
     button.classList.toggle('active',selected);
@@ -343,7 +344,6 @@ async function sceneTransition(idx){
   if(transitioning)return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !pageSweep?.animate){
     navigate(idx);
-    window.scrollTo(0,0);
     return;
   }
 
@@ -357,7 +357,6 @@ async function sceneTransition(idx){
     });
     await animation.finished.catch(()=>{});
     navigate(idx);
-    window.scrollTo(0,0);
     animation.cancel();
     animation=pageSweep.animate([position(0),position(110)],{
       duration:170,easing:'cubic-bezier(.3,0,.55,1)'
@@ -371,9 +370,10 @@ async function sceneTransition(idx){
 }
 const pageTabs=[...document.querySelectorAll('.page-tabs a')];
 const siteBrand=document.querySelector('.brand-cluster');
-const homeBrand=document.getElementById('homeBrand');
+const heroBrand=document.getElementById('heroBrand');
 const pageBrand=document.getElementById('pageBrand');
-const worldArchive=document.getElementById('worldArchive');
+const siteHeader=document.querySelector('.site-header');
+const pageSections=pageTabs.map(link=>document.getElementById(link.hash.slice(1)));
 const moviesArcade=document.getElementById('moviesArcade');
 const moviePlayers=moviesArcade.querySelectorAll('.movie-player');
 const galleryArcade=document.getElementById('galleryArcade');
@@ -556,62 +556,90 @@ galleryReel.addEventListener('click',event=>{
 document.getElementById('galleryEnlarge').addEventListener('click',()=>{
   gfOpenArt(galleryVisuals[galleryIndex].src);
 });
-function navigate(idx,writeHash=true){
- if(idx!==1)characterVoice.pause();
- resetWelcome();
- const page=menuBtns[idx].dataset.name.toLowerCase();
- const isMedia=page==='media';
- musicArcade.hidden=!isMedia;
- moviesArcade.hidden=!isMedia;
- for(const player of moviePlayers){
-   if(moviesArcade.hidden){
-     if(player.hasAttribute('src'))player.removeAttribute('src');
-   }else if(!player.hasAttribute('src'))player.src=player.dataset.src;
- }
- if(idx!==1)clearTimeout(galleryCoastTimer);
- const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;
- panel.classList.toggle('media-page',isMedia);
- audioArchive.setActive(isMedia);
- panel.classList.toggle('world-page',idx===2);
- worldArchive.hidden=idx!==2;
- document.body.classList.toggle("is-home",idx===0);
- const brand=idx===0?homeBrand:pageBrand;
- if(siteBrand.parentElement!==brand)brand.prepend(siteBrand);
- document.getElementById('pageTitle').textContent=menuBtns[idx].dataset.name;
- for(const link of pageTabs){
-   if(link.hash.slice(1)===menuBtns[idx].dataset.name.toLowerCase())link.setAttribute('aria-current','page');
-   else link.removeAttribute('aria-current');
- }
- document.title='glutenfree_ / '+menuBtns[idx].dataset.name;
- if(writeHash){const h='#'+menuBtns[idx].dataset.name.toLowerCase();if(location.hash!==h)location.hash=h;}
- setMenu(idx===0?1:idx);
+function navigate(index){
+  const hash='#'+menuBtns[index].dataset.name.toLowerCase();
+  if(location.hash!==hash)history.pushState(history.state,'',hash);
+  route();
+}
+
+function updateSection(){
+  const line=siteHeader.offsetHeight+16;
+  let visible=pageSections[0];
+  for(const section of pageSections.slice(1)){
+    if(section.getBoundingClientRect().top>line)break;
+    visible=section;
+  }
+  const section=visible.id;
+  if(activeSection!==section){
+    if(activeSection==='home')resetWelcome();
+    if(activeSection==='characters'){
+      characterVoice.pause();
+      clearTimeout(galleryCoastTimer);
+    }
+    activeSection=section;
+    audioArchive.setActive(section==='media');
+    document.title='glutenfree_ / '+section.toUpperCase();
+  }
+  const brand=section==='home'?heroBrand:pageBrand;
+  if(siteBrand.parentElement!==brand){
+    if(brand===pageBrand)heroBrand.style.setProperty('--hero-brand-height',heroBrand.offsetHeight+'px');
+    brand.append(siteBrand);
+    if(brand===heroBrand)heroBrand.style.removeProperty('--hero-brand-height');
+  }
+  for(const link of pageTabs){
+    if(link.hash==='#'+section)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
 }
 
 function route(){
   const hash=location.hash.slice(1);
-  const chapter=hash.startsWith('world-')?document.getElementById(hash):null;
-  if(chapter?.matches('.world-chapter')){
-    if(worldArchive.hidden)navigate(2,false);
-    chapter.focus({preventScroll:true});
-    chapter.scrollIntoView({block:'start'});
-    return;
-  }
-  const removedWorldChapter=hash==='world-divinity' || hash==='world-their-days';
-  if(removedWorldChapter)history.replaceState(history.state,'','#world');
-  const legacyMedia=hash==='music' || hash==='movies';
   const galleryRoute=hash==='gallery' || hash==='characters-gallery';
+  const removedChapter=hash==='world-divinity' || hash==='world-their-days';
   if(hash==='gallery')history.replaceState(history.state,'','#characters-gallery');
-  const page=removedWorldChapter?'world':legacyMedia?'media':galleryRoute?'characters':hash;
-  const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===page);
-  navigate(Math.max(0,index),false);
+  if(removedChapter)history.replaceState(history.state,'','#world');
   if(galleryRoute)activateCharacterDetailTab(characterGalleryTabIndex,false);
-  else if(page==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
-  if(hash==='movies')moviesArcade.scrollIntoView({block:'start'});
-  else{
-    document.getElementById('pagePanel').scrollTop=0;
-    window.scrollTo(0,0);
+  else if(hash==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
+
+  let target=pageSections.find(section=>section.id===hash);
+  if(galleryRoute)target=pageSections[1];
+  if(removedChapter)target=pageSections[2];
+  if(hash==='music')target=pageSections[3];
+  if(hash==='movies')target=moviesArcade;
+  if(hash.startsWith('world-') && !removedChapter){
+    const chapter=document.getElementById(hash);
+    if(chapter?.matches('.world-chapter'))target=chapter;
   }
+  if(target){
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  updateSection();
 }
+
+let sectionFrame=0;
+function trackScrollSection(){
+  if(sectionFrame)return;
+  sectionFrame=requestAnimationFrame(()=>{
+    sectionFrame=0;
+    updateSection();
+  });
+}
+window.addEventListener('scroll',trackScrollSection,{passive:true});
+window.addEventListener('resize',trackScrollSection);
+
+function loadMoviePlayers(){
+  for(const player of moviePlayers)player.src=player.dataset.src;
+}
+if('IntersectionObserver' in window){
+  const movieObserver=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return;
+    loadMoviePlayers();
+    movieObserver.disconnect();
+  },{rootMargin:'240px'});
+  movieObserver.observe(moviesArcade);
+}else loadMoviePlayers();
+
 const welcomeLights=document.getElementById('welcomeLights');
 const welcomeTrack=tracks.findIndex(track=>track.title==='WELCOME.exe');
 const welcomeOverlays=['extraGate','extraWorld','extraBoot'].map(id=>document.getElementById(id));
@@ -626,7 +654,7 @@ function resetWelcome(){
 }
 
 function startWelcome(){
-  if(welcomeTrack<0 || !document.body.classList.contains('is-home') ||
+  if(welcomeTrack<0 || activeSection!=='home' ||
      transitioning || welcomeOverlays.some(overlay=>!overlay.hidden))return;
   resetWelcome();
   loadTrack(welcomeTrack);
@@ -639,7 +667,7 @@ document.getElementById('welcomeButton').addEventListener('click',startWelcome);
 
 window.addEventListener('keydown',event=>{
   if(event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey)return;
-  if(!document.body.classList.contains('is-home') || transitioning ||
+  if(activeSection!=='home' || transitioning ||
      welcomeOverlays.some(overlay=>!overlay.hidden) ||
      event.target.closest('input, textarea, select, [contenteditable], dialog')){
     welcomeKeys='';
@@ -672,7 +700,7 @@ for(const link of pageTabs){
     event.preventDefault();
     if(transitioning)return;
     retroClick();
-    if(location.hash!==link.hash)sceneTransition(index);
+    sceneTransition(index);
   });
 }
 menuBtns.forEach((btn,idx)=>{
@@ -681,7 +709,7 @@ menuBtns.forEach((btn,idx)=>{
   btn.addEventListener('click',()=>confirmMenu(idx));
 });
 window.addEventListener('keydown',e=>{
-  if(e.target.matches('input')||document.querySelector('dialog:modal')||!document.body.classList.contains('is-home'))return;
+  if(e.target.matches('input')||document.querySelector('dialog:modal')||activeSection!=='home')return;
   if(e.key==='ArrowDown' || e.key==='ArrowUp'){
     e.preventDefault();
     setMenu(menuIndex+(e.key==='ArrowDown'?1:-1),true);
@@ -707,6 +735,7 @@ const characters=[
   {name:'Gaku',quote:'「なんちゃあ心配いらん。わしに任せちょけ！」',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
 const characterScreen=document.getElementById('character');
+const characterStatus=createCharacterStatus(document.getElementById('characterStatus'));
 const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
 const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
 const characterGalleryTabIndex=characterDetailPanels.indexOf(galleryArcade);
@@ -744,7 +773,7 @@ characterDetailTabs.forEach((tab,index)=>{
   });
 });
 route();
-if(musicArcade.hidden)playTrack();
+if(activeSection!=='media')playTrack();
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -821,7 +850,7 @@ const characterSlots=characters.map(({name},index)=>{
 
 function updateCharacterPose(){
   const actionEnabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
-  const isSecondPalette=characterScreen.closest('#pagePanel').classList.contains('character-ui-inverted');
+  const isSecondPalette=characterScreen.closest('.charpage').classList.contains('character-ui-inverted');
   characterSlots.forEach(({button,image,standingSrc,assetName})=>{
     let source=standingSrc;
     if(isSecondPalette){
@@ -926,6 +955,7 @@ function updateCharacterIntro(){
   romanLabel.hidden=!roman;
   document.getElementById('characterQuote').textContent=quote;
   document.getElementById('characterRole').textContent=role;
+  characterStatus.show(name.toLowerCase());
   document.getElementById('characterWeaponName').textContent=weapon??'未設定';
   const text=document.getElementById('characterIntroText');
   const profile=document.getElementById(profileId);
@@ -945,7 +975,7 @@ function recordCharacterDirection(direction){
   lastCharacterColorInput=now;
   characterColorInputs=(characterColorInputs+direction).slice(-4);
   if(characterColorInputs==='RRLR'){
-    characterScreen.closest('#pagePanel').classList.toggle('character-ui-inverted');
+    characterScreen.closest('.charpage').classList.toggle('character-ui-inverted');
     updateCharacterPose();
     characterColorInputs='';
   }
@@ -972,7 +1002,7 @@ updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
 window.addEventListener('keydown',event=>{
-  if(characterScreen.hidden || !galleryArcade.hidden ||
+  if(activeSection!=='characters' || !galleryArcade.hidden ||
      document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||
      event.altKey || event.ctrlKey || event.metaKey ||
      !['ArrowLeft','ArrowRight'].includes(event.key))return;
@@ -999,7 +1029,7 @@ characterWheel.addEventListener('pointerdown',event=>{
 });
 
 function playHoldVoice(drag){
-  if(characterDrag!==drag || characterScreen.hidden || document.hidden ||
+  if(characterDrag!==drag || activeSection!=='characters' || document.hidden ||
      document.querySelector('dialog:modal') || characters[characterSelected].name!==drag.voiceCharacter)return;
   const {clips,version=''}=characterHoldVoices[drag.voiceCharacter];
   const clip=clips[Math.floor(Math.random()*clips.length)];
@@ -1047,7 +1077,7 @@ function finishCharacterDrag(event){
   clearTimeout(drag.voiceTimer);
   if(drag.voiceSrc){
     suppressCharacterClickUntil=performance.now()+450;
-    if(event.type==='pointerup' && drag.retryVoice && !characterScreen.hidden &&
+    if(event.type==='pointerup' && drag.retryVoice && activeSection==='characters' &&
        characters[characterSelected].name===drag.voiceCharacter){
       playCharacterClip(drag.voiceSrc).catch(()=>{});
     }

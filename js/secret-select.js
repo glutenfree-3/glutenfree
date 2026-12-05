@@ -150,7 +150,7 @@
 
   function openSecret() {
     unlockReward();
-    if (characterScreen.hidden) navigate(1);
+    if (activeSection !== 'characters') navigate(1);
     cancelAnimationFrame(wheelFrame);
     wheelTurn = characterSelected;
     drawCharacterWheel(wheelTurn);
