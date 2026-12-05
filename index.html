@@ -4,51 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>glutenfree_ / FAMICOM MODE</title>
-<link rel="stylesheet" href="css/part-01.css?v=header-player-header">
+<link rel="stylesheet" href="css/part-01.css?v=one-page">
 <link rel="stylesheet" href="css/part-02.css?v=20261128-header">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=vertical-menu">
-<link rel="stylesheet" href="css/site-layout.css?v=secret-select">
-<link rel="stylesheet" href="css/character-wheel.css?v=character-gallery">
-<link rel="stylesheet" href="css/world.css?v=compact-chapters">
-<link rel="stylesheet" href="css/media-arcade.css?v=character-gallery">
-<link rel="stylesheet" href="css/audio-archive.css?v=compact">
+<link rel="stylesheet" href="css/site-layout.css?v=one-page">
+<link rel="stylesheet" href="css/character-wheel.css?v=one-page">
+<link rel="stylesheet" href="css/world.css?v=one-page">
+<link rel="stylesheet" href="css/media-arcade.css?v=one-page">
+<link rel="stylesheet" href="css/audio-archive.css?v=one-page">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
+<link rel="stylesheet" href="css/one-page.css?v=1">
 </head>
-<body class="is-home">
-<header class="site-header">
-  <div id="pageBrand"></div>
-  <nav class="page-tabs" aria-label="ページ切り替え">
-    <a href="#home"><span>HOME</span></a>
-    <a href="#characters"><span>CHARACTERS</span></a>
-    <a href="#world"><span>WORLD</span></a>
-    <a href="#media"><span>MEDIA</span></a>
-  </nav>
-</header>
+<body>
 <div class="character-color-boxes" id="characterColorBoxes" role="group" aria-label="キャラクターのテーマカラー"></div>
+<main>
+<section id="home" class="is-home" aria-label="HOME" tabindex="-1">
 <div class="stage" id="stage"></div>
 <div class="scan"></div>
 <div id="welcomeLights" aria-hidden="true" hidden></div>
 <div class="ui">
   <section class="left">
     <div id="homeBrand">
-      <div class="brand-cluster">
-        <div class="site-brand">
-          <div class="logo">gluten<span class="g">free</span><span class="g">_</span></div>
-          <p class="brand-subtitle">\\\glutenfree/art/trashbox</p>
-        </div>
-        <div class="brand-player">
-          <div class="mini-player" role="group" aria-label="音楽プレイヤー">
-            <div class="mini-player-track">
-              <span class="mini-player-note" aria-hidden="true">♪</span>
-              <span id="trackTitle"></span>
-            </div>
-            <div id="bgmHint" class="mini-player-hint" role="status" hidden>▶ でBGMを再生</div>
-            <div class="mini-player-controls">
-              <button type="button" id="prevTrack" aria-label="前の曲">⏮</button>
-              <button type="button" id="musicBtn" aria-label="再生">▶</button>
-              <button type="button" id="nextTrack" aria-label="次の曲">⏭</button>
-              <button type="button" id="sfxToggle" aria-label="ボタンの効果音" aria-pressed="true">SE</button>
+      <div id="heroBrand">
+        <div class="brand-cluster">
+          <div class="site-brand">
+            <div class="logo">gluten<span class="g">free</span><span class="g">_</span></div>
+            <p class="brand-subtitle">\\\glutenfree/art/trashbox</p>
+          </div>
+          <div class="brand-player">
+            <div class="mini-player" role="group" aria-label="音楽プレイヤー">
+              <div class="mini-player-track">
+                <span class="mini-player-note" aria-hidden="true">♪</span>
+                <span id="trackTitle"></span>
+              </div>
+              <div id="bgmHint" class="mini-player-hint" role="status" hidden>▶ でBGMを再生</div>
+              <div class="mini-player-controls">
+                <button type="button" id="prevTrack" aria-label="前の曲">⏮</button>
+                <button type="button" id="musicBtn" aria-label="再生">▶</button>
+                <button type="button" id="nextTrack" aria-label="次の曲">⏭</button>
+                <button type="button" id="sfxToggle" aria-label="ボタンの効果音" aria-pressed="true">SE</button>
+              </div>
             </div>
           </div>
         </div>
@@ -71,156 +67,20 @@
     <div class="visualcode">VISUAL <span id="vcode">01</span></div>
   </section>
 </div>
-<section class="pagepanel" id="pagePanel" hidden>
-  <h2 id="pageTitle"></h2>
-  <section class="media-arcade music-arcade" id="musicArcade" aria-labelledby="musicHeading" hidden>
-    <header class="archive-header">
-      <p class="archive-kicker" lang="en">// EXORCISM UNIT DATABASE</p>
-      <h2 id="musicHeading" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
-      <p class="archive-subtitle" lang="en">// FORBIDDEN AUDIO ARCHIVE</p>
-      <span class="archive-system" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    </header>
-    <div class="archive-console">
-      <div class="archive-deck">
-        <div class="archive-strip"><h3 class="archive-label" lang="en">NOW PLAYING</h3><span class="archive-track-id"></span></div>
-        <p id="soundTestTitle" aria-live="polite"></p>
-        <div class="archive-views" id="archiveViews" role="tablist" aria-label="曲の表示" hidden>
-          <button type="button" role="tab" id="archiveSignalTab" aria-controls="archiveSignalPanel" aria-selected="true" lang="en">SIGNAL</button>
-          <button type="button" role="tab" id="archiveLyricsTab" aria-controls="archiveLyricsPanel" aria-selected="false" tabindex="-1" lang="en">LYRICS</button>
-        </div>
-        <div class="archive-signal-panel" id="archiveSignalPanel">
-          <div class="archive-wave-screen">
-            <canvas id="archiveWave" aria-hidden="true"></canvas>
-          </div>
-          <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
-            <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
-            <canvas id="archiveSpectrum" aria-hidden="true"></canvas>
-            <dl lang="en">
-              <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
-              <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
-              <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">NO INPUT</dd></div>
-              <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
-            </dl>
-            <span class="archive-barcode" aria-hidden="true"></span>
-          </section>
-        </div>
-        <div class="archive-lyrics-panel" id="archiveLyricsPanel" role="tabpanel" aria-labelledby="archiveLyricsTab" tabindex="0" hidden>
-          <p id="archiveLyricsText"></p>
-        </div>
-        <div class="archive-timeline">
-          <span id="soundTestElapsed" aria-hidden="true">0:00</span>
-          <input id="soundTestProgress" type="range" min="0" max="0" step="1" value="0" aria-label="曲の再生位置" disabled>
-          <span id="soundTestDuration" aria-hidden="true">–:––</span>
-        </div>
-        <div class="archive-controls" role="group" aria-label="再生操作">
-          <button type="button" id="archiveShuffle" aria-label="シャッフル" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 6 12 10 12h5m-3-3 3 3-3 3M3 18h3c1.5 0 2.5-1.5 3.5-3.5M14 8c.7-1.2 1.6-2 3-2h4m-3-3 3 3-3 3"/></svg></button>
-          <button type="button" id="archivePrevious" aria-label="前の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
-          <button type="button" id="soundTestPlay" aria-label="再生"></button>
-          <button type="button" id="archiveNext" aria-label="次の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
-          <button type="button" id="archiveRepeat" aria-label="1曲リピート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg></button>
-          <div class="archive-volume">
-            <button type="button" id="archiveMute" aria-label="ミュート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3l5-4v14l-5-4H3z"/><path class="volume-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="volume-off" d="m15 9 6 6m-6 0 6-6"/></svg></button>
-            <input id="archiveVolume" type="range" min="0" max="100" step="1" aria-label="音量">
-          </div>
-        </div>
-      </div>
-      <div class="archive-library">
-        <h3 class="archive-label" id="trackSelectHeading" lang="en">FILE DIRECTORY</h3>
-        <ol class="music-tracks" id="soundTestTracks" aria-labelledby="trackSelectHeading"></ol>
-      </div>
-    </div>
-  </section>
-  <section class="media-arcade movies-arcade" id="moviesArcade" aria-labelledby="moviesHeading" hidden>
-    <h2 id="moviesHeading" lang="en">MOVIES</h2>
-    <div class="movies-console-list">
-      <div class="movie-console">
-        <div class="movie-console-label">
-          <p lang="en">DOUBLE STACK ATTACK!</p>
-          <span class="movie-console-power" aria-hidden="true"></span>
-        </div>
-        <div class="movie-console-bezel">
-          <iframe class="movie-player"
-            title="DOUBLE STACK ATTACK!（YouTubeショート）"
-            data-src="https://www.youtube-nocookie.com/embed/9DevioS94M4?playsinline=1"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="movie-console-controls">
-          <a class="movie-source" href="https://www.youtube.com/shorts/9DevioS94M4" target="_blank" rel="noopener" aria-label="DOUBLE STACK ATTACK! をYouTubeで見る">YouTubeで見る ↗</a>
-          <span class="movie-console-speaker" aria-hidden="true"></span>
-        </div>
-      </div>
-      <div class="movie-console movie-console--wide">
-        <div class="movie-console-label">
-          <p lang="en">Click,click,bang!</p>
-          <span class="movie-console-power" aria-hidden="true"></span>
-        </div>
-        <div class="movie-console-bezel">
-          <iframe class="movie-player"
-            title="Click,click,bang!（YouTube）"
-            data-src="https://www.youtube-nocookie.com/embed/Rfj0EUsY1zw?playsinline=1"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="movie-console-controls">
-          <a class="movie-source" href="https://www.youtube.com/watch?v=Rfj0EUsY1zw" target="_blank" rel="noopener" aria-label="Click,click,bang! をYouTubeで見る">YouTubeで見る ↗</a>
-          <span class="movie-console-speaker" aria-hidden="true"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="worldArchive" aria-label="世界観" hidden>
-    <nav class="world-index" aria-label="世界観の目次">
-      <a href="#world-world" lang="en">WORLD</a>
-      <a href="#world-exorcer" lang="en">EXCER</a>
-      <a href="#world-anomaly" lang="en">ANOMARY</a>
-    </nav>
-    <div class="world-chapters">
-      <article class="world-chapter" id="world-world" aria-labelledby="world-heading-world" tabindex="-1">
-        <img class="world-backdrop" src="images/world-after-rain.webp" alt="雨上がりの路地。濡れた路面の反射に、黒い煙のような影が浮かぶ。">
-        <header class="world-title">
-          <h2 id="world-heading-world" lang="en">WORLD</h2>
-          <p class="world-subtitle">世界観</p>
-        </header>
-        <div class="world-log">
-          <p class="world-lead">日常の裏側に、もうひとつの世界がある。</p>
-          <p>人が生き、笑い、愛し、憎む世界。</p>
-          <p>一見、何の変哲もないこの世界には、人の目には映らない存在が潜んでいる。</p>
-          <p>人間の抱く憎悪、嫉妬、悲しみ、執着。<br>行き場を失った負の感情は怨念となり、やがて人に憑き、その心を蝕んでいく。</p>
-          <p>憑かれた者と怨念の意思が重なったとき、それは人の姿を失い、異形の存在へと変貌する。</p>
-          <p>人々の知らないところで、そうした脅威に立ち向かう者たちがいる。</p>
-        </div>
-      </article>
-      <article class="world-chapter" id="world-exorcer" aria-labelledby="world-heading-exorcer" tabindex="-1">
-        <img class="world-backdrop" src="images/world-exorcer-placeholder.webp" alt="" loading="lazy">
-        <header class="world-title">
-          <h2 id="world-heading-exorcer" lang="en">EXCER</h2>
-          <p class="world-subtitle">異祓士（いふつし）</p>
-        </header>
-        <div class="world-log">
-          <p>人に害をなす異質な存在を祓う、特殊な素質を持った者たち。</p>
-          <p>彼らの存在は一般社会には公表されておらず、その活動を知る者はごく一部に限られている。</p>
-          <p>生まれながらにその力を持つ者。<br>ある出来事をきっかけに力が目覚めた者。</p>
-          <p>異なる過去と素質を持ちながら、彼らは人の世に潜む脅威と対峙する。</p>
-        </div>
-      </article>
-      <article class="world-chapter" id="world-anomaly" aria-labelledby="world-heading-anomaly" tabindex="-1">
-        <img class="world-backdrop" src="images/world-anomary.webp?v=lime" alt="黄緑の煙の中に、光る目を持つ影が浮かぶ。" loading="lazy">
-        <header class="world-title">
-          <h2 id="world-heading-anomaly" lang="en">ANOMARY</h2>
-          <p class="world-subtitle">ならざるもの</p>
-        </header>
-        <div class="world-log">
-          <p>人の怨念に起因する異形の存在。</p>
-          <p>人間に取り憑き、その感情や行動に干渉する。</p>
-          <p>憑依された人間と怨念の意思が一致することで、両者は融合し、人ならざる姿へと変貌する。</p>
-          <p>その姿は一様ではなく、黒く歪んだ肉体や、煙のように揺らめく身体を持つ。</p>
-          <p>その根源にあるのは、いつだって人間の感情である。</p>
-        </div>
-      </article>
-    </div>
-  </section>
-  <div id="character" hidden>
+<a class="hero-scroll" href="#characters" aria-label="キャラクターセクションへ" lang="en">SCROLL <span aria-hidden="true">↓</span></a>
+</section>
+<header class="site-header">
+  <div id="pageBrand"></div>
+  <nav class="page-tabs" aria-label="ページ切り替え">
+    <a href="#home"><span>HOME</span></a>
+    <a href="#characters"><span>CHARACTERS</span></a>
+    <a href="#world"><span>WORLD</span></a>
+    <a href="#media"><span>MEDIA</span></a>
+  </nav>
+</header>
+<div class="pagepanel" id="pagePanel">
+<section id="characters" class="page-section charpage" aria-label="CHARACTERS" tabindex="-1">
+  <div id="character">
     <div class="character-connector" aria-hidden="true"><span></span></div>
     <section class="character-introduction" aria-labelledby="characterIntroName" aria-live="polite">
       <p id="characterRosterPosition" class="character-roster-position" aria-label="キャラクター番号">01 / 07</p>
@@ -239,6 +99,21 @@
         </div>
         <div class="character-detail-panel" id="characterIntroText" role="tabpanel" aria-labelledby="characterProfileTab" tabindex="0"></div>
         <div class="character-detail-panel" id="characterStatus" role="tabpanel" aria-labelledby="characterStatusTab" tabindex="0" hidden>
+          <div class="status-header">
+            <h3 class="status-title"></h3>
+            <div class="status-language" role="group" aria-label="能力値の表示言語">
+              <button type="button" data-status-language="ja" aria-pressed="true" aria-label="日本語">JP</button>
+              <button type="button" data-status-language="en" aria-pressed="false" aria-label="English">EN</button>
+            </div>
+          </div>
+          <figure class="status-figure">
+            <figcaption class="status-scale" lang="en"></figcaption>
+            <svg class="status-radar" viewBox="0 0 400 245" aria-hidden="true"></svg>
+          </figure>
+          <div class="status-values">
+            <section><h4 lang="en"></h4><dl></dl></section>
+            <section><h4 lang="en"></h4><dl></dl></section>
+          </div>
           <dl><dt>肩書き</dt><dd id="characterRole"></dd></dl>
         </div>
         <div class="character-detail-panel" id="characterWeapon" role="tabpanel" aria-labelledby="characterWeaponTab" tabindex="0" hidden>
@@ -316,6 +191,159 @@
     </section>
   </div>
 </section>
+<section id="world" class="page-section world-page" aria-label="WORLD" tabindex="-1">
+  <section id="worldArchive" aria-label="世界観">
+    <nav class="world-index" aria-label="世界観の目次">
+      <a href="#world-world" lang="en">WORLD</a>
+      <a href="#world-exorcer" lang="en">EXCER</a>
+      <a href="#world-anomaly" lang="en">ANOMARY</a>
+    </nav>
+    <div class="world-chapters">
+      <article class="world-chapter" id="world-world" aria-labelledby="world-heading-world" tabindex="-1">
+        <img class="world-backdrop" src="images/world-after-rain.webp" alt="雨上がりの路地。濡れた路面の反射に、黒い煙のような影が浮かぶ。">
+        <header class="world-title">
+          <h2 id="world-heading-world" lang="en">WORLD</h2>
+          <p class="world-subtitle">世界観</p>
+        </header>
+        <div class="world-log">
+          <p class="world-lead">日常の裏側に、もうひとつの世界がある。</p>
+          <p>人が生き、笑い、愛し、憎む世界。</p>
+          <p>一見、何の変哲もないこの世界には、人の目には映らない存在が潜んでいる。</p>
+          <p>人間の抱く憎悪、嫉妬、悲しみ、執着。<br>行き場を失った負の感情は怨念となり、やがて人に憑き、その心を蝕んでいく。</p>
+          <p>憑かれた者と怨念の意思が重なったとき、それは人の姿を失い、異形の存在へと変貌する。</p>
+          <p>人々の知らないところで、そうした脅威に立ち向かう者たちがいる。</p>
+        </div>
+      </article>
+      <article class="world-chapter" id="world-exorcer" aria-labelledby="world-heading-exorcer" tabindex="-1">
+        <img class="world-backdrop" src="images/world-exorcer-placeholder.webp" alt="" loading="lazy">
+        <header class="world-title">
+          <h2 id="world-heading-exorcer" lang="en">EXCER</h2>
+          <p class="world-subtitle">異祓士（いふつし）</p>
+        </header>
+        <div class="world-log">
+          <p>人に害をなす異質な存在を祓う、特殊な素質を持った者たち。</p>
+          <p>彼らの存在は一般社会には公表されておらず、その活動を知る者はごく一部に限られている。</p>
+          <p>生まれながらにその力を持つ者。<br>ある出来事をきっかけに力が目覚めた者。</p>
+          <p>異なる過去と素質を持ちながら、彼らは人の世に潜む脅威と対峙する。</p>
+        </div>
+      </article>
+      <article class="world-chapter" id="world-anomaly" aria-labelledby="world-heading-anomaly" tabindex="-1">
+        <img class="world-backdrop" src="images/world-anomary.webp?v=lime" alt="黄緑の煙の中に、光る目を持つ影が浮かぶ。" loading="lazy">
+        <header class="world-title">
+          <h2 id="world-heading-anomaly" lang="en">ANOMARY</h2>
+          <p class="world-subtitle">ならざるもの</p>
+        </header>
+        <div class="world-log">
+          <p>人の怨念に起因する異形の存在。</p>
+          <p>人間に取り憑き、その感情や行動に干渉する。</p>
+          <p>憑依された人間と怨念の意思が一致することで、両者は融合し、人ならざる姿へと変貌する。</p>
+          <p>その姿は一様ではなく、黒く歪んだ肉体や、煙のように揺らめく身体を持つ。</p>
+          <p>その根源にあるのは、いつだって人間の感情である。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</section>
+<section id="media" class="page-section media-page" aria-label="MEDIA" tabindex="-1">
+  <section class="media-arcade music-arcade" id="musicArcade" aria-labelledby="musicHeading">
+    <header class="archive-header">
+      <p class="archive-kicker" lang="en">// EXORCISM UNIT DATABASE</p>
+      <h2 id="musicHeading" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
+      <p class="archive-subtitle" lang="en">// FORBIDDEN AUDIO ARCHIVE</p>
+      <span class="archive-system" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </header>
+    <div class="archive-console">
+      <div class="archive-deck">
+        <div class="archive-strip"><h3 class="archive-label" lang="en">NOW PLAYING</h3><span class="archive-track-id"></span></div>
+        <p id="soundTestTitle" aria-live="polite"></p>
+        <div class="archive-views" id="archiveViews" role="tablist" aria-label="曲の表示" hidden>
+          <button type="button" role="tab" id="archiveSignalTab" aria-controls="archiveSignalPanel" aria-selected="true" lang="en">SIGNAL</button>
+          <button type="button" role="tab" id="archiveLyricsTab" aria-controls="archiveLyricsPanel" aria-selected="false" tabindex="-1" lang="en">LYRICS</button>
+        </div>
+        <div class="archive-signal-panel" id="archiveSignalPanel">
+          <div class="archive-wave-screen">
+            <canvas id="archiveWave" aria-hidden="true"></canvas>
+          </div>
+          <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
+            <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
+            <canvas id="archiveSpectrum" aria-hidden="true"></canvas>
+            <dl lang="en">
+              <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
+              <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
+              <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">NO INPUT</dd></div>
+              <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
+            </dl>
+            <span class="archive-barcode" aria-hidden="true"></span>
+          </section>
+        </div>
+        <div class="archive-lyrics-panel" id="archiveLyricsPanel" role="tabpanel" aria-labelledby="archiveLyricsTab" tabindex="0" hidden>
+          <p id="archiveLyricsText"></p>
+        </div>
+        <div class="archive-timeline">
+          <span id="soundTestElapsed" aria-hidden="true">0:00</span>
+          <input id="soundTestProgress" type="range" min="0" max="0" step="1" value="0" aria-label="曲の再生位置" disabled>
+          <span id="soundTestDuration" aria-hidden="true">–:––</span>
+        </div>
+        <div class="archive-controls" role="group" aria-label="再生操作">
+          <button type="button" id="archiveShuffle" aria-label="シャッフル" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 6 12 10 12h5m-3-3 3 3-3 3M3 18h3c1.5 0 2.5-1.5 3.5-3.5M14 8c.7-1.2 1.6-2 3-2h4m-3-3 3 3-3 3"/></svg></button>
+          <button type="button" id="archivePrevious" aria-label="前の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
+          <button type="button" id="soundTestPlay" aria-label="再生"></button>
+          <button type="button" id="archiveNext" aria-label="次の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+          <button type="button" id="archiveRepeat" aria-label="1曲リピート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg></button>
+          <div class="archive-volume">
+            <button type="button" id="archiveMute" aria-label="ミュート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3l5-4v14l-5-4H3z"/><path class="volume-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="volume-off" d="m15 9 6 6m-6 0 6-6"/></svg></button>
+            <input id="archiveVolume" type="range" min="0" max="100" step="1" aria-label="音量">
+          </div>
+        </div>
+      </div>
+      <div class="archive-library">
+        <h3 class="archive-label" id="trackSelectHeading" lang="en">FILE DIRECTORY</h3>
+        <ol class="music-tracks" id="soundTestTracks" aria-labelledby="trackSelectHeading"></ol>
+      </div>
+    </div>
+  </section>
+  <section class="media-arcade movies-arcade" id="moviesArcade" tabindex="-1" aria-labelledby="moviesHeading">
+    <h2 id="moviesHeading" lang="en">MOVIES</h2>
+    <div class="movies-console-list">
+      <div class="movie-console">
+        <div class="movie-console-label">
+          <p lang="en">DOUBLE STACK ATTACK!</p>
+          <span class="movie-console-power" aria-hidden="true"></span>
+        </div>
+        <div class="movie-console-bezel">
+          <iframe class="movie-player"
+            title="DOUBLE STACK ATTACK!（YouTubeショート）"
+            data-src="https://www.youtube-nocookie.com/embed/9DevioS94M4?playsinline=1"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="movie-console-controls">
+          <a class="movie-source" href="https://www.youtube.com/shorts/9DevioS94M4" target="_blank" rel="noopener" aria-label="DOUBLE STACK ATTACK! をYouTubeで見る">YouTubeで見る ↗</a>
+          <span class="movie-console-speaker" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="movie-console movie-console--wide">
+        <div class="movie-console-label">
+          <p lang="en">Click,click,bang!</p>
+          <span class="movie-console-power" aria-hidden="true"></span>
+        </div>
+        <div class="movie-console-bezel">
+          <iframe class="movie-player"
+            title="Click,click,bang!（YouTube）"
+            data-src="https://www.youtube-nocookie.com/embed/Rfj0EUsY1zw?playsinline=1"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="movie-console-controls">
+          <a class="movie-source" href="https://www.youtube.com/watch?v=Rfj0EUsY1zw" target="_blank" rel="noopener" aria-label="Click,click,bang! をYouTubeで見る">YouTubeで見る ↗</a>
+          <span class="movie-console-speaker" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+</div>
+</main>
 <div id="pageSweep" aria-hidden="true" hidden></div>
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong>OCEAN ARCHIVE</strong><br>▶ ENTER / DEMO</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section><section id="extraWorld" hidden><div class="seaStars"></div><button class="extraBack" id="seaBack">← Extra archive</button><div class="seaContent"><svg class="seaArt" viewBox="0 0 400 420" aria-label="クラゲの仮イラスト"><defs><linearGradient id="seaGlow" x2="0" y2="1"><stop stop-color="#d5f9ff"/><stop offset="1" stop-color="#589cce" stop-opacity=".35"/></linearGradient></defs><circle cx="200" cy="170" r="145" fill="none" stroke="#b9eaff" opacity=".25"/><circle cx="200" cy="170" r="120" fill="none" stroke="#b9eaff" opacity=".4" stroke-dasharray="2 8"/><path d="M80 190Q80 60 200 60T320 190Q290 220 260 190Q230 220 200 190Q170 220 140 190Q110 220 80 190Z" fill="url(#seaGlow)" stroke="#c3f5ff" stroke-width="2"/><g fill="none" stroke="#a9e7ff" stroke-width="2" opacity=".8"><path d="M110 200Q60 250 130 300T110 390M150 200Q210 260 150 310T160 400M200 200Q160 270 220 320T200 405M250 200Q310 250 250 320T260 390M290 200Q240 260 310 320T290 380"/></g></svg><div><p>EXTRA 01 / A WORLD APART</p><h1>Ocean<br>Archive</h1><p>海の底に眠る、もうひとつの物語。</p><p>ZEESH / DEMO SLOT</p><button id="seaTalk">波の音を聴く</button><p id="seaLine" aria-live="polite"></p></div></div><div class="seaFoot">DEMO WORLD / 仮イラスト・仮演出</div></section><div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
@@ -347,8 +375,9 @@
   </section>
 </dialog>
 <script src="js/audio-archive.js?v=compact"></script>
-<script src="js/part-01.js?v=character-gallery"></script>
+<script src="js/character-status.js?v=1"></script>
+<script src="js/part-01.js?v=one-page"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
-<script src="js/secret-select.js?v=secret-art-only"></script>
+<script src="js/secret-select.js?v=one-page"></script>
 </body>
 </html>

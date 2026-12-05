@@ -1,0 +1,71 @@
+body {
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+#pagePanel:not([hidden]) {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  padding: 0 !important;
+  background: #090e0b;
+}
+
+#home {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+#home .stage,
+#home .scan,
+#home .ui::after {
+  position: absolute;
+}
+
+#heroBrand {
+  display: flow-root;
+  min-height: var(--hero-brand-height, 0px);
+}
+
+.hero-scroll {
+  position: absolute;
+  z-index: 4;
+  right: clamp(14px, 3vw, 48px);
+  bottom: clamp(14px, 2.5vh, 26px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  background: #0a100de5;
+  border-bottom: 1px solid #c8ff46;
+  color: #ecf7e5;
+  text-decoration: none;
+  font: 700 .75rem/1 Oxanium, system-ui, sans-serif;
+  letter-spacing: .16em;
+}
+
+.hero-scroll span { color: #c8ff46; font-size: 1rem; }
+.hero-scroll:hover, .hero-scroll:focus-visible { color: #c8ff46; }
+
+.page-section {
+  position: relative;
+  padding: clamp(14px, 2vw, 28px) var(--site-gutter) clamp(24px, 4vw, 56px);
+  border-block-end: 1px solid #8eac643d;
+  scroll-margin-top: var(--header-height);
+}
+
+#characters {
+  min-height: calc(100svh - var(--header-height));
+  padding-block: 12px 20px;
+}
+
+#characters:focus, .page-section:focus, #home:focus {
+  outline: none;
+}
+
+#media #moviesArcade {
+  scroll-margin-top: var(--header-height);
+}

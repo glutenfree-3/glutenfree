@@ -1,8 +1,8 @@
-body:not(.is-home):has(#pagePanel.world-page) {
+#world.world-page) {
   overflow-y: auto;
 }
 
-#pagePanel.world-page {
+#world.world-page {
   position: relative;
   inset: auto;
   height: auto;
@@ -14,7 +14,6 @@ body:not(.is-home):has(#pagePanel.world-page) {
     #090e0b;
 }
 
-.world-page #pageTitle,
 #worldArchive[hidden] {
   display: none;
 }
