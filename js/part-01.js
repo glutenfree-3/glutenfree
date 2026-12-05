@@ -612,6 +612,14 @@ let wheelFrame;
 let characterDrag;
 let suppressCharacterClickUntil=0;
 
+const midoriHoldClips=[
+  'ima-nara-mada.mp3',
+  'nanimo-iwanee-to.mp3',
+  'itsumade-tsumanderu.mp3',
+  'tanoshii-ka.mp3',
+  'tsundere.mp3'
+];
+
 // Visible vertical bounds within the 1216px standing-art canvases.
 const standingArtBounds={
   Midori:[74,1191],
@@ -697,6 +705,7 @@ function selectCharacter(offset){
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
   characterSelected=destination;
+  clearTimeout(characterDrag?.voiceTimer);
   characterVoice.pause();
   updateCharacterTheme();
   if(!reducedCharacterMotion.matches && characterLine.getClientRects().length){
@@ -718,9 +727,13 @@ document.getElementById('characterQuote').addEventListener('click',playCharacter
 
 function playCharacterVoice(){
   const name=characters[characterSelected].name.toLowerCase();
+  playCharacterClip('audio/characters/'+name+'.mp3'+(name==='midori'?'?v=2':'')).catch(()=>{});
+}
+
+function playCharacterClip(source){
   characterVoice.pause();
-  characterVoice.src='audio/characters/'+name+'.mp3'+(name==='midori'?'?v=2':'');
-  characterVoice.play().catch(()=>{});
+  characterVoice.src=source;
+  return characterVoice.play();
 }
 
 function settleCharacterWheel(target){
@@ -815,9 +828,32 @@ window.addEventListener('keydown',event=>{
 });
 characterWheel.addEventListener('pointerdown',event=>{
   if(!event.isPrimary || event.button!==0 || event.target===characterPoseToggle)return;
-  const {pointerId,clientX,clientY}=event;
-  characterDrag={pointerId,clientX,clientY,horizontal:false};
+  const {pointerId,pointerType,clientX,clientY}=event;
+  clearTimeout(characterDrag?.voiceTimer);
+  const drag={pointerId,pointerType,clientX,clientY,horizontal:false};
+  characterDrag=drag;
+  if(characters[characterSelected].name==='Midori' &&
+     event.target.closest('.character-slot')===characterSlots[characterSelected].button){
+    drag.voiceTimer=setTimeout(()=>playMidoriHoldVoice(drag),3000);
+  }
 });
+
+function playMidoriHoldVoice(drag){
+  if(characterDrag!==drag || characterScreen.hidden || document.hidden ||
+     document.querySelector('dialog:modal') || characters[characterSelected].name!=='Midori')return;
+  const clip=midoriHoldClips[Math.floor(Math.random()*midoriHoldClips.length)];
+  drag.voiceSrc='audio/characters/midori-hold/'+clip;
+  playCharacterClip(drag.voiceSrc).catch(error=>{
+    drag.retryVoice=error.name==='NotAllowedError';
+  });
+}
+
+characterWheel.addEventListener('contextmenu',event=>{
+  if(characterDrag?.pointerType==='touch' && characterDrag.voiceTimer!==undefined)event.preventDefault();
+});
+
+window.addEventListener('hashchange',()=>clearTimeout(characterDrag?.voiceTimer));
+window.addEventListener('blur',()=>clearTimeout(characterDrag?.voiceTimer));
 
 characterWheel.addEventListener('pointermove',event=>{
   if(!characterDrag || event.pointerId!==characterDrag.pointerId)return;
@@ -825,7 +861,11 @@ characterWheel.addEventListener('pointermove',event=>{
   const dy=event.clientY-characterDrag.clientY;
   if(!characterDrag.horizontal){
     if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
-    if(Math.abs(dy)>=Math.abs(dx)){characterDrag=undefined;return;}
+    if(Math.abs(dy)>=Math.abs(dx)){
+      clearTimeout(characterDrag.voiceTimer);
+      characterDrag=undefined;
+      return;
+    }
     characterDrag.horizontal=true;
     characterDrag.from=wheelTurn;
     characterDrag.stride=Math.max(80,Math.min(165,characterWheel.clientWidth*.23));
@@ -843,11 +883,19 @@ function finishCharacterDrag(event){
   if(!characterDrag || event.pointerId!==characterDrag.pointerId)return;
   const drag=characterDrag;
   characterDrag=undefined;
+  clearTimeout(drag.voiceTimer);
+  if(drag.voiceSrc){
+    suppressCharacterClickUntil=performance.now()+450;
+    if(event.type==='pointerup' && drag.retryVoice && !characterScreen.hidden &&
+       characters[characterSelected].name==='Midori'){
+      playCharacterClip(drag.voiceSrc).catch(()=>{});
+    }
+  }
   if(!drag.horizontal)return;
   characterWheel.classList.remove('is-dragging');
   suppressCharacterClickUntil=performance.now()+450;
   const dx=event.clientX-drag.clientX;
-  if(event.type==='pointerup' && Math.abs(dx)>=drag.stride*.4){
+  if(event.type==='pointerup' && !drag.voiceSrc && Math.abs(dx)>=drag.stride*.4){
     recordCharacterDirection(dx>0?'R':'L');
     stepCharacter(dx>0?-1:1);
     return;
