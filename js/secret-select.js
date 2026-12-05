@@ -2,7 +2,7 @@
   const secret = {
     id: 'secret-select',
     command: ['Midori', 'Dai', 'Kotobuki', 'Sho', 'Tsukumo', 'Hiiro', 'Gaku'],
-    artwork: {src: 'images/secret-art/preview.webp', name: 'SECRET ART', code: '06'},
+    artwork: {src: 'images/secret-art/preview.webp?v=light-lineup', name: 'SECRET ART', code: '06'},
     tones: [523, 659, 784, 988, 1319]
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
@@ -24,27 +24,27 @@
   const artBack = document.getElementById('secretArtBack');
   const artSkip = document.getElementById('secretArtSkip');
   const artwork = document.getElementById('secretArtwork');
-  // The placement is anchored to the face. Entry transforms run on a separate layer.
+  // Space the seated portraits around the center. Entries animate on a separate layer.
   const artPortraits = [
-    {name: 'dai', x: 27, y: 27, faceX: 29, faceY: 29, size: 34, turn: 136, layer: 1,
+    {name: 'dai', x: 30.5, y: 22, size: 15.5, turn: -4, layer: 1,
       delay: 600, duration: 470, from: [-110, -100, .92], beats: [[.77, 10, 7], [.9, -2, -1]],
       easing: 'cubic-bezier(.2,.7,.21,1)', idle: 4300, drift: -2.3},
-    {name: 'sho', x: 83, y: 53, faceX: 77, faceY: 36, size: 33, turn: -83, layer: 5,
+    {name: 'sho', x: 87.5, y: 51, size: 14.5, turn: -4, layer: 5,
       delay: 950, duration: 570, from: [112, 0, .89], beats: [[.71, -10, -7], [.88, 3, 3]],
       easing: 'cubic-bezier(.22,.68,.3,1)', idle: 5000, drift: -2.7},
-    {name: 'hiiro', x: 50, y: 21, faceX: 55, faceY: 25, size: 30, turn: 176, layer: 2,
-      delay: 1300, duration: 560, from: [0, -110, 1], beats: [[.88, 0, 3]],
+    {name: 'hiiro', x: 50, y: 20, size: 15, turn: 0, layer: 2,
+      delay: 1300, duration: 560, from: [0, -110, 1], fromTurn: 180, beats: [[.58, 0, -18, 180], [.9, 0, 3]],
       easing: 'cubic-bezier(.23,.7,.43,1)', idle: 4600, drift: 2.3},
-    {name: 'kotobuki', x: 65, y: 77, faceX: 39, faceY: 32, size: 35, turn: -32, layer: 7,
+    {name: 'kotobuki', x: 65, y: 78, size: 15.5, turn: 3, layer: 7,
       delay: 1650, duration: 650, from: [112, 100, 1], beats: [],
       easing: 'cubic-bezier(.25,.64,.3,1)', idle: 6150, drift: -1.6},
-    {name: 'tsukumo', x: 16, y: 53, faceX: 34, faceY: 32, size: 35, turn: 87, layer: 4,
+    {name: 'tsukumo', x: 12.5, y: 51, size: 14.5, turn: 3, layer: 4,
       delay: 2000, duration: 740, from: [-112, 0, .96], beats: [[.7, -12, -5]],
       easing: 'cubic-bezier(.21,.73,.42,1)', idle: 6800, drift: -3},
-    {name: 'gaku', x: 74, y: 27, faceX: 66, faceY: 31, size: 32, turn: -137, layer: 3,
+    {name: 'gaku', x: 69.5, y: 22, size: 15.5, turn: 4, layer: 3,
       delay: 2350, duration: 460, from: [112, -100, 1.06], beats: [[.85, -4, 5]],
       easing: 'cubic-bezier(.4,.13,.73,.86)', idle: 5300, drift: -1.9, impact: true},
-    {name: 'midori', x: 34, y: 77, faceX: 36, faceY: 34, size: 35, turn: 33, layer: 6,
+    {name: 'midori', x: 35, y: 78, size: 15.5, turn: -2, layer: 6,
       delay: 3050, duration: 760, from: [0, 113, 1], beats: [[.84, 0, 6]],
       easing: 'cubic-bezier(.36,.08,.35,1)', idle: 7200, drift: -1.7}
   ];
@@ -61,6 +61,9 @@
   let artRun;
 
   const colorFor = character => character.name === 'Tsukumo' ? '#aeb7bf' : character.color;
+  artwork.style.setProperty('--thank-colors', secret.command.map(name =>
+    'color-mix(in srgb, ' + colorFor(rosterByName.get(name)) + ' 43%, #171d24)'
+  ).join(', '));
 
   function addRewardToGallery() {
     if (galleryAdded) return;
@@ -195,11 +198,11 @@
 
   function prepareArt() {
     const images = artPortraits.map((portrait, index) => {
-      const {name, x, y, faceX, faceY, size, turn, layer, idle, drift} = portrait;
+      const {name, x, y, size, turn, layer, idle, drift} = portrait;
       const placement = document.createElement('div');
       placement.className = 'secret-art-placement';
       placement.dataset.character = name;
-      for (const [property, value] of Object.entries({x, y, faceX, faceY, size})) {
+      for (const [property, value] of Object.entries({x, y, size})) {
         placement.style.setProperty('--' + property, value + '%');
       }
       placement.style.setProperty('--turn', turn + 'deg');
@@ -207,7 +210,7 @@
       const entry = document.createElement('div');
       entry.className = 'secret-art-entry';
       const image = document.createElement('img');
-      image.src = 'images/secret-art/' + name + '.webp';
+      image.src = 'images/secret-art/' + name + '.webp?v=light-lineup';
       image.alt = '';
       image.draggable = false;
       image.style.setProperty('--idle-duration', idle + 'ms');
@@ -261,11 +264,11 @@
     ));
 
     for (const {portrait, entry} of portraits) {
-      const {delay, duration, from: [x, y, scale], beats, easing, impact} = portrait;
+      const {delay, duration, from: [x, y, scale], fromTurn = 0, beats, easing, impact} = portrait;
       const keyframes = [
-        {offset: 0, opacity: 0, transform: 'translate(' + x + 'vw, ' + y + 'svh) scale(' + scale + ')'},
+        {offset: 0, opacity: 0, transform: 'translate(' + x + 'vw, ' + y + 'svh) rotate(' + fromTurn + 'deg) scale(' + scale + ')'},
         {offset: .2, opacity: 1},
-        ...beats.map(([offset, dx, dy]) => ({offset, transform: 'translate(' + dx + 'px, ' + dy + 'px)'})),
+        ...beats.map(([offset, dx, dy, turn = 0]) => ({offset, transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(' + turn + 'deg)'})),
         {offset: 1, opacity: 1, transform: 'translate(0, 0)'}
       ];
       run.animations.push(entry.animate(keyframes, {delay, duration, easing, fill: 'both'}));
@@ -304,7 +307,7 @@
 
   const zoom = () => {
     const source = matchMedia('(orientation: portrait)').matches
-      ? 'images/secret-art/preview-portrait.webp'
+      ? 'images/secret-art/preview-portrait.webp?v=light-lineup'
       : secret.artwork.src;
     gfOpenArt(source);
   };
