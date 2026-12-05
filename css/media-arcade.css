@@ -44,6 +44,31 @@
   background: #243719;
 }
 
+.movies-arcade {
+  justify-items: center;
+  gap: 12px;
+}
+
+#pagePanel .movies-arcade h2 {
+  font-size: clamp(1.65rem, 3vw, 2.8rem);
+}
+
+#moviePlayer {
+  display: block;
+  width: clamp(13rem, calc((100svh - var(--header-height) - 140px) * .5625), 24rem);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 1px solid #566e43;
+  background: #070b08;
+}
+
+.movie-source {
+  padding: 4px;
+  color: var(--media-accent);
+  font-size: .875rem;
+  text-underline-offset: .2em;
+}
+
 .music-arcade {
   grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
 }
