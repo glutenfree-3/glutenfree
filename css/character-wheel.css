@@ -53,6 +53,7 @@
   position: relative;
   isolation: isolate;
   align-self: start;
+  container-type: size;
   block-size: max(280px, calc(100svh - var(--header-height) - 32px));
   touch-action: pan-y;
 }
@@ -93,18 +94,22 @@
 
 #character .character-slot {
   position: absolute;
-  left: calc(50% + var(--orbit-x));
-  top: calc(79% + var(--orbit-y) + 9px);
+  left: 50%;
+  top: calc(79% + 9px);
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   justify-items: center;
-  --character-art-growth: calc(20px / var(--orbit-scale));
+  /* Keep the slot dimensions fixed as the orbit scales toward the 1.46 center. */
+  --character-art-growth: calc(20px / 1.46);
   width: calc(52% + var(--character-art-growth) * 832 / 1216);
   height: calc(68% + var(--character-art-growth));
   padding: 0;
   border: 0;
   background: none;
-  transform: translate(-50%, -95%) scale(var(--orbit-scale));
+  transform: translate(
+    calc(-50% + var(--orbit-x, 0) * 1cqw),
+    calc(-95% + var(--orbit-y, 0) * 1cqh)
+  ) scale(var(--orbit-scale, 1));
   transform-origin: center bottom;
   font: 800 clamp(.75rem, 1.5vw, 1.3rem) Oxanium, system-ui, sans-serif;
   color: #dce2db;
@@ -446,7 +451,7 @@
 
 @media (max-width: 900px) {
   #character .character-slot {
-    top: calc(79% + var(--orbit-y) + 19px);
+    top: calc(79% + 19px);
   }
 
   #character:not([hidden]) {

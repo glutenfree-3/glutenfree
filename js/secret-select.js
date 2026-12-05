@@ -8,6 +8,11 @@
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
   const hueOrder = ['Midori', 'Hiiro', 'Tsukumo', 'Sho', 'Gaku', 'Dai', 'Kotobuki'];
+  // Heights from the reference sheet. Measure Hiiro to the top of the hair, excluding the ears.
+  const lineupHeights = {Midori: 178, Dai: 192, Kotobuki: 183, Sho: 172, Tsukumo: 203, Hiiro: 178, Gaku: 203};
+  const lineupBounds = {...standingArtBounds, Hiiro: [36, 1216], Gaku: [2, 1216]};
+  const tallestCharacter = Math.max(...Object.values(lineupHeights));
+  const standingCanvasHeight = 1216;
   const rosterByName = new Map(characters.map((character, index) => [character.name, {...character, index}]));
   const palette = document.getElementById('characterColorBoxes');
   const dialog = document.getElementById('secretSelect');
@@ -69,6 +74,10 @@
     image.src = characterSlots[character.index].standingSrc;
     image.draggable = false;
     image.loading = 'lazy';
+    const [crown, sole] = lineupBounds[name];
+    const scale = (lineupHeights[name] / tallestCharacter) * (standingCanvasHeight / (sole - crown));
+    image.style.setProperty('--lineup-scale', scale);
+    image.style.setProperty('--lineup-offset', ((standingCanvasHeight - sole) * scale / standingCanvasHeight * 100) + '%');
     const label = document.createElement('figcaption');
     label.textContent = name;
     figure.append(image, label);
