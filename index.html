@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
-<link rel="stylesheet" href="css/media-arcade.css?v=media-tab">
+<link rel="stylesheet" href="css/media-arcade.css?v=sound-test-hud">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
 <body class="is-home">
@@ -77,11 +77,21 @@
   <section class="media-arcade music-arcade" id="musicArcade" aria-labelledby="musicHeading" hidden>
     <h2 id="musicHeading" lang="en">SOUND TEST</h2>
     <div class="music-deck">
-      <div class="music-meter" aria-hidden="true"></div>
-      <p id="soundTestTitle" aria-live="polite"></p>
-      <button type="button" id="soundTestPlay" aria-label="再生">▶</button>
+      <p class="music-label" lang="en">NOW PLAYING</p>
+      <div class="music-signal">
+        <div class="music-wave" id="soundTestWave" aria-hidden="true"></div>
+        <progress id="soundTestProgress" value="0" max="1" aria-label="曲の再生位置"></progress>
+        <div class="music-time" aria-hidden="true"><span id="soundTestElapsed">0:00</span><span id="soundTestDuration">–:––</span></div>
+      </div>
+      <div class="music-deck-controls">
+        <p id="soundTestTitle" aria-live="polite"></p>
+        <button type="button" id="soundTestPlay" aria-label="再生"></button>
+      </div>
     </div>
-    <ol class="music-tracks" id="soundTestTracks" aria-label="BGM一覧"></ol>
+    <div class="music-library">
+      <h3 class="music-label" id="trackSelectHeading" lang="en">TRACK SELECT</h3>
+      <ol class="music-tracks" id="soundTestTracks" aria-labelledby="trackSelectHeading"></ol>
+    </div>
   </section>
   <section class="media-arcade movies-arcade" id="moviesArcade" aria-labelledby="moviesHeading" hidden>
     <h2 id="moviesHeading" lang="en">MOVIES</h2>
@@ -301,7 +311,7 @@
     </div>
   </section>
 </dialog>
-<script src="js/part-01.js?v=media-tab"></script>
+<script src="js/part-01.js?v=sound-test-hud"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>
