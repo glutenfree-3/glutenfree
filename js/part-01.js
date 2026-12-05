@@ -842,7 +842,7 @@ function playMidoriHoldVoice(drag){
   if(characterDrag!==drag || characterScreen.hidden || document.hidden ||
      document.querySelector('dialog:modal') || characters[characterSelected].name!=='Midori')return;
   const clip=midoriHoldClips[Math.floor(Math.random()*midoriHoldClips.length)];
-  drag.voiceSrc='audio/characters/midori-hold/'+clip;
+  drag.voiceSrc='audio/characters/midori-hold/'+clip+'?v=louder';
   playCharacterClip(drag.voiceSrc).catch(error=>{
     drag.retryVoice=error.name==='NotAllowedError';
   });
