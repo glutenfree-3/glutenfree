@@ -9,6 +9,7 @@ const visuals = [
 // Waveforms contain 64 normalized amplitude samples per track for the Sound Test display.
 const tracks = [
   {src:'music/ghost-protocol.m4a', title:'GHOST PROTOCOL',
+    lyrics:'',
     waveform:[
       25, 24, 41, 34, 27, 45, 45, 48, 41, 39, 41, 40, 31, 38, 40, 42,
       37, 48, 49, 49, 49, 49, 42, 52, 55, 49, 42, 36, 41, 42, 44, 45,
@@ -33,6 +34,7 @@ const tracks = [
     ]
   },
   {src:'music/track-03.m4a', title:'Double Stack Attack!',
+    lyrics:'',
     waveform:[
       24, 27, 29, 36, 37, 43, 49, 50, 47, 34, 45, 47, 45, 43, 41, 33,
       43, 50, 39, 59, 61, 58, 52, 58, 60, 65, 69, 58, 28, 46, 65, 63,
@@ -41,6 +43,7 @@ const tracks = [
     ]
   },
   {src:'music/track-04.m4a', title:"418 I'm teapot",
+    lyrics:'',
     waveform:[
       58, 39, 37, 52, 36, 35, 31, 48, 68, 63, 67, 62, 57, 45, 35, 48,
       42, 63, 71, 63, 69, 70, 46, 75, 79, 77, 69, 79, 69, 48, 42, 52,
@@ -49,6 +52,7 @@ const tracks = [
     ]
   },
   {src:'music/track-05.m4a', title:'WELCOME.exe',
+    lyrics:'',
     waveform:[
       32, 43, 31, 48, 27, 37, 23, 22, 34, 55, 58, 56, 59, 53, 52, 52,
       52, 51, 50, 48, 52, 40, 55, 58, 59, 64, 62, 54, 58, 64, 60, 64,

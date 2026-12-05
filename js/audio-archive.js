@@ -14,6 +14,12 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   const wave = element('archiveWave');
   const headerWave = element('archiveHeaderWave');
   const spectrum = element('archiveSpectrum');
+  const views = element('archiveViews');
+  const signalTab = element('archiveSignalTab');
+  const lyricsTab = element('archiveLyricsTab');
+  const signalPanel = element('archiveSignalPanel');
+  const lyricsPanel = element('archiveLyricsPanel');
+  const lyricsText = element('archiveLyricsText');
   const fileSpectrum = document.createElement('canvas');
   fileSpectrum.id = 'archiveFileSpectrum';
   fileSpectrum.setAttribute('aria-hidden', 'true');
@@ -239,6 +245,30 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     drawSpectrum(fileSpectrum, 11);
   }
 
+  function showView(tab) {
+    const showLyrics = tab === lyricsTab && !views.hidden;
+    signalTab.setAttribute('aria-selected', String(!showLyrics));
+    lyricsTab.setAttribute('aria-selected', String(showLyrics));
+    signalTab.tabIndex = showLyrics ? -1 : 0;
+    lyricsTab.tabIndex = showLyrics ? 0 : -1;
+    signalPanel.hidden = showLyrics;
+    lyricsPanel.hidden = !showLyrics;
+    if (!showLyrics && !live) showOverview();
+  }
+
+  for (const tab of [signalTab, lyricsTab]) {
+    tab.addEventListener('click', () => showView(tab));
+    tab.addEventListener('keydown', event => {
+      const next = event.key === 'Home' ? signalTab : event.key === 'End' ? lyricsTab
+        : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? (tab === signalTab ? lyricsTab : signalTab)
+        : null;
+      if (!next) return;
+      event.preventDefault();
+      showView(next);
+      next.focus();
+    });
+  }
+
   function setPlaying(playing) {
     root.dataset.playing = String(playing);
     play.setAttribute('aria-label', playing ? '一時停止' : '再生');
@@ -259,6 +289,23 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   function select(index) {
     activeIndex = index;
     const track = tracks[index];
+    const hasLyricsView = typeof track.lyrics === 'string';
+    if (!hasLyricsView && (views.contains(document.activeElement) || lyricsPanel.contains(document.activeElement))) {
+      play.focus({ preventScroll: true });
+    }
+    views.hidden = !hasLyricsView;
+    if (hasLyricsView) {
+      signalPanel.setAttribute('role', 'tabpanel');
+      signalPanel.setAttribute('aria-labelledby', signalTab.id);
+      signalPanel.tabIndex = 0;
+    } else {
+      signalPanel.removeAttribute('role');
+      signalPanel.removeAttribute('aria-labelledby');
+      signalPanel.removeAttribute('tabindex');
+    }
+    lyricsText.classList.toggle('archive-lyrics-empty', !track.lyrics);
+    lyricsText.textContent = track.lyrics || '歌詞は準備中です。';
+    lyricsPanel.scrollTop = 0;
     const id = 'TRK_' + String(index + 1).padStart(3, '0');
     root.querySelectorAll('.archive-track-id').forEach(node => { node.textContent = id; });
     const parts = track.title.match(/^(\d{3})\s+(.+)$/);
@@ -283,7 +330,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       else row.removeAttribute('aria-current');
     });
     rows[index].append(fileSpectrum);
-    showOverview();
+    showView(lyricsPanel.hidden ? signalTab : lyricsTab);
     updateTime();
   }
 
