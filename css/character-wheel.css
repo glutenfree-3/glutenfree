@@ -228,6 +228,10 @@
   user-select: none;
 }
 
+.character-slot[aria-label="Midori"] {
+  -webkit-touch-callout: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .character-wheel,
   #character .character-slot {
