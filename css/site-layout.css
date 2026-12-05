@@ -5,8 +5,8 @@ body {
 }
 
 .site-header {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 940;
   display: flex;
   align-items: center;
@@ -178,10 +178,6 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   }
 }
 
-.is-home .menu {
-  gap: clamp(3px, .75svh, 8px);
-}
-
 #pageBrand .brand-subtitle {
   margin-top: 5px;
   letter-spacing: 0;
@@ -233,13 +229,6 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.6vw, 22px);
-}
-
-.is-home .brand-cluster {
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--site-gutter));
-  margin-bottom: clamp(12px, 2.8svh, 28px);
-  z-index: 5;
 }
 
 .brand-player {
@@ -321,12 +310,6 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   font-weight: 800;
   letter-spacing: .045em;
   transform: skewX(-8deg);
-}
-
-@media (max-width: 700px) {
-  .is-home .brand-cluster .logo {
-    font-size: clamp(29px, 8vw, 58px);
-  }
 }
 
 @media (max-width: 500px) {
@@ -592,5 +575,11 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
   .page-tabs a span {
     letter-spacing: .015em;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    --header-height: 138px;
   }
 }
