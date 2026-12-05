@@ -2,7 +2,7 @@
   const secret = {
     id: 'secret-select',
     command: ['Midori', 'Dai', 'Kotobuki', 'Sho', 'Tsukumo', 'Hiiro', 'Gaku'],
-    artwork: {src: 'images/secret-art/preview.webp?v=sticker-collage', name: 'SECRET ART', code: '06'},
+    artwork: {src: 'images/secret-art/preview.webp?v=collage-quick', name: 'SECRET ART', code: '06'},
     tones: [523, 659, 784, 988, 1319]
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
@@ -26,26 +26,26 @@
   const artwork = document.getElementById('secretArtwork');
   // Space the seated portraits around the center. Entries animate on a separate layer.
   const artPortraits = [
-    {name: 'dai', x: 27.5, y: 25, size: 20, turn: -9, layer: 1,
-      delay: 600, duration: 470, from: [-110, -100, .92], beats: [[.77, 10, 7], [.9, -2, -1]],
+    {name: 'dai', x: 27.5, y: 26, size: 21, turn: -9, layer: 1,
+      delay: 420, duration: 365, from: [-110, -100, .92], beats: [[.77, 10, 7], [.9, -2, -1]],
       easing: 'cubic-bezier(.2,.7,.21,1)', idle: 4300, drift: -2.3},
-    {name: 'sho', x: 84, y: 54, size: 23.5, turn: 8, layer: 5,
-      delay: 950, duration: 570, from: [112, 0, .89], beats: [[.71, -10, -7], [.88, 3, 3]],
+    {name: 'sho', x: 84, y: 54, size: 24.5, turn: 6, layer: 5,
+      delay: 690, duration: 430, from: [112, 0, .89], beats: [[.71, -10, -7], [.88, 3, 3]],
       easing: 'cubic-bezier(.22,.68,.3,1)', idle: 5000, drift: -2.7},
-    {name: 'hiiro', x: 50.5, y: 26, size: 19, turn: 5, layer: 2,
-      delay: 1300, duration: 560, from: [0, -110, 1], fromTurn: 180, beats: [[.58, 0, -18, 180], [.9, 0, 3]],
+    {name: 'hiiro', x: 50.5, y: 26, size: 20, turn: 5, layer: 2,
+      delay: 960, duration: 420, from: [0, -110, 1], fromTurn: 180, beats: [[.58, 0, -18, 180], [.9, 0, 3]],
       easing: 'cubic-bezier(.23,.7,.43,1)', idle: 4600, drift: 2.3},
-    {name: 'kotobuki', x: 65.5, y: 74, size: 20.5, turn: 6, layer: 7,
-      delay: 1650, duration: 650, from: [112, 100, 1], beats: [],
+    {name: 'kotobuki', x: 65.5, y: 74, size: 21.5, turn: 6, layer: 7,
+      delay: 1230, duration: 480, from: [112, 100, 1], beats: [],
       easing: 'cubic-bezier(.25,.64,.3,1)', idle: 6150, drift: -1.6},
-    {name: 'tsukumo', x: 15, y: 55, size: 21, turn: -8, layer: 4,
-      delay: 2000, duration: 740, from: [-112, 0, .96], beats: [[.7, -12, -5]],
+    {name: 'tsukumo', x: 15, y: 55, size: 22, turn: -8, layer: 4,
+      delay: 1500, duration: 550, from: [-112, 0, .96], beats: [[.7, -12, -5]],
       easing: 'cubic-bezier(.21,.73,.42,1)', idle: 6800, drift: -3},
-    {name: 'gaku', x: 73, y: 24, size: 20, turn: 8, layer: 3,
-      delay: 2350, duration: 460, from: [112, -100, 1.06], beats: [[.85, -4, 5]],
+    {name: 'gaku', x: 73, y: 26, size: 21, turn: 8, layer: 3,
+      delay: 1770, duration: 350, from: [112, -100, 1.06], beats: [[.85, -4, 5]],
       easing: 'cubic-bezier(.4,.13,.73,.86)', idle: 5300, drift: -1.9, impact: true},
-    {name: 'midori', x: 35, y: 74.5, size: 20.5, turn: -5, layer: 6,
-      delay: 3050, duration: 760, from: [0, 113, 1], beats: [[.84, 0, 6]],
+    {name: 'midori', x: 35, y: 74.5, size: 21.5, turn: -5, layer: 6,
+      delay: 2280, duration: 560, from: [0, 113, 1], beats: [[.84, 0, 6]],
       easing: 'cubic-bezier(.36,.08,.35,1)', idle: 7200, drift: -1.7}
   ];
   const portraits = [];
@@ -209,7 +209,7 @@
       const entry = document.createElement('div');
       entry.className = 'secret-art-entry';
       const image = document.createElement('img');
-      image.src = 'images/secret-art/' + name + '.webp?v=light-lineup';
+      image.src = 'images/secret-art/' + name + '.webp?v=collage-quick';
       image.alt = '';
       image.draggable = false;
       image.style.setProperty('--idle-duration', idle + 'ms');
@@ -259,7 +259,7 @@
     artSkip.hidden = false;
     zoomButton.hidden = true;
     run.animations.push(artwork.querySelector('.secret-thanks').animate(
-      [{opacity: 0}, {opacity: 1}], {delay: 180, duration: 370, easing: 'ease-out', fill: 'both'}
+      [{opacity: 0}, {opacity: 1}], {delay: 100, duration: 280, easing: 'ease-out', fill: 'both'}
     ));
 
     for (const {portrait, entry} of portraits) {
@@ -306,7 +306,7 @@
 
   const zoom = () => {
     const source = matchMedia('(orientation: portrait)').matches
-      ? 'images/secret-art/preview-portrait.webp?v=sticker-collage'
+      ? 'images/secret-art/preview-portrait.webp?v=collage-quick'
       : secret.artwork.src;
     gfOpenArt(source);
   };
