@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
 <link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
-<link rel="stylesheet" href="css/audio-archive.css?v=1">
+<link rel="stylesheet" href="css/audio-archive.css?v=lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
 <body class="is-home">
@@ -87,20 +87,29 @@
       <div class="archive-deck">
         <div class="archive-strip"><h3 class="archive-label" lang="en">NOW PLAYING</h3><span class="archive-track-id"></span></div>
         <p id="soundTestTitle" aria-live="polite"></p>
-        <div class="archive-wave-screen">
-          <canvas id="archiveWave" aria-hidden="true"></canvas>
+        <div class="archive-views" id="archiveViews" role="tablist" aria-label="曲の表示" hidden>
+          <button type="button" role="tab" id="archiveSignalTab" aria-controls="archiveSignalPanel" aria-selected="true" lang="en">SIGNAL</button>
+          <button type="button" role="tab" id="archiveLyricsTab" aria-controls="archiveLyricsPanel" aria-selected="false" tabindex="-1" lang="en">LYRICS</button>
         </div>
-        <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
-          <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
-          <canvas id="archiveSpectrum" aria-hidden="true"></canvas>
-          <dl lang="en">
-            <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
-            <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
-            <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">TRACK OVERVIEW</dd></div>
-            <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
-          </dl>
-          <span class="archive-barcode" aria-hidden="true"></span>
-        </section>
+        <div class="archive-signal-panel" id="archiveSignalPanel">
+          <div class="archive-wave-screen">
+            <canvas id="archiveWave" aria-hidden="true"></canvas>
+          </div>
+          <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
+            <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
+            <canvas id="archiveSpectrum" aria-hidden="true"></canvas>
+            <dl lang="en">
+              <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
+              <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
+              <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">TRACK OVERVIEW</dd></div>
+              <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
+            </dl>
+            <span class="archive-barcode" aria-hidden="true"></span>
+          </section>
+        </div>
+        <div class="archive-lyrics-panel" id="archiveLyricsPanel" role="tabpanel" aria-labelledby="archiveLyricsTab" tabindex="0" hidden>
+          <p id="archiveLyricsText"></p>
+        </div>
         <div class="archive-timeline">
           <span id="soundTestElapsed" aria-hidden="true">0:00</span>
           <input id="soundTestProgress" type="range" min="0" max="0" step="1" value="0" aria-label="曲の再生位置" disabled>
@@ -342,8 +351,8 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=1"></script>
-<script src="js/part-01.js?v=audio-archive"></script>
+<script src="js/audio-archive.js?v=lyrics"></script>
+<script src="js/part-01.js?v=archive-lyrics"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>

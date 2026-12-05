@@ -176,6 +176,68 @@
   line-height: .84;
 }
 
+.archive-views {
+  display: flex;
+  gap: 3px;
+  border-bottom: 1px solid var(--archive-rule);
+}
+
+.archive-views[hidden],
+.archive-signal-panel[hidden],
+.archive-lyrics-panel[hidden] {
+  display: none;
+}
+
+#pagePanel .archive-views button {
+  min-height: 36px;
+  padding: 6px clamp(12px, 2vw, 20px);
+  border: 0;
+  background: transparent;
+  color: var(--archive-dim);
+  font: 700 .75rem/1.2 ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+
+#pagePanel .archive-views button:hover,
+#pagePanel .archive-views button[aria-selected=true] {
+  color: var(--media-accent);
+  background: #b5ee2912;
+}
+
+#pagePanel .archive-views button[aria-selected=true] {
+  box-shadow: inset 0 -2px var(--media-accent);
+}
+
+#pagePanel .archive-views button:focus-visible {
+  outline-offset: -2px;
+}
+
+.archive-signal-panel {
+  display: grid;
+  gap: clamp(9px, 1.35vw, 19px);
+}
+
+.archive-lyrics-panel {
+  height: clamp(174px, 17.5vw, 248px);
+  padding: clamp(12px, 2vw, 24px);
+  overflow: auto;
+  scrollbar-color: #79934e #0d130b;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #0003 3px 4px), #0c120b;
+  border-inline-start: 2px solid #779a24;
+}
+
+#pagePanel #archiveLyricsText {
+  margin: 0;
+  color: #edf2e9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 clamp(.9rem, 1.25vw, 1.05rem)/1.8 system-ui, sans-serif;
+}
+
+#pagePanel #archiveLyricsText.archive-lyrics-empty {
+  color: var(--archive-dim);
+}
+
 .archive-wave-screen {
   position: relative;
   height: clamp(95px, 10.5vw, 156px);
