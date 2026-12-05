@@ -2,7 +2,7 @@
   const secret = {
     id: 'secret-select',
     command: ['Midori', 'Dai', 'Kotobuki', 'Sho', 'Tsukumo', 'Hiiro', 'Gaku'],
-    artwork: {src: 'images/secret-select-group.webp', name: 'SECRET ART', code: '06'},
+    artwork: {src: 'images/secret-art/preview.webp', name: 'SECRET ART', code: '06'},
     tones: [523, 659, 784, 988, 1319]
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
@@ -21,7 +21,18 @@
   const skip = document.getElementById('secretSkip');
   const view = document.getElementById('secretView');
   const zoomButton = document.getElementById('secretZoomButton');
+  const artBack = document.getElementById('secretArtBack');
   const artwork = document.getElementById('secretArtwork');
+  // Positions anchor each illustration at the face, so it leans into the center.
+  const artPortraits = [
+    {name: 'dai', x: 27, y: 27, faceX: 29, faceY: 29, size: 34, turn: 136},
+    {name: 'hiiro', x: 50, y: 21, faceX: 55, faceY: 25, size: 30, turn: 176},
+    {name: 'gaku', x: 74, y: 27, faceX: 66, faceY: 31, size: 32, turn: -137},
+    {name: 'tsukumo', x: 16, y: 53, faceX: 34, faceY: 32, size: 35, turn: 87},
+    {name: 'sho', x: 83, y: 53, faceX: 77, faceY: 36, size: 33, turn: -83},
+    {name: 'midori', x: 34, y: 77, faceX: 36, faceY: 34, size: 35, turn: 33},
+    {name: 'kotobuki', x: 65, y: 77, faceX: 39, faceY: 32, size: 35, turn: -32}
+  ];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const storageKey = 'glutenfree:achievement:' + secret.id;
   let progress = 0;
@@ -29,6 +40,7 @@
   const revealDelay = 540;
   const revealDuration = 260;
   let galleryAdded = false;
+  let artReady;
 
   const colorFor = character => character.name === 'Tsukumo' ? '#aeb7bf' : character.color;
 
@@ -58,7 +70,10 @@
     button.dataset.character = name.toLowerCase();
     button.setAttribute('aria-label', character.displayName);
     button.style.setProperty('--character-color', colorFor(character));
-    button.addEventListener('click', () => selectCharacter(character.index - characterSelected));
+    button.addEventListener('click', () => {
+      selectCharacter(character.index - characterSelected);
+      enterColor(character.name);
+    });
     palette.append(button);
   }
 
@@ -83,10 +98,9 @@
     const scale = (lineupHeights[name] / tallestCharacter) * (standingCanvasHeight / (sole - crown));
     portrait.style.setProperty('--lineup-scale', scale);
     portrait.style.setProperty('--lineup-offset', ((standingCanvasHeight - sole) * scale / standingCanvasHeight * 100) + '%');
-    const label = document.createElement('figcaption');
-    label.textContent = name;
+    figure.setAttribute('aria-label', name);
     portrait.append(image);
-    figure.append(portrait, label);
+    figure.append(portrait);
     secretRoster.append(figure);
   });
 
@@ -101,6 +115,7 @@
     clearTimeout(revealTimer);
     skip.hidden = true;
     dialog.dataset.stage = 'select';
+    artReady ??= prepareArt();
     heading.focus({preventScroll: true});
   }
 
@@ -145,9 +160,9 @@
     else revealTimer = setTimeout(() => revealPortraits(context), revealDelay);
   }
 
-  characterRoster.addEventListener('character-select', event => {
+  function enterColor(name) {
     if (dialog.open || welcomeOverlays.some(overlay => !overlay.hidden) || document.querySelector('dialog:modal')) return;
-    if (event.detail.name !== secret.command[progress]) {
+    if (name !== secret.command[progress]) {
       progress = 0;
       return;
     }
@@ -158,12 +173,28 @@
       progress = 0;
       openSecret();
     }
-  });
+  }
+
+  function prepareArt() {
+    const images = artPortraits.map(({name, ...placement}) => {
+      const image = document.createElement('img');
+      image.src = 'images/secret-art/' + name + '.webp';
+      image.alt = '';
+      image.draggable = false;
+      for (const [property, value] of Object.entries(placement)) {
+        image.style.setProperty('--' + property, value + (property === 'turn' ? 'deg' : '%'));
+      }
+      return image;
+    });
+    artwork.prepend(...images);
+    return Promise.allSettled(images.map(image => image.decode()));
+  }
 
   view.addEventListener('click', async () => {
     if (dialog.dataset.stage !== 'select') return;
     dialog.dataset.stage = 'leaving';
-    artwork.src = secret.artwork.src;
+    await artReady;
+    if (!dialog.open || dialog.dataset.stage !== 'leaving') return;
     if (!motion.matches) {
       const fade = screen.animate([{opacity: 1}, {opacity: 0}], {duration: 180, fill: 'forwards'});
       try { await fade.finished; } catch { return; }
@@ -173,12 +204,30 @@
     screen.getAnimations().forEach(animation => animation.cancel());
     art.hidden = false;
     dialog.dataset.stage = 'art';
-    zoomButton.focus();
+    artBack.focus({preventScroll: true});
   });
 
-  const zoom = () => gfOpenArt(secret.artwork.src);
+  const zoom = () => {
+    const source = matchMedia('(orientation: portrait)').matches
+      ? 'images/secret-art/preview-portrait.webp'
+      : secret.artwork.src;
+    gfOpenArt(source);
+  };
   zoomButton.addEventListener('click', zoom);
-  document.getElementById('secretZoom').addEventListener('click', zoom);
+  function backToSelect() {
+    art.hidden = true;
+    screen.hidden = false;
+    showSelect();
+    view.focus({preventScroll: true});
+  }
+
+  artBack.addEventListener('click', backToSelect);
+  dialog.addEventListener('cancel', event => {
+    if (dialog.dataset.stage === 'art') {
+      event.preventDefault();
+      backToSelect();
+    }
+  });
   dialog.querySelectorAll('[data-secret-close]').forEach(button => {
     button.addEventListener('click', () => dialog.close());
   });
