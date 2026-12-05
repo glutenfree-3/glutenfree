@@ -47,6 +47,7 @@ const soundTestButtons=tracks.map(({title},idx)=>{
   button.textContent=title;
   button.addEventListener('click',()=>{
     activated=true;
+    cancelMediaFade();
     if(currentTrack!==idx)loadTrack(idx);
     playTrack();
   });
@@ -63,7 +64,61 @@ characterVoice.volume=.65;
 const lastTrackKey='glutenfree:last-bgm';
 let currentTrack;
 let activated=false;
+let onMediaPage=false;
+let resumeBgmOnLeave=false;
+let stopBgmFade;
+let bgmGain;
 bgm.volume=.2;
+
+function cancelMediaFade(){
+  stopBgmFade?.();
+  resumeBgmOnLeave=false;
+}
+
+function setMediaAudio(isMedia){
+  if(onMediaPage===isMedia)return;
+  onMediaPage=isMedia;
+  if(!isMedia){
+    const resume=resumeBgmOnLeave;
+    cancelMediaFade();
+    if(resume)playTrack();
+    return;
+  }
+
+  bgmHint.hidden=true;
+  if(bgm.paused || bgm.ended)return;
+  resumeBgmOnLeave=true;
+  // Web Audio also fades on browsers that leave audio.volume under system control.
+  if(!bgmGain && actx?.state==='running'){
+    try{
+      const gain=actx.createGain();
+      actx.createMediaElementSource(bgm).connect(gain).connect(actx.destination);
+      bgmGain=gain.gain;
+    }catch{}
+  }
+  const volume=bgm.volume;
+  const setLevel=level=>{
+    if(bgmGain)bgmGain.value=level;
+    else bgm.volume=volume*level;
+  };
+  const start=performance.now();
+  let frame=requestAnimationFrame(fade);
+  stopBgmFade=()=>{
+    cancelAnimationFrame(frame);
+    setLevel(1);
+    stopBgmFade=undefined;
+  };
+  function fade(now){
+    const remaining=Math.max(0,1-(now-start)/650);
+    if(remaining && !bgm.paused){
+      setLevel(remaining);
+      frame=requestAnimationFrame(fade);
+    }else{
+      bgm.pause();
+      stopBgmFade();
+    }
+  }
+}
 
 function initialTrack(){
   try{
@@ -98,6 +153,7 @@ function randomOtherTrack(index){
 }
 
 function chooseRandomNext(){
+  if(onMediaPage && resumeBgmOnLeave)return;
   loadTrack(randomOtherTrack(currentTrack));
   playTrack();
 }
@@ -124,19 +180,30 @@ function updatePlayer(){
 }
 
 function unlock(event){
-  if(activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton,#soundTestPlay,#soundTestTracks'))return;
+  const openingMedia=event.target.closest('.page-tabs a[href="#media"], .menu [data-name="MEDIA"]') ||
+    (event.key==='Enter' && document.body.classList.contains('is-home') && event.target===document.body && menuBtns[menuIndex].dataset.name==='MEDIA');
+  if(openingMedia){
+    if(!bgm.paused && (window.AudioContext||window.webkitAudioContext)){
+      const context=AC();
+      if(context.state!=='running')context.resume().catch(()=>{});
+    }
+    return;
+  }
+  if(onMediaPage || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton,#soundTestPlay,#soundTestTracks'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
 
 musicBtn.addEventListener('click',()=>{
   activated=true;
+  cancelMediaFade();
   if(bgm.paused || bgm.ended)playTrack();
   else bgm.pause();
 });
 for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
   document.getElementById(id).addEventListener('click',()=>{
     activated=true;
+    cancelMediaFade();
     loadTrack((currentTrack+offset+tracks.length)%tracks.length);
     playTrack();
     retroClick();
@@ -155,7 +222,6 @@ document.addEventListener('pointerup',event=>{
 document.addEventListener('click',unlock);
 document.addEventListener('keydown',unlock);
 loadTrack(initialTrack());
-playTrack();
 
 let actx;
 function AC(){ actx ||= new (window.AudioContext||window.webkitAudioContext)(); return actx; }
@@ -451,8 +517,10 @@ function navigate(idx,writeHash=true){
  if(idx!==1)characterVoice.pause();
  resetWelcome();
  const page=menuBtns[idx].dataset.name.toLowerCase();
- musicArcade.hidden=page!=='music';
- moviesArcade.hidden=page!=='movies';
+ const isMedia=page==='media';
+ setMediaAudio(isMedia);
+ musicArcade.hidden=!isMedia;
+ moviesArcade.hidden=!isMedia;
  for(const player of moviePlayers){
    if(moviesArcade.hidden){
      if(player.hasAttribute('src'))player.removeAttribute('src');
@@ -462,7 +530,7 @@ function navigate(idx,writeHash=true){
  if(galleryArcade.hidden)clearTimeout(galleryCoastTimer);
  if(!galleryArcade.hidden&&!galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
  const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;
- panel.classList.toggle('media-page',!musicArcade.hidden || !moviesArcade.hidden || !galleryArcade.hidden);
+ panel.classList.toggle('media-page',isMedia || !galleryArcade.hidden);
  panel.classList.toggle('world-page',idx===2);
  worldArchive.hidden=idx!==2;
  document.body.classList.toggle("is-home",idx===0);
@@ -489,10 +557,15 @@ function route(){
   }
   const removedWorldChapter=hash==='world-divinity' || hash==='world-their-days';
   if(removedWorldChapter)history.replaceState(history.state,'','#world');
-  const page=removedWorldChapter?'world':hash;
+  const legacyMedia=hash==='music' || hash==='movies';
+  const page=removedWorldChapter?'world':legacyMedia?'media':hash;
   const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===page);
   navigate(Math.max(0,index),false);
-  window.scrollTo(0,0);
+  if(hash==='movies')moviesArcade.scrollIntoView({block:'start'});
+  else{
+    document.getElementById('pagePanel').scrollTop=0;
+    window.scrollTo(0,0);
+  }
 }
 const welcomeLights=document.getElementById('welcomeLights');
 const welcomeTrack=tracks.findIndex(track=>track.title==='WELCOME.exe');
@@ -545,6 +618,7 @@ window.addEventListener('keydown',event=>{
 
 window.addEventListener('hashchange',route);
 route();
+if(!onMediaPage)playTrack();
 for(const link of pageTabs){
   link.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')retroHover();});
   link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))retroHover();});
