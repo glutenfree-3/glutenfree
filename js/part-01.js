@@ -657,17 +657,16 @@ const characterSlots=characters.map(({name},index)=>{
 function updateCharacterPose(){
   const actionEnabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
   const isSecondPalette=characterScreen.closest('#pagePanel').classList.contains('character-ui-inverted');
-  characterSlots.forEach(({button,image,standingSrc,assetName},index)=>{
-    const isAction=actionEnabled && index===characterSelected;
+  characterSlots.forEach(({button,image,standingSrc,assetName})=>{
     let source=standingSrc;
     if(isSecondPalette){
-      const pose=isAction?'action':'standing';
+      const pose=actionEnabled?'action':'standing';
       source='images/characters/2p/'+pose+'/'+assetName+'.webp';
-    }else if(isAction){
+    }else if(actionEnabled){
       source='images/characters/action/'+assetName+'.webp';
     }
     if(image.getAttribute('src')!==source)image.src=source;
-    button.classList.toggle('action-pose',isAction);
+    button.classList.toggle('action-pose',actionEnabled);
   });
 }
 
@@ -713,7 +712,6 @@ function selectCharacter(offset){
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
   });
-  updateCharacterPose();
   settleCharacterWheel(target);
 }
 
@@ -777,6 +775,7 @@ function recordCharacterDirection(direction){
   characterColorInputs=(characterColorInputs+direction).slice(-4);
   if(characterColorInputs==='RRLR'){
     characterScreen.closest('#pagePanel').classList.toggle('character-ui-inverted');
+    updateCharacterPose();
     characterColorInputs='';
   }
 }

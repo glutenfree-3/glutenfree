@@ -108,7 +108,7 @@
   color: #dce2db;
 }
 
-#character .character-slot.action-pose {
+#character .character-slot.action-pose[aria-current] {
   width: 64%;
 }
 
