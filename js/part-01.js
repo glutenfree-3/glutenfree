@@ -681,8 +681,8 @@ function drawCharacterWheel(turn){
   characterSlots.forEach(({button},index)=>{
     const angle=(index-turn)*2*Math.PI/characterSlots.length;
     const depth=(Math.cos(angle)+1)/2;
-    button.style.setProperty('--orbit-x',Math.sin(angle)*22+'%');
-    button.style.setProperty('--orbit-y',(-17+depth*34)+'%');
+    button.style.setProperty('--orbit-x',String(Math.sin(angle)*22));
+    button.style.setProperty('--orbit-y',String(-17+depth*34));
     button.style.setProperty('--orbit-scale',.56+.9*Math.pow(depth,1.7));
     button.style.zIndex=String(Math.round(depth*100));
   });
