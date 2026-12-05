@@ -7,11 +7,13 @@
   --archive-dim: #99a391;
   --archive-rule: #afcc693d;
   --archive-hatch: repeating-linear-gradient(128deg, #c4ff0052 0 6px, transparent 6px 12px);
+  --archive-gap: clamp(7px, .7vw, 11px);
   position: relative;
   isolation: isolate;
   max-width: 1480px;
   margin: 0 auto;
-  padding: clamp(14px, 2vw, 28px) 0 clamp(16px, 3vw, 44px);
+  row-gap: clamp(8px, 1vw, 14px);
+  padding-block: clamp(6px, .7vw, 12px) clamp(10px, 1.25vw, 20px);
   color: #edf2e9;
   font-family: Oxanium, system-ui, sans-serif;
 }
@@ -31,15 +33,15 @@
 .archive-header {
   position: relative;
   display: grid;
-  gap: 6px;
-  padding: 10px 0 clamp(14px, 2vw, 24px) clamp(12px, 2vw, 24px);
+  gap: 3px;
+  padding: 4px 0 clamp(7px, .85vw, 13px) clamp(12px, 2vw, 24px);
   border-bottom: 1px solid var(--archive-rule);
   background: linear-gradient(100deg, #101510, transparent 73%);
 }
 
 .archive-header::before {
   position: absolute;
-  inset: 9px auto 22px 0;
+  inset: 4px auto 10px 0;
   width: 5px;
   content: "";
   background: linear-gradient(var(--media-accent) 42%, transparent 42% 52%, #779a24 52%);
@@ -104,15 +106,6 @@
 .archive-system i:nth-child(2) { background: #779a24; }
 .archive-system i:nth-child(3) { background: #a4b19e; }
 
-.archive-header-monitor {
-  position: absolute;
-  inset: 31px 0 auto auto;
-  width: min(25%, 346px);
-  height: clamp(34px, 5vw, 69px);
-  border-block: 1px solid var(--archive-rule);
-  background: repeating-linear-gradient(90deg, #8fbe561a 0 1px, transparent 1px 22px) #090d09;
-}
-
 .archive-console {
   display: grid;
   grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
@@ -126,12 +119,12 @@
 .archive-library {
   --archive-pad: clamp(12px, 2.15vw, 32px);
   min-width: 0;
-  padding: var(--archive-pad);
+  padding: clamp(9px, 1vw, 16px) var(--archive-pad);
 }
 
 .archive-deck {
   display: grid;
-  gap: clamp(9px, 1.35vw, 19px);
+  gap: var(--archive-gap);
   border-right: 1px solid var(--archive-rule);
   background: linear-gradient(145deg, transparent 56%, #a7c35f11 56% 66%, transparent 66% 70%, #c4ff0009 70% 82%, transparent 82%);
 }
@@ -161,7 +154,7 @@
   align-items: baseline;
   gap: 0 .23em;
   flex-wrap: wrap;
-  min-height: clamp(55px, 7.7vw, 118px);
+  min-height: clamp(40px, 4.5vw, 72px);
   align-content: center;
   margin: 0;
   color: #edf2e9;
@@ -189,7 +182,7 @@
 }
 
 #pagePanel .archive-views button {
-  min-height: 36px;
+  min-height: 32px;
   padding: 6px clamp(12px, 2vw, 20px);
   border: 0;
   background: transparent;
@@ -214,12 +207,12 @@
 
 .archive-signal-panel {
   display: grid;
-  gap: clamp(9px, 1.35vw, 19px);
+  gap: var(--archive-gap);
 }
 
 .archive-lyrics-panel {
-  height: clamp(174px, 17.5vw, 248px);
-  padding: clamp(12px, 2vw, 24px);
+  height: clamp(162px, 16vw, 230px);
+  padding: clamp(9px, 1.25vw, 18px) clamp(12px, 2vw, 24px);
   overflow: auto;
   scrollbar-color: #79934e #0d130b;
   background: repeating-linear-gradient(0deg, transparent 0 3px, #0003 3px 4px), #0c120b;
@@ -414,14 +407,14 @@
 .archive-library {
   display: grid;
   align-content: start;
-  gap: clamp(10px, 1.8vw, 23px);
+  gap: var(--archive-gap);
 }
 
 .archive-library .archive-label { position: relative; }
 
 .music-tracks {
   display: grid;
-  gap: clamp(4px, .65vw, 10px);
+  gap: clamp(2px, .35vw, 6px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -433,7 +426,7 @@
   align-items: center;
   gap: clamp(7px, 1vw, 15px);
   width: 100%;
-  min-height: clamp(47px, 4.1vw, 66px);
+  min-height: clamp(44px, 3.3vw, 54px);
   padding: 6px clamp(6px, 1.35vw, 20px);
   border: 0;
   border-bottom: 1px solid var(--archive-rule);
@@ -515,10 +508,8 @@
 }
 
 @media (max-width: 760px) {
-  .archive-header-monitor { display: none; }
   .archive-console { grid-template-columns: minmax(0, 1fr); }
   .archive-deck { border-right: 0; border-bottom: 1px solid var(--archive-rule); }
-  .archive-library { padding-block-start: 16px; }
   #soundTestTitle { font-size: clamp(1.75rem, 5.25vw, 3rem); }
   .archive-status-code { font-size: clamp(3rem, 10vw, 5rem); }
   .archive-volume { flex-basis: 92px; }

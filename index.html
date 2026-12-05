@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
 <link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
-<link rel="stylesheet" href="css/audio-archive.css?v=lyrics">
+<link rel="stylesheet" href="css/audio-archive.css?v=compact">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
 <body class="is-home">
@@ -81,7 +81,6 @@
       <h2 id="musicHeading" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
       <p class="archive-subtitle" lang="en">// FORBIDDEN AUDIO ARCHIVE</p>
       <span class="archive-system" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <div class="archive-header-monitor" aria-hidden="true"><canvas id="archiveHeaderWave"></canvas></div>
     </header>
     <div class="archive-console">
       <div class="archive-deck">
@@ -101,7 +100,7 @@
             <dl lang="en">
               <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
               <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
-              <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">TRACK OVERVIEW</dd></div>
+              <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">NO INPUT</dd></div>
               <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
             </dl>
             <span class="archive-barcode" aria-hidden="true"></span>
@@ -351,8 +350,8 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=lyrics"></script>
-<script src="js/part-01.js?v=archive-lyrics"></script>
+<script src="js/audio-archive.js?v=compact"></script>
+<script src="js/part-01.js?v=compact-archive"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>
