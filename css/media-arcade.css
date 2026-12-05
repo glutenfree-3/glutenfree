@@ -47,6 +47,14 @@
 .movies-arcade {
   justify-items: center;
   gap: 12px;
+  border-top: 1px solid #c8ff4630;
+  scroll-margin-top: var(--header-height);
+}
+
+@media (min-width: 901px) and (min-height: 620px) {
+  .movies-arcade {
+    scroll-margin-top: 0;
+  }
 }
 
 #pagePanel .movies-arcade h2 {
