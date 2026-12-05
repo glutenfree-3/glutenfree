@@ -620,8 +620,14 @@ const characterHoldVoices={
   Dai:{
     clips:['okaeshi-ni','ore-no-hoppe','amaetai-no-ka','sonna-ni-hippattemo','sorosoro-hanashite']
   },
+  Kotobuki:{
+    clips:['komarimashita','zuibun-to-daitan','mada-mada','nanika-tashikametai','toshiyori-no-hoho']
+  },
   Sho:{
     clips:['sawarisugi','kondo-wa-boku-ga','osawari-shuryo','nobichau','mochimochi']
+  },
+  Tsukumo:{
+    clips:['wakaranakute','gishiki-na-no','omoshiroi-ko','ningen-wa','midori-ni-mo']
   }
 };
 
