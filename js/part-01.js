@@ -295,14 +295,19 @@ function retroClick(){
 
 const menuBtns=[...document.querySelectorAll('.menu button')];
 
-menuBtns.forEach(b=>{const label=b.children[1];label.classList.add('pixel-label');label.replaceChildren(...Array.from(b.dataset.name,c=>{const x=document.createElement('span');x.textContent=c;return x;}));});
+menuBtns.forEach(b=>{const label=b.querySelector('.pixel-label');label.replaceChildren(...Array.from(b.dataset.name,c=>{const x=document.createElement('span');x.textContent=c;return x;}));});
 let menuIndex=0;
 let hoverIndex=-1;
 function setMenu(i, hover=false){
   const previousMenu=menuIndex;
   menuIndex=(i+menuBtns.length)%menuBtns.length;
   if(document.body.classList.contains("is-home") && menuIndex===0) menuIndex=i<0||i===0&&hover&&previousMenu===1?menuBtns.length-1:1;
-  menuBtns.forEach((b,idx)=>b.classList.toggle('active', idx===menuIndex));
+  menuBtns.forEach((button,index)=>{
+    const selected=index===menuIndex;
+    button.classList.toggle('active',selected);
+    if(selected && index!==0)button.setAttribute('aria-current','location');
+    else button.removeAttribute('aria-current');
+  });
   const label=menuBtns[menuIndex].querySelector('.pixel-label');
   if(!confirming && hover && hoverIndex!==menuIndex && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     label.querySelectorAll('span').forEach((el,j)=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:'translateY(0)',color:'#c8ff46'},{transform:'translateY(-5px)',color:'#fff'},{transform:'translateY(0)',color:'#c8ff46'}],{duration:210,delay:j*24,easing:'steps(3,end)'});});
@@ -676,8 +681,11 @@ menuBtns.forEach((btn,idx)=>{
 });
 window.addEventListener('keydown',e=>{
   if(e.target.matches('input')||document.querySelector('dialog:modal')||!document.body.classList.contains('is-home'))return;
-  if(e.key==='ArrowDown'){ e.preventDefault(); setMenu(menuIndex+1,true); }
-  if(e.key==='ArrowUp'){ e.preventDefault(); setMenu(menuIndex-1,true); }
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    e.preventDefault();
+    setMenu(menuIndex+(e.key==='ArrowDown'?1:-1),true);
+    if(menuBtns.includes(e.target))menuBtns[menuIndex].focus();
+  }
   if(e.key==='ArrowRight'){ e.preventDefault(); showVisual(visualIndex+1); retroClick(); }
   if(e.key==='ArrowLeft'){ e.preventDefault(); showVisual(visualIndex-1); retroClick(); }
   if(e.key==='Enter' && !e.target.closest('button,input')){ e.preventDefault(); confirmMenu(menuIndex); }

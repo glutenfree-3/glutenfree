@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="css/part-01.css?v=header-player-header">
 <link rel="stylesheet" href="css/part-02.css?v=20261128-header">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
-<link rel="stylesheet" href="css/arcade-home.css?v=menu-hover">
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
+<link rel="stylesheet" href="css/arcade-home.css?v=map-select">
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
 <link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
@@ -54,17 +54,26 @@
           </div>
         </div>
       </div>
-      <nav class="menu" id="menu">
-        <button class="active" data-name="HOME"><small>01</small><span>HOME</span><span class="arrow">▶</span></button>
-        <button data-name="CHARACTERS"><small>02</small><span>CHARACTERS</span><span class="arrow">▶</span></button>
-        <button data-name="WORLD"><small>03</small><span>WORLD</span><span class="arrow">▶</span></button>
-        <button data-name="MEDIA"><small>04</small><span>MEDIA</span><span class="arrow">▶</span></button>
-        <button data-name="GALLERY"><small>05</small><span>GALLERY</span><span class="arrow">▶</span></button>
-      </nav>
+      <section class="map-select" aria-labelledby="mapHeading">
+        <h1 id="mapHeading" lang="en">MAP SELECT</h1>
+        <nav class="menu" id="menu" aria-label="マップの行き先">
+          <div class="map-geometry" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="map-route" aria-hidden="true">
+            <i class="map-segment map-segment--world"></i>
+            <i class="map-segment map-segment--media"></i>
+            <i class="map-segment map-segment--gallery"></i>
+          </div>
+          <button type="button" data-name="HOME" hidden><span class="pixel-label">HOME</span></button>
+          <button type="button" data-name="CHARACTERS" aria-label="CHARACTERS"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">CHARACTERS</span></button>
+          <button type="button" data-name="WORLD" aria-label="WORLD"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">WORLD</span></button>
+          <button type="button" data-name="MEDIA" aria-label="MEDIA"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">MEDIA</span></button>
+          <button type="button" data-name="GALLERY" aria-label="GALLERY"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">GALLERY</span></button>
+        </nav>
+      </section>
     </div>
 
     <div class="bottom">
-      <div class="note">↑↓ SELECT / ←→ VISUAL</div>
+      <div class="note">↑↓ SELECT / ENTER OPEN / ←→ VISUAL</div>
       <button type="button" id="welcomeButton">♪ WELCOME.exe</button>
     </div>
   </section>
@@ -222,12 +231,10 @@
           <p class="world-subtitle">異祓士（いふつし）</p>
         </header>
         <div class="world-log">
-          <p>通称、エクサー。</p>
           <p>人に害をなす異質な存在を祓う、特殊な素質を持った者たち。</p>
           <p>彼らの存在は一般社会には公表されておらず、その活動を知る者はごく一部に限られている。</p>
           <p>生まれながらにその力を持つ者。<br>ある出来事をきっかけに力が目覚めた者。</p>
           <p>異なる過去と素質を持ちながら、彼らは人の世に潜む脅威と対峙する。</p>
-          <p>寿与司郎と、その弟子である火縅橙、雨水翠、音花菖もまた、そんな異祓士たちである。</p>
         </div>
       </article>
       <article class="world-chapter" id="world-anomaly" aria-labelledby="world-heading-anomaly" tabindex="-1">
@@ -351,7 +358,7 @@
   </section>
 </dialog>
 <script src="js/audio-archive.js?v=compact"></script>
-<script src="js/part-01.js?v=ghost-protocol-lyrics"></script>
+<script src="js/part-01.js?v=map-select"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>
