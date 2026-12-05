@@ -1,0 +1,310 @@
+function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext }) {
+  const element = id => document.getElementById(id);
+  const title = element('soundTestTitle');
+  const play = element('soundTestPlay');
+  const time = element('soundTestProgress');
+  const elapsed = element('soundTestElapsed');
+  const duration = element('soundTestDuration');
+  const volume = element('archiveVolume');
+  const mute = element('archiveMute');
+  const shuffle = element('archiveShuffle');
+  const repeat = element('archiveRepeat');
+  const playback = element('archivePlayback');
+  const signal = element('archiveSignal');
+  const wave = element('archiveWave');
+  const headerWave = element('archiveHeaderWave');
+  const spectrum = element('archiveSpectrum');
+  const fileSpectrum = document.createElement('canvas');
+  fileSpectrum.id = 'archiveFileSpectrum';
+  fileSpectrum.setAttribute('aria-hidden', 'true');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let analyser;
+  let output;
+  let samples;
+  let frequencies;
+  let frame = 0;
+  let lastDraw = 0;
+  let activeIndex = -1;
+  let active = false;
+  let softwareVolume;
+  let live = false;
+
+  const rows = tracks.map((track, index) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const fileIcon = document.createElement('span');
+    fileIcon.className = 'archive-file-icon';
+    fileIcon.setAttribute('aria-hidden', 'true');
+    const number = document.createElement('span');
+    number.className = 'archive-file-number';
+    number.textContent = String(index + 1).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'archive-file-name';
+    const label = document.createElement('span');
+    label.textContent = track.title;
+    const access = document.createElement('span');
+    access.className = 'archive-file-access';
+    access.textContent = 'ACCESS GRANTED';
+    name.append(label, access);
+    const open = document.createElement('span');
+    open.className = 'archive-file-open';
+    open.textContent = '// OPEN';
+    button.append(fileIcon, number, name, open);
+    button.addEventListener('click', () => openTrack(index));
+    li.append(button);
+    element('soundTestTracks').append(li);
+    return button;
+  });
+
+  function formatTime(seconds) {
+    const whole = Math.floor(seconds);
+    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  function updateTime() {
+    const ready = Number.isFinite(audio.duration) && audio.duration > 0;
+    time.disabled = !ready;
+    time.max = ready ? Math.max(0, Math.ceil(audio.duration) - 1) : 0;
+    time.value = ready ? Math.floor(audio.currentTime) : 0;
+    time.style.setProperty('--archive-value', (ready ? audio.currentTime / audio.duration * 100 : 0) + '%');
+    elapsed.textContent = formatTime(audio.currentTime);
+    duration.textContent = ready ? formatTime(audio.duration) : '–:––';
+    time.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + duration.textContent);
+  }
+
+  time.addEventListener('input', () => {
+    if (time.disabled) return;
+    audio.currentTime = Number(time.value);
+    updateTime();
+  });
+
+  function updateVolume() {
+    const value = softwareVolume ?? audio.volume;
+    volume.value = Math.round(value * 100);
+    volume.style.setProperty('--archive-value', volume.value + '%');
+    mute.setAttribute('aria-pressed', String(audio.muted));
+    if (output) output.gain.value = softwareVolume ?? 1;
+  }
+
+  volume.addEventListener('input', () => {
+    const value = Number(volume.value) / 100;
+    audio.volume = value;
+    softwareVolume = Math.abs(audio.volume - value) > .005 ? value : undefined;
+    if (value > 0 && audio.muted) audio.muted = false;
+    updateVolume();
+  });
+
+  mute.addEventListener('click', () => { audio.muted = !audio.muted; });
+  repeat.addEventListener('click', () => {
+    audio.loop = !audio.loop;
+    repeat.setAttribute('aria-pressed', String(audio.loop));
+  });
+  shuffle.addEventListener('click', () => {
+    shuffle.setAttribute('aria-pressed', String(shuffle.getAttribute('aria-pressed') !== 'true'));
+  });
+
+  // Connect the shared media element once, after audio can run in this browser.
+  async function enableAnalysis() {
+    if (analyser || !(window.AudioContext || window.webkitAudioContext)) return;
+    try {
+      const context = getAudioContext();
+      if (context.state !== 'running') await context.resume();
+      if (analyser || context.state !== 'running') return;
+      const node = context.createAnalyser();
+      node.fftSize = 2048;
+      node.smoothingTimeConstant = .55;
+      const gain = context.createGain();
+      context.createMediaElementSource(audio).connect(node).connect(gain).connect(context.destination);
+      analyser = node;
+      output = gain;
+      updateVolume();
+      samples = new Float32Array(node.fftSize);
+      frequencies = new Uint8Array(node.frequencyBinCount);
+      context.addEventListener('statechange', () => setPlaying(root.dataset.playing === 'true'));
+      setPlaying(root.dataset.playing === 'true');
+    } catch {
+      // Playback and the precomputed overview still work without an analyser.
+    }
+  }
+
+  function surface(canvas) {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return null;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelsWide = Math.round(width * scale);
+    const pixelsHigh = Math.round(height * scale);
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, width, height);
+    return { context, width, height };
+  }
+
+  function drawWave(canvas, values, realTime) {
+    const area = surface(canvas);
+    if (!area) return;
+    const { context, width, height } = area;
+    const middle = height / 2;
+    context.fillStyle = '#bede9c55';
+    context.fillRect(0, middle, width, 1);
+    context.beginPath();
+    const count = realTime ? 384 : values.length;
+    let scale = 1;
+    if (realTime) {
+      // Keep the oscilloscope legible across the player's volume range.
+      let peak = .001;
+      for (const value of values) peak = Math.max(peak, Math.abs(value));
+      scale = height * .45 / peak;
+    }
+    for (let index = 0; index < count; index++) {
+      const x = index / (count - 1) * width;
+      const y = realTime
+        ? middle - values[index * 4] * scale
+        : middle - values[index] * height / 240;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    if (realTime) {
+      context.strokeStyle = '#c4ff00';
+      context.lineWidth = canvas === wave ? 2.5 : 1.25;
+      context.shadowColor = '#b4ec347a';
+      context.shadowBlur = 7;
+      context.stroke();
+      context.shadowBlur = 0;
+      context.strokeStyle = '#f1ffd0';
+      context.lineWidth = canvas === wave ? .85 : .6;
+      context.stroke();
+    } else if (count) {
+      for (let index = count - 1; index >= 0; index--) {
+        context.lineTo(index / (count - 1) * width, middle + values[index] * height / 240);
+      }
+      context.closePath();
+      const gradient = context.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, '#779a2420');
+      gradient.addColorStop(.5, '#c4ff0070');
+      gradient.addColorStop(1, '#779a2420');
+      context.fillStyle = gradient;
+      context.fill();
+      context.strokeStyle = '#a6d04c9c';
+      context.lineWidth = 1;
+      context.stroke();
+    }
+  }
+
+  function drawSpectrum(canvas, count) {
+    const area = surface(canvas);
+    if (!area) return;
+    const { context, width, height } = area;
+    const column = width / count;
+    context.fillStyle = '#779a2466';
+    context.fillRect(0, height - 1, width, 1);
+    if (!live) return;
+    context.fillStyle = '#c4ff00';
+    for (let index = 0; index < count; index++) {
+      // Log-spaced bins retain detail in the audible bass and midrange.
+      const start = Math.floor(Math.pow(450, index / count));
+      const end = Math.max(start + 1, Math.floor(Math.pow(450, (index + 1) / count)));
+      let peak = 0;
+      for (let bin = start; bin < end; bin++) peak = Math.max(peak, frequencies[bin] || 0);
+      const bar = peak / 255 * height * .94;
+      context.fillRect(index * column, height - bar, Math.max(1, column - 2), bar);
+    }
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!live || root.hidden) return;
+    if (!lastDraw || now - lastDraw >= (reducedMotion.matches ? 480 : 30)) {
+      lastDraw = now;
+      analyser.getFloatTimeDomainData(samples);
+      analyser.getByteFrequencyData(frequencies);
+      drawWave(wave, samples, true);
+      drawWave(headerWave, samples, true);
+      drawSpectrum(spectrum, 32);
+      drawSpectrum(fileSpectrum, 11);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  function showOverview() {
+    if (root.hidden || activeIndex < 0) return;
+    const overview = tracks[activeIndex].waveform || [];
+    drawWave(wave, overview, false);
+    drawWave(headerWave, overview, false);
+    drawSpectrum(spectrum, 32);
+    drawSpectrum(fileSpectrum, 11);
+  }
+
+  function setPlaying(playing) {
+    root.dataset.playing = String(playing);
+    play.setAttribute('aria-label', playing ? '一時停止' : '再生');
+    playback.textContent = audio.error ? 'ERROR' : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
+    const running = Boolean(playing && active && analyser?.context.state === 'running');
+    signal.textContent = running ? 'LIVE INPUT' : audio.currentTime > 0 && !playing ? 'HOLD' : 'TRACK OVERVIEW';
+    if (running === live) return;
+    live = running;
+    if (live) {
+      lastDraw = 0;
+      frame = requestAnimationFrame(draw);
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
+  function select(index) {
+    activeIndex = index;
+    const track = tracks[index];
+    const id = 'TRK_' + String(index + 1).padStart(3, '0');
+    root.querySelectorAll('.archive-track-id').forEach(node => { node.textContent = id; });
+    const parts = track.title.match(/^(\d{3})\s+(.+)$/);
+    title.replaceChildren();
+    if (parts) {
+      const code = document.createElement('span');
+      code.className = 'archive-status-code';
+      code.textContent = parts[1];
+      const name = document.createElement('span');
+      name.textContent = parts[2];
+      title.append(code, ' ', name);
+    } else {
+      title.textContent = track.title;
+    }
+    title.classList.remove('archive-changed');
+    if (active && !reducedMotion.matches) {
+      void title.offsetWidth;
+      title.classList.add('archive-changed');
+    }
+    rows.forEach((row, rowIndex) => {
+      if (index === rowIndex) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    });
+    rows[index].append(fileSpectrum);
+    showOverview();
+    updateTime();
+  }
+
+  function setActive(visible) {
+    if (visible === active) return;
+    active = visible;
+    setPlaying(!audio.paused && !audio.ended && !audio.error);
+    if (!active) return;
+    showOverview();
+    if (!audio.paused) enableAnalysis();
+  }
+
+  // Size the canvases after the archive is revealed and after responsive reflow.
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if (!live) showOverview(); }).observe(wave);
+  } else {
+    window.addEventListener('resize', () => { if (!live) showOverview(); });
+  }
+
+  for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeked']) audio.addEventListener(event, updateTime);
+  audio.addEventListener('volumechange', updateVolume);
+  updateVolume();
+  return { select, setPlaying, setActive, enableAnalysis, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+}

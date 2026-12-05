@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
-<link rel="stylesheet" href="css/media-arcade.css?v=sound-test-hud">
+<link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
+<link rel="stylesheet" href="css/audio-archive.css?v=1">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
 <body class="is-home">
@@ -75,22 +76,52 @@
 <section class="pagepanel" id="pagePanel" hidden>
   <h2 id="pageTitle"></h2>
   <section class="media-arcade music-arcade" id="musicArcade" aria-labelledby="musicHeading" hidden>
-    <h2 id="musicHeading" lang="en">SOUND TEST</h2>
-    <div class="music-deck">
-      <p class="music-label" lang="en">NOW PLAYING</p>
-      <div class="music-signal">
-        <div class="music-wave" id="soundTestWave" aria-hidden="true"></div>
-        <progress id="soundTestProgress" value="0" max="1" aria-label="曲の再生位置"></progress>
-        <div class="music-time" aria-hidden="true"><span id="soundTestElapsed">0:00</span><span id="soundTestDuration">–:––</span></div>
-      </div>
-      <div class="music-deck-controls">
+    <header class="archive-header">
+      <p class="archive-kicker" lang="en">// EXORCISM UNIT DATABASE</p>
+      <h2 id="musicHeading" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
+      <p class="archive-subtitle" lang="en">// FORBIDDEN AUDIO ARCHIVE</p>
+      <span class="archive-system" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="archive-header-monitor" aria-hidden="true"><canvas id="archiveHeaderWave"></canvas></div>
+    </header>
+    <div class="archive-console">
+      <div class="archive-deck">
+        <div class="archive-strip"><h3 class="archive-label" lang="en">NOW PLAYING</h3><span class="archive-track-id"></span></div>
         <p id="soundTestTitle" aria-live="polite"></p>
-        <button type="button" id="soundTestPlay" aria-label="再生"></button>
+        <div class="archive-wave-screen">
+          <canvas id="archiveWave" aria-hidden="true"></canvas>
+        </div>
+        <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
+          <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
+          <canvas id="archiveSpectrum" aria-hidden="true"></canvas>
+          <dl lang="en">
+            <div><dt>TRACK ID</dt><dd class="archive-track-id"></dd></div>
+            <div><dt>PLAYBACK STATUS</dt><dd id="archivePlayback">STANDBY</dd></div>
+            <div><dt>SIGNAL STATUS</dt><dd id="archiveSignal">TRACK OVERVIEW</dd></div>
+            <div><dt>ACCESS</dt><dd class="archive-granted">ACCESS GRANTED</dd></div>
+          </dl>
+          <span class="archive-barcode" aria-hidden="true"></span>
+        </section>
+        <div class="archive-timeline">
+          <span id="soundTestElapsed" aria-hidden="true">0:00</span>
+          <input id="soundTestProgress" type="range" min="0" max="0" step="1" value="0" aria-label="曲の再生位置" disabled>
+          <span id="soundTestDuration" aria-hidden="true">–:––</span>
+        </div>
+        <div class="archive-controls" role="group" aria-label="再生操作">
+          <button type="button" id="archiveShuffle" aria-label="シャッフル" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 6 12 10 12h5m-3-3 3 3-3 3M3 18h3c1.5 0 2.5-1.5 3.5-3.5M14 8c.7-1.2 1.6-2 3-2h4m-3-3 3 3-3 3"/></svg></button>
+          <button type="button" id="archivePrevious" aria-label="前の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
+          <button type="button" id="soundTestPlay" aria-label="再生"></button>
+          <button type="button" id="archiveNext" aria-label="次の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+          <button type="button" id="archiveRepeat" aria-label="1曲リピート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg></button>
+          <div class="archive-volume">
+            <button type="button" id="archiveMute" aria-label="ミュート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3l5-4v14l-5-4H3z"/><path class="volume-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="volume-off" d="m15 9 6 6m-6 0 6-6"/></svg></button>
+            <input id="archiveVolume" type="range" min="0" max="100" step="1" aria-label="音量">
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="music-library">
-      <h3 class="music-label" id="trackSelectHeading" lang="en">TRACK SELECT</h3>
-      <ol class="music-tracks" id="soundTestTracks" aria-labelledby="trackSelectHeading"></ol>
+      <div class="archive-library">
+        <h3 class="archive-label" id="trackSelectHeading" lang="en">FILE DIRECTORY</h3>
+        <ol class="music-tracks" id="soundTestTracks" aria-labelledby="trackSelectHeading"></ol>
+      </div>
     </div>
   </section>
   <section class="media-arcade movies-arcade" id="moviesArcade" aria-labelledby="moviesHeading" hidden>
@@ -311,7 +342,8 @@
     </div>
   </section>
 </dialog>
-<script src="js/part-01.js?v=sound-test-hud"></script>
+<script src="js/audio-archive.js?v=1"></script>
+<script src="js/part-01.js?v=audio-archive"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>
