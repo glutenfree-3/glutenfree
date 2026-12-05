@@ -10,6 +10,7 @@
 
 #character:not([hidden]) {
   --character-accent: #c8ff46;
+  --character-detail-height: clamp(11rem, calc(100svh - var(--header-height) - 18rem), 25rem);
   --character-stripe: color-mix(in srgb, var(--character-accent) 40%, #111614);
   position: relative;
   isolation: isolate;
@@ -51,7 +52,8 @@
 .character-wheel {
   position: relative;
   isolation: isolate;
-  min-height: max(280px, calc(100svh - var(--header-height) - 32px));
+  align-self: start;
+  block-size: max(280px, calc(100svh - var(--header-height) - 32px));
   touch-action: pan-y;
 }
 
@@ -302,6 +304,8 @@
 #character #characterQuote {
   width: fit-content;
   max-width: 100%;
+  min-block-size: calc(2lh + 6px);
+  align-content: start;
   margin: 12px 0 0;
   padding: 3px 8px;
   border: 0;
@@ -362,6 +366,11 @@
 
 .character-detail-panel {
   position: relative;
+  block-size: var(--character-detail-height);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--character-stripe) transparent;
   padding: 10px 13px 9px 10px;
   color: #d8dfd9;
   background:
@@ -441,11 +450,12 @@
   }
 
   #character:not([hidden]) {
+    --character-detail-height: clamp(12rem, 34svh, 20rem);
     grid-template-rows: auto minmax(240px, 1fr);
   }
 
   .character-wheel {
-    min-height: max(240px, calc(100svh - var(--header-height) - 265px));
+    block-size: max(240px, calc(100svh - var(--header-height) - 265px));
   }
 
   .character-introduction {
