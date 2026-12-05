@@ -767,6 +767,7 @@ function updateCharacterIntro(){
   scan.className='character-profile-scan';
   scan.setAttribute('aria-hidden','true');
   text.replaceChildren(profile.content.cloneNode(true),scan);
+  text.scrollTop=0;
 }
 
 let characterColorInputs='';
