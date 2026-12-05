@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="css/part-01.css?v=header-player-header">
 <link rel="stylesheet" href="css/part-02.css?v=20261128-header">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
+<link rel="stylesheet" href="css/arcade-home.css?v=vertical-menu">
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
-<link rel="stylesheet" href="css/arcade-home.css?v=map-select">
 <link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
 <link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
@@ -54,26 +54,17 @@
           </div>
         </div>
       </div>
-      <section class="map-select" aria-labelledby="mapHeading">
-        <h1 id="mapHeading" lang="en">MAP SELECT</h1>
-        <nav class="menu" id="menu" aria-label="マップの行き先">
-          <div class="map-geometry" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="map-route" aria-hidden="true">
-            <i class="map-segment map-segment--world"></i>
-            <i class="map-segment map-segment--media"></i>
-            <i class="map-segment map-segment--gallery"></i>
-          </div>
-          <button type="button" data-name="HOME" hidden><span class="pixel-label">HOME</span></button>
-          <button type="button" data-name="CHARACTERS" aria-label="CHARACTERS"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">CHARACTERS</span></button>
-          <button type="button" data-name="WORLD" aria-label="WORLD"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">WORLD</span></button>
-          <button type="button" data-name="MEDIA" aria-label="MEDIA"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">MEDIA</span></button>
-          <button type="button" data-name="GALLERY" aria-label="GALLERY"><span class="map-pin" aria-hidden="true"></span><span class="pixel-label">GALLERY</span></button>
-        </nav>
-      </section>
+      <nav class="menu" id="menu" aria-label="ホームメニュー">
+        <button class="active" type="button" data-name="HOME" aria-label="HOME"><small>01</small><span class="pixel-label">HOME</span><span class="arrow" aria-hidden="true">▶</span></button>
+        <button type="button" data-name="CHARACTERS" aria-label="CHARACTERS"><small>02</small><span class="pixel-label">CHARACTERS</span><span class="arrow" aria-hidden="true">▶</span></button>
+        <button type="button" data-name="WORLD" aria-label="WORLD"><small>03</small><span class="pixel-label">WORLD</span><span class="arrow" aria-hidden="true">▶</span></button>
+        <button type="button" data-name="MEDIA" aria-label="MEDIA"><small>04</small><span class="pixel-label">MEDIA</span><span class="arrow" aria-hidden="true">▶</span></button>
+        <button type="button" data-name="GALLERY" aria-label="GALLERY"><small>05</small><span class="pixel-label">GALLERY</span><span class="arrow" aria-hidden="true">▶</span></button>
+      </nav>
     </div>
 
     <div class="bottom">
-      <div class="note">↑↓ SELECT / ENTER OPEN / ←→ VISUAL</div>
+      <div class="note">↑↓ SELECT / ←→ VISUAL</div>
       <button type="button" id="welcomeButton">♪ WELCOME.exe</button>
     </div>
   </section>
