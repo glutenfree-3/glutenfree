@@ -13,7 +13,7 @@ body {
   gap: clamp(8px, 1.3vw, 18px);
   justify-content: flex-start;
   height: var(--header-height);
-  padding-inline: clamp(10px, 1.5vw, 24px) 116px;
+  padding-inline: clamp(10px, 1.5vw, 24px) 150px;
   background: #090e0b;
   border-bottom: 1px solid #52663b;
 }
@@ -157,8 +157,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   z-index: 941;
   inset: 10px clamp(12px, 1.5vw, 24px) auto auto;
   display: flex;
-  gap: 4px;
-  opacity: .48;
+  gap: 0;
 }
 
 .is-home .visualcode {
@@ -166,9 +165,38 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 }
 
 .character-color-box {
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.character-color-box::before {
+  content: "";
   inline-size: clamp(9px, .9vw, 12px);
   aspect-ratio: 1;
   background: var(--character-color);
+  opacity: .48;
+}
+
+.character-color-box:focus-visible {
+  outline: 1px solid var(--character-color);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) and (max-width: 960px) {
+  .character-color-boxes {
+    inset-block-start: 4px;
+  }
+
+  .character-color-box {
+    inline-size: 22px;
+    block-size: 22px;
+  }
 }
 
 .is-home .menu {
@@ -444,7 +472,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   #character .chargrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -558,7 +586,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   min-height: 24px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   body {
     --header-height: clamp(110px, calc(96px + 3vw), 124px);
     --tab-height: 36px;
