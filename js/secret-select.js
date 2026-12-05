@@ -22,17 +22,34 @@
   const view = document.getElementById('secretView');
   const zoomButton = document.getElementById('secretZoomButton');
   const artBack = document.getElementById('secretArtBack');
+  const artSkip = document.getElementById('secretArtSkip');
   const artwork = document.getElementById('secretArtwork');
-  // Positions anchor each illustration at the face, so it leans into the center.
+  // The placement is anchored to the face. Entry transforms run on a separate layer.
   const artPortraits = [
-    {name: 'dai', x: 27, y: 27, faceX: 29, faceY: 29, size: 34, turn: 136},
-    {name: 'hiiro', x: 50, y: 21, faceX: 55, faceY: 25, size: 30, turn: 176},
-    {name: 'gaku', x: 74, y: 27, faceX: 66, faceY: 31, size: 32, turn: -137},
-    {name: 'tsukumo', x: 16, y: 53, faceX: 34, faceY: 32, size: 35, turn: 87},
-    {name: 'sho', x: 83, y: 53, faceX: 77, faceY: 36, size: 33, turn: -83},
-    {name: 'midori', x: 34, y: 77, faceX: 36, faceY: 34, size: 35, turn: 33},
-    {name: 'kotobuki', x: 65, y: 77, faceX: 39, faceY: 32, size: 35, turn: -32}
+    {name: 'dai', x: 27, y: 27, faceX: 29, faceY: 29, size: 34, turn: 136, layer: 1,
+      delay: 600, duration: 470, from: [-110, -100, .92], beats: [[.77, 10, 7], [.9, -2, -1]],
+      easing: 'cubic-bezier(.2,.7,.21,1)', idle: 4300, drift: -2.3},
+    {name: 'sho', x: 83, y: 53, faceX: 77, faceY: 36, size: 33, turn: -83, layer: 5,
+      delay: 950, duration: 570, from: [112, 0, .89], beats: [[.71, -10, -7], [.88, 3, 3]],
+      easing: 'cubic-bezier(.22,.68,.3,1)', idle: 5000, drift: -2.7},
+    {name: 'hiiro', x: 50, y: 21, faceX: 55, faceY: 25, size: 30, turn: 176, layer: 2,
+      delay: 1300, duration: 560, from: [0, -110, 1], beats: [[.88, 0, 3]],
+      easing: 'cubic-bezier(.23,.7,.43,1)', idle: 4600, drift: 2.3},
+    {name: 'kotobuki', x: 65, y: 77, faceX: 39, faceY: 32, size: 35, turn: -32, layer: 7,
+      delay: 1650, duration: 650, from: [112, 100, 1], beats: [],
+      easing: 'cubic-bezier(.25,.64,.3,1)', idle: 6150, drift: -1.6},
+    {name: 'tsukumo', x: 16, y: 53, faceX: 34, faceY: 32, size: 35, turn: 87, layer: 4,
+      delay: 2000, duration: 740, from: [-112, 0, .96], beats: [[.7, -12, -5]],
+      easing: 'cubic-bezier(.21,.73,.42,1)', idle: 6800, drift: -3},
+    {name: 'gaku', x: 74, y: 27, faceX: 66, faceY: 31, size: 32, turn: -137, layer: 3,
+      delay: 2350, duration: 460, from: [112, -100, 1.06], beats: [[.85, -4, 5]],
+      easing: 'cubic-bezier(.4,.13,.73,.86)', idle: 5300, drift: -1.9, impact: true},
+    {name: 'midori', x: 34, y: 77, faceX: 36, faceY: 34, size: 35, turn: 33, layer: 6,
+      delay: 3050, duration: 760, from: [0, 113, 1], beats: [[.84, 0, 6]],
+      easing: 'cubic-bezier(.36,.08,.35,1)', idle: 7200, drift: -1.7}
   ];
+  const portraits = [];
+  const completionTones = [784, 988, 1175, 1568];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const storageKey = 'glutenfree:achievement:' + secret.id;
   let progress = 0;
@@ -41,6 +58,7 @@
   const revealDuration = 260;
   let galleryAdded = false;
   let artReady;
+  let artRun;
 
   const colorFor = character => character.name === 'Tsukumo' ? '#aeb7bf' : character.color;
 
@@ -104,7 +122,7 @@
     secretRoster.append(figure);
   });
 
-  function unlockAudioContext() {
+  function activateSecretAudio() {
     if (!sfxEnabled || bgm.muted || !bgm.volume || !(window.AudioContext || window.webkitAudioContext)) return;
     const context = AC();
     if (context.state !== 'running') context.resume().catch(() => {});
@@ -145,7 +163,7 @@
     cancelAnimationFrame(wheelFrame);
     wheelTurn = characterSelected;
     drawCharacterWheel(wheelTurn);
-    const context = unlockAudioContext();
+    const context = activateSecretAudio();
     art.hidden = true;
     screen.hidden = false;
     skip.hidden = false;
@@ -153,7 +171,7 @@
     dialog.showModal();
     skip.focus({preventScroll: true});
     skip.onclick = () => {
-      if (dialog.dataset.stage === 'assembly') revealPortraits(unlockAudioContext(), true);
+      if (dialog.dataset.stage === 'assembly') revealPortraits(activateSecretAudio(), true);
       else showSelect();
     };
     if (motion.matches) revealPortraits(context, true);
@@ -176,23 +194,98 @@
   }
 
   function prepareArt() {
-    const images = artPortraits.map(({name, ...placement}) => {
+    const images = artPortraits.map((portrait, index) => {
+      const {name, x, y, faceX, faceY, size, turn, layer, idle, drift} = portrait;
+      const placement = document.createElement('div');
+      placement.className = 'secret-art-placement';
+      placement.dataset.character = name;
+      for (const [property, value] of Object.entries({x, y, faceX, faceY, size})) {
+        placement.style.setProperty('--' + property, value + '%');
+      }
+      placement.style.setProperty('--turn', turn + 'deg');
+      placement.style.zIndex = layer;
+      const entry = document.createElement('div');
+      entry.className = 'secret-art-entry';
       const image = document.createElement('img');
       image.src = 'images/secret-art/' + name + '.webp';
       image.alt = '';
       image.draggable = false;
-      for (const [property, value] of Object.entries(placement)) {
-        image.style.setProperty('--' + property, value + (property === 'turn' ? 'deg' : '%'));
-      }
+      image.style.setProperty('--idle-duration', idle + 'ms');
+      image.style.setProperty('--idle-phase', (-index * 230) + 'ms');
+      image.style.setProperty('--idle-drift', drift + 'px');
+      entry.append(image);
+      placement.append(entry);
+      artwork.prepend(placement);
+      portraits.push({portrait, entry});
       return image;
     });
-    artwork.prepend(...images);
     return Promise.allSettled(images.map(image => image.decode()));
+  }
+
+  function stopArtAnimation() {
+    const run = artRun;
+    artRun = undefined;
+    if (run) run.animations.forEach(animation => animation.cancel());
+  }
+
+  function finishArtAnimation(run) {
+    if (artRun !== run || !dialog.open || dialog.dataset.stage !== 'art') return;
+    art.dataset.motion = 'complete';
+    const restoreFocus = document.activeElement === artSkip;
+    stopArtAnimation();
+    artSkip.hidden = true;
+    zoomButton.hidden = false;
+    if (restoreFocus) zoomButton.focus({preventScroll: true});
+    if (run.context) {
+      const play = () => {
+        if (dialog.open && dialog.dataset.stage === 'art' && art.dataset.motion === 'complete' && !bgm.muted && bgm.volume) {
+          playMenuTones(run.context, completionTones, .055, .13, .072 * bgm.volume);
+        }
+      };
+      if (run.context.state === 'running') play();
+      else run.context.resume().then(play).catch(() => {});
+    }
+  }
+
+  function startArtAnimation(context) {
+    const run = {animations: [], context};
+    artRun = run;
+    if (motion.matches) {
+      finishArtAnimation(run);
+      return;
+    }
+    artSkip.hidden = false;
+    zoomButton.hidden = true;
+    run.animations.push(artwork.querySelector('.secret-thanks').animate(
+      [{opacity: 0}, {opacity: 1}], {delay: 180, duration: 370, easing: 'ease-out', fill: 'both'}
+    ));
+
+    for (const {portrait, entry} of portraits) {
+      const {delay, duration, from: [x, y, scale], beats, easing, impact} = portrait;
+      const keyframes = [
+        {offset: 0, opacity: 0, transform: 'translate(' + x + 'vw, ' + y + 'svh) scale(' + scale + ')'},
+        {offset: .2, opacity: 1},
+        ...beats.map(([offset, dx, dy]) => ({offset, transform: 'translate(' + dx + 'px, ' + dy + 'px)'})),
+        {offset: 1, opacity: 1, transform: 'translate(0, 0)'}
+      ];
+      run.animations.push(entry.animate(keyframes, {delay, duration, easing, fill: 'both'}));
+      if (impact) {
+        run.animations.push(artwork.animate([
+          {transform: 'translateX(0)'},
+          {transform: 'translateX(3px)'},
+          {transform: 'translateX(-2px)'},
+          {transform: 'translateX(1px)'},
+          {transform: 'translateX(0)'}
+        ], {delay: delay + duration, duration: 145, easing: 'ease-out'}));
+      }
+    }
+    Promise.allSettled(run.animations.map(animation => animation.finished)).then(() => finishArtAnimation(run));
   }
 
   view.addEventListener('click', async () => {
     if (dialog.dataset.stage !== 'select') return;
     dialog.dataset.stage = 'leaving';
+    const context = activateSecretAudio();
     await artReady;
     if (!dialog.open || dialog.dataset.stage !== 'leaving') return;
     if (!motion.matches) {
@@ -202,9 +295,11 @@
     if (!dialog.open || dialog.dataset.stage !== 'leaving') return;
     screen.hidden = true;
     screen.getAnimations().forEach(animation => animation.cancel());
+    art.dataset.motion = 'entering';
     art.hidden = false;
     dialog.dataset.stage = 'art';
     artBack.focus({preventScroll: true});
+    startArtAnimation(context);
   });
 
   const zoom = () => {
@@ -215,12 +310,19 @@
   };
   zoomButton.addEventListener('click', zoom);
   function backToSelect() {
+    stopArtAnimation();
     art.hidden = true;
     screen.hidden = false;
     showSelect();
     view.focus({preventScroll: true});
   }
 
+  artSkip.addEventListener('click', () => {
+    if (artRun) finishArtAnimation(artRun);
+  });
+  motion.addEventListener('change', () => {
+    if (motion.matches && artRun) finishArtAnimation(artRun);
+  });
   artBack.addEventListener('click', backToSelect);
   dialog.addEventListener('cancel', event => {
     if (dialog.dataset.stage === 'art') {
@@ -233,6 +335,7 @@
   });
   dialog.addEventListener('close', () => {
     clearTimeout(revealTimer);
+    stopArtAnimation();
     dialog.dataset.stage = '';
     screen.getAnimations().forEach(animation => animation.cancel());
     characterSlots[characterSelected].button.focus({preventScroll: true});
