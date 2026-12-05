@@ -524,6 +524,7 @@ function updateSection(){
   if(activeSection!==section){
     if(activeSection==='home')resetWelcome();
     if(activeSection==='characters'){
+      cancelCharacterHold();
       characterVoice.pause();
       clearTimeout(galleryCoastTimer);
     }
@@ -659,7 +660,6 @@ window.addEventListener('keydown',event=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterLine=document.querySelector('.character-connector span');
 const characterPoseToggle=document.getElementById('characterPoseToggle');
-const characterPoseKey='glutenfree:action-pose';
 const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
@@ -716,6 +716,7 @@ let wheelTurn=0;
 let wheelFrame;
 let characterDrag;
 let suppressCharacterClickUntil=0;
+const characterHoldDelay=3000;
 
 const characterHoldVoices={
   Midori:{
@@ -772,7 +773,7 @@ const characterSlots=characters.map(({name},index)=>{
   image.addEventListener('error',()=>{image.hidden=true;button.classList.add('missing-art');});
   image.addEventListener('load',()=>{image.hidden=false;button.classList.remove('missing-art');});
   button.setAttribute('aria-label',name);
-  button.toggleAttribute('data-hold-voice',Boolean(characterHoldVoices[name]));
+  if(characterHoldVoices[name])button.dataset.holdVoice=name;
   button.append(image);
   button.addEventListener('pointerenter',retroHover);
   button.addEventListener('click',()=>{
@@ -803,7 +804,6 @@ function updateCharacterPose(){
 characterPoseToggle.addEventListener('click',()=>{
   const enabled=characterPoseToggle.getAttribute('aria-pressed')!=='true';
   characterPoseToggle.setAttribute('aria-pressed',String(enabled));
-  try{localStorage.setItem(characterPoseKey,String(enabled));}catch{}
   updateCharacterPose();
   retroClick();
 });
@@ -828,7 +828,7 @@ function selectCharacter(offset){
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;
   const target=anchor+distance;
   characterSelected=destination;
-  clearTimeout(characterDrag?.voiceTimer);
+  cancelCharacterHold();
   characterVoice.pause();
   updateCharacterTheme();
   if(!reducedCharacterMotion.matches && characterLine.getClientRects().length){
@@ -930,9 +930,6 @@ function updateCharacterTheme(){
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');
-try{
-  if(localStorage.getItem(characterPoseKey)==='true')characterPoseToggle.setAttribute('aria-pressed','true');
-}catch{}
 updateCharacterPose();
 updateCharacterTheme();
 drawCharacterWheel(0);
@@ -956,31 +953,42 @@ characterWheel.addEventListener('pointerdown',event=>{
   clearTimeout(characterDrag?.voiceTimer);
   const drag={pointerId,pointerType,clientX,clientY,horizontal:false};
   characterDrag=drag;
-  const {name}=characters[characterSelected];
-  if(characterHoldVoices[name] &&
-     event.target.closest('.character-slot')===characterSlots[characterSelected].button){
-    drag.voiceCharacter=name;
-    drag.voiceTimer=setTimeout(()=>playHoldVoice(drag),3000);
+  const voiceSlot=event.target.closest('.character-slot[data-hold-voice]');
+  if(voiceSlot){
+    drag.voiceCharacter=voiceSlot.dataset.holdVoice;
+    drag.voiceSelection=characterSelected;
+    drag.voiceStarted=performance.now();
+    drag.voiceTimer=setTimeout(()=>{
+      if(characterDrag===drag)playHoldVoice(drag);
+    },characterHoldDelay);
   }
 });
 
 function playHoldVoice(drag){
-  if(characterDrag!==drag || activeSection!=='characters' || document.hidden ||
-     document.querySelector('dialog:modal') || characters[characterSelected].name!==drag.voiceCharacter)return;
-  const {clips,version=''}=characterHoldVoices[drag.voiceCharacter];
-  const clip=clips[Math.floor(Math.random()*clips.length)];
-  drag.voiceSrc='audio/characters/'+drag.voiceCharacter.toLowerCase()+'-hold/'+clip+'.mp3'+version;
-  playCharacterClip(drag.voiceSrc).catch(error=>{
-    drag.retryVoice=error.name==='NotAllowedError';
-  });
+  const wheelBounds=characterWheel.getBoundingClientRect();
+  if(characterWheel.hidden || wheelBounds.bottom<=siteHeader.offsetHeight || wheelBounds.top>=innerHeight ||
+     document.hidden || document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||
+     characterSelected!==drag.voiceSelection)return;
+  if(!drag.voiceSrc){
+    const {clips,version=''}=characterHoldVoices[drag.voiceCharacter];
+    const clip=clips[Math.floor(Math.random()*clips.length)];
+    drag.voiceSrc='audio/characters/'+drag.voiceCharacter.toLowerCase()+'-hold/'+clip+'.mp3'+version;
+  }
+  playCharacterClip(drag.voiceSrc).then(()=>{drag.voicePlayed=true;}).catch(()=>{});
 }
 
 characterWheel.addEventListener('contextmenu',event=>{
-  if(characterDrag?.pointerType==='touch' && characterDrag.voiceTimer!==undefined)event.preventDefault();
+  if(characterDrag?.pointerType==='touch' && characterDrag.voiceCharacter)event.preventDefault();
 });
 
-window.addEventListener('hashchange',()=>clearTimeout(characterDrag?.voiceTimer));
-window.addEventListener('blur',()=>clearTimeout(characterDrag?.voiceTimer));
+function cancelCharacterHold(){
+  if(!characterDrag)return;
+  clearTimeout(characterDrag.voiceTimer);
+  characterDrag.voiceCharacter=undefined;
+}
+
+window.addEventListener('hashchange',cancelCharacterHold);
+window.addEventListener('blur',cancelCharacterHold);
 
 characterWheel.addEventListener('pointermove',event=>{
   if(!characterDrag || event.pointerId!==characterDrag.pointerId)return;
@@ -1011,12 +1019,10 @@ function finishCharacterDrag(event){
   const drag=characterDrag;
   characterDrag=undefined;
   clearTimeout(drag.voiceTimer);
-  if(drag.voiceSrc){
+  if(event.type==='pointerup' && drag.voiceCharacter && performance.now()-drag.voiceStarted>=characterHoldDelay){
     suppressCharacterClickUntil=performance.now()+450;
-    if(event.type==='pointerup' && drag.retryVoice && activeSection==='characters' &&
-       characters[characterSelected].name===drag.voiceCharacter){
-      playCharacterClip(drag.voiceSrc).catch(()=>{});
-    }
+    // Browsers can require the pointer release to authorize delayed audio.
+    if(!drag.voicePlayed && (!drag.voiceSrc || characterVoice.paused))playHoldVoice(drag);
   }
   if(!drag.horizontal)return;
   characterWheel.classList.remove('is-dragging');
