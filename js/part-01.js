@@ -6,60 +6,13 @@ const visuals = [
   {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04'},
   {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
 ];
-// Waveforms contain 64 normalized amplitude samples per track for the Sound Test display.
 const tracks = [
-  {src:'music/ghost-protocol.m4a', title:'GHOST PROTOCOL',
-    lyrics:'',
-    waveform:[
-      25, 24, 41, 34, 27, 45, 45, 48, 41, 39, 41, 40, 31, 38, 40, 42,
-      37, 48, 49, 49, 49, 49, 42, 52, 55, 49, 42, 36, 41, 42, 44, 45,
-      42, 45, 48, 55, 59, 60, 64, 63, 65, 66, 45, 45, 49, 51, 63, 62,
-      62, 63, 51, 68, 75, 69, 78, 76, 71, 52, 69, 74, 66, 93, 98, 56
-    ]
-  },
-  {src:'music/track-01.m4a', title:'403 Forbidden',
-    waveform:[
-      25, 36, 37, 39, 44, 42, 43, 45, 61, 55, 48, 57, 39, 61, 60, 50,
-      38, 56, 64, 62, 64, 61, 58, 56, 57, 37, 66, 59, 61, 65, 55, 58,
-      57, 57, 59, 70, 68, 65, 69, 64, 61, 63, 69, 50, 47, 49, 57, 67,
-      75, 73, 74, 75, 79, 76, 77, 71, 81, 98, 68, 62, 82, 58, 59, 41
-    ]
-  },
-  {src:'music/track-02.m4a', title:'404 Not Found',
-    waveform:[
-      20, 24, 27, 29, 47, 47, 46, 44, 28, 49, 49, 47, 36, 41, 42, 45,
-      43, 34, 57, 53, 50, 52, 43, 49, 46, 41, 45, 55, 57, 52, 50, 41,
-      33, 35, 31, 36, 55, 57, 42, 40, 47, 52, 51, 49, 50, 59, 61, 58,
-      53, 53, 48, 49, 50, 57, 68, 68, 66, 54, 54, 69, 88, 50, 98, 45
-    ]
-  },
-  {src:'music/track-03.m4a', title:'Double Stack Attack!',
-    lyrics:'',
-    waveform:[
-      24, 27, 29, 36, 37, 43, 49, 50, 47, 34, 45, 47, 45, 43, 41, 33,
-      43, 50, 39, 59, 61, 58, 52, 58, 60, 65, 69, 58, 28, 46, 65, 63,
-      76, 92, 84, 92, 89, 54, 60, 52, 43, 44, 51, 42, 45, 81, 63, 73,
-      75, 36, 27, 28, 63, 88, 89, 92, 98, 69, 45, 73, 84, 86, 82, 76
-    ]
-  },
-  {src:'music/track-04.m4a', title:"418 I'm teapot",
-    lyrics:'',
-    waveform:[
-      58, 39, 37, 52, 36, 35, 31, 48, 68, 63, 67, 62, 57, 45, 35, 48,
-      42, 63, 71, 63, 69, 70, 46, 75, 79, 77, 69, 79, 69, 48, 42, 52,
-      55, 58, 71, 59, 68, 62, 51, 36, 75, 78, 75, 82, 80, 83, 82, 48,
-      55, 70, 40, 88, 89, 92, 95, 98, 75, 79, 94, 80, 83, 64, 86, 79
-    ]
-  },
-  {src:'music/track-05.m4a', title:'WELCOME.exe',
-    lyrics:'',
-    waveform:[
-      32, 43, 31, 48, 27, 37, 23, 22, 34, 55, 58, 56, 59, 53, 52, 52,
-      52, 51, 50, 48, 52, 40, 55, 58, 59, 64, 62, 54, 58, 64, 60, 64,
-      55, 63, 59, 54, 63, 70, 64, 74, 75, 69, 63, 61, 50, 64, 58, 48,
-      44, 31, 76, 68, 66, 72, 73, 83, 45, 76, 85, 65, 94, 98, 91, 80
-    ]
-  }
+  {src:'music/ghost-protocol.m4a', title:'GHOST PROTOCOL', lyrics:''},
+  {src:'music/track-01.m4a', title:'403 Forbidden'},
+  {src:'music/track-02.m4a', title:'404 Not Found'},
+  {src:'music/track-03.m4a', title:'Double Stack Attack!', lyrics:''},
+  {src:'music/track-04.m4a', title:"418 I'm teapot", lyrics:''},
+  {src:'music/track-05.m4a', title:'WELCOME.exe', lyrics:''}
 ];
 const stage = document.getElementById('stage');
 visuals.forEach(v=>{

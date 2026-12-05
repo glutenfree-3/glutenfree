@@ -12,7 +12,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   const playback = element('archivePlayback');
   const signal = element('archiveSignal');
   const wave = element('archiveWave');
-  const headerWave = element('archiveHeaderWave');
   const spectrum = element('archiveSpectrum');
   const views = element('archiveViews');
   const signalTab = element('archiveSignalTab');
@@ -130,7 +129,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       context.addEventListener('statechange', () => setPlaying(root.dataset.playing === 'true'));
       setPlaying(root.dataset.playing === 'true');
     } catch {
-      // Playback and the precomputed overview still work without an analyser.
+      // Playback and the idle display still work without an analyser.
     }
   }
 
@@ -150,55 +149,36 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     return { context, width, height };
   }
 
-  function drawWave(canvas, values, realTime) {
-    const area = surface(canvas);
+  function drawWave(values) {
+    const area = surface(wave);
     if (!area) return;
     const { context, width, height } = area;
     const middle = height / 2;
     context.fillStyle = '#bede9c55';
     context.fillRect(0, middle, width, 1);
+    if (!values) return;
+
+    // Keep the oscilloscope legible across the player's volume range.
+    let peak = .001;
+    for (const value of values) peak = Math.max(peak, Math.abs(value));
+    const scale = height * .45 / peak;
+    const count = 384;
     context.beginPath();
-    const count = realTime ? 384 : values.length;
-    let scale = 1;
-    if (realTime) {
-      // Keep the oscilloscope legible across the player's volume range.
-      let peak = .001;
-      for (const value of values) peak = Math.max(peak, Math.abs(value));
-      scale = height * .45 / peak;
-    }
     for (let index = 0; index < count; index++) {
       const x = index / (count - 1) * width;
-      const y = realTime
-        ? middle - values[index * 4] * scale
-        : middle - values[index] * height / 240;
+      const y = middle - values[index * 4] * scale;
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
-    if (realTime) {
-      context.strokeStyle = '#c4ff00';
-      context.lineWidth = canvas === wave ? 2.5 : 1.25;
-      context.shadowColor = '#b4ec347a';
-      context.shadowBlur = 7;
-      context.stroke();
-      context.shadowBlur = 0;
-      context.strokeStyle = '#f1ffd0';
-      context.lineWidth = canvas === wave ? .85 : .6;
-      context.stroke();
-    } else if (count) {
-      for (let index = count - 1; index >= 0; index--) {
-        context.lineTo(index / (count - 1) * width, middle + values[index] * height / 240);
-      }
-      context.closePath();
-      const gradient = context.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, '#779a2420');
-      gradient.addColorStop(.5, '#c4ff0070');
-      gradient.addColorStop(1, '#779a2420');
-      context.fillStyle = gradient;
-      context.fill();
-      context.strokeStyle = '#a6d04c9c';
-      context.lineWidth = 1;
-      context.stroke();
-    }
+    context.strokeStyle = '#c4ff00';
+    context.lineWidth = 2.5;
+    context.shadowColor = '#b4ec347a';
+    context.shadowBlur = 7;
+    context.stroke();
+    context.shadowBlur = 0;
+    context.strokeStyle = '#f1ffd0';
+    context.lineWidth = .85;
+    context.stroke();
   }
 
   function drawSpectrum(canvas, count) {
@@ -228,19 +208,16 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       lastDraw = now;
       analyser.getFloatTimeDomainData(samples);
       analyser.getByteFrequencyData(frequencies);
-      drawWave(wave, samples, true);
-      drawWave(headerWave, samples, true);
+      drawWave(samples);
       drawSpectrum(spectrum, 32);
       drawSpectrum(fileSpectrum, 11);
     }
     frame = requestAnimationFrame(draw);
   }
 
-  function showOverview() {
+  function drawIdleSignal() {
     if (root.hidden || activeIndex < 0) return;
-    const overview = tracks[activeIndex].waveform || [];
-    drawWave(wave, overview, false);
-    drawWave(headerWave, overview, false);
+    drawWave();
     drawSpectrum(spectrum, 32);
     drawSpectrum(fileSpectrum, 11);
   }
@@ -253,7 +230,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     lyricsTab.tabIndex = showLyrics ? 0 : -1;
     signalPanel.hidden = showLyrics;
     lyricsPanel.hidden = !showLyrics;
-    if (!showLyrics && !live) showOverview();
+    if (!showLyrics && !live) drawIdleSignal();
   }
 
   for (const tab of [signalTab, lyricsTab]) {
@@ -274,7 +251,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     play.setAttribute('aria-label', playing ? '一時停止' : '再生');
     playback.textContent = audio.error ? 'ERROR' : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
     const running = Boolean(playing && active && analyser?.context.state === 'running');
-    signal.textContent = running ? 'LIVE INPUT' : audio.currentTime > 0 && !playing ? 'HOLD' : 'TRACK OVERVIEW';
+    signal.textContent = running ? 'LIVE INPUT' : audio.currentTime > 0 && !playing ? 'HOLD' : 'NO INPUT';
     if (running === live) return;
     live = running;
     if (live) {
@@ -339,15 +316,15 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     active = visible;
     setPlaying(!audio.paused && !audio.ended && !audio.error);
     if (!active) return;
-    showOverview();
+    drawIdleSignal();
     if (!audio.paused) enableAnalysis();
   }
 
   // Size the canvases after the archive is revealed and after responsive reflow.
   if (window.ResizeObserver) {
-    new ResizeObserver(() => { if (!live) showOverview(); }).observe(wave);
+    new ResizeObserver(() => { if (!live) drawIdleSignal(); }).observe(wave);
   } else {
-    window.addEventListener('resize', () => { if (!live) showOverview(); });
+    window.addEventListener('resize', () => { if (!live) drawIdleSignal(); });
   }
 
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeked']) audio.addEventListener(event, updateTime);
