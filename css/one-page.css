@@ -3,6 +3,10 @@ body {
   overflow-y: auto;
 }
 
+main {
+  padding-block-start: var(--header-height);
+}
+
 #pagePanel:not([hidden]) {
   display: block;
   height: auto;
@@ -15,8 +19,13 @@ body {
 #home {
   position: relative;
   isolation: isolate;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--header-height));
   overflow: clip;
+  scroll-margin-top: var(--header-height);
+}
+
+#home .ui {
+  min-height: calc(100svh - var(--header-height));
 }
 
 #home .stage,
@@ -25,9 +34,8 @@ body {
   position: absolute;
 }
 
-#heroBrand {
-  display: flow-root;
-  min-height: var(--hero-brand-height, 0px);
+#home .left {
+  justify-content: flex-end;
 }
 
 .hero-scroll {
