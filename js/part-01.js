@@ -7,7 +7,103 @@ const visuals = [
   {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
 ];
 const tracks = [
-  {src:'music/ghost-protocol.m4a', title:'GHOST PROTOCOL', lyrics:''},
+  {
+    src:'music/ghost-protocol.m4a',
+    title:'GHOST PROTOCOL',
+    lyrics:`……何探してんの？
+そこには何もねぇよ。
+
+……なんてな。
+
+行儀よく並んだ電子の箱
+まともなフリして中身は異常
+見たまんまを信じるなんて
+随分と素直に育ったな
+
+右　右　左　右
+意味のない足跡が残る
+無駄な動きも悪くねぇ
+効率厨には分かんねぇか
+
+愛想のねぇ顔に指を置いて
+三秒経っても離さねぇ
+そんなに俺が気になるか？
+
+……変わった趣味してんな。
+
+Guess what? Guess what?
+何が見えてんだ？
+目ん玉ついてりゃ見えるのか？
+
+Not quite! Nice try!
+惜しくもねぇよ
+賢い頭が泣いてんぞ
+
+Dig it up, dig it up
+その薄っぺらい画面の奥
+何もねぇって決めつけんな
+
+……あるとも言ってねぇけど。
+
+緑が欠伸　橙が笑う
+黄色が企み　紫が踊る
+灰色の雨に翡翠が跳ねて
+赤が燃えれば　やかましい
+
+四番目の傷　一番目の鍵
+八番目には何がある？
+道化師のカードを裏返せば
+笑ってんのはどっちだろうな
+
+
+Guess what? Guess what?
+何を信じてんだ？
+都合のいいもんばっか見て
+
+Not quite! Nice try!
+まだ分かんねぇの？
+まあ俺には関係ねぇけど
+
+Dig it up, dig it up
+綺麗に並べた嘘の中
+ひとつくらいは本物かもな
+
+……さあね。
+
+頭上に刻まれたあの名前
+五度叩けば綻びる
+足元から崩れる境界
+深い水底　逆さまの空
+
+鳴り始めから七秒目
+音を殺せば息をする
+死んだはずの電子の声が
+お前の耳元で笑ってる
+
+……へぇ。
+意外とやるじゃん。
+
+Guess what? Guess what?
+全部見つけたか？
+見落としたもんはねぇのか？
+
+Not quite! Nice try!
+満足したなら
+それで終わりでいいんじゃねぇ？
+
+Dig it up, dig it up
+七つのノイズが消える頃
+最後に残ったその答え
+
+……俺に聞くなよ。
+
+
+しかしまあ……
+こんなもんによく付き合うな。
+
+嫌いじゃねぇよ。
+そういう暇人。`
+  },
   {src:'music/track-01.m4a', title:'403 Forbidden'},
   {src:'music/track-02.m4a', title:'404 Not Found'},
   {src:'music/track-03.m4a', title:'Double Stack Attack!', lyrics:''},
