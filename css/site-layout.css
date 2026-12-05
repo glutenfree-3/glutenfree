@@ -560,7 +560,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
 @media (max-width: 900px) {
   body {
-    --header-height: 150px;
+    --header-height: clamp(110px, calc(96px + 3vw), 124px);
     --tab-height: 36px;
   }
 
@@ -573,17 +573,17 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   }
 
   .page-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: var(--tab-height);
     flex: none;
-    height: auto;
-    gap: 3px;
   }
 
   .page-tabs a {
+    flex: 1 0 auto;
     justify-items: center;
     padding-inline: 0;
-    font-size: clamp(.6875rem, 2.8vw, .875rem);
+    font-size: clamp(.65625rem, 2.7vw, .875rem);
+  }
+
+  .page-tabs a span {
+    letter-spacing: .015em;
   }
 }
