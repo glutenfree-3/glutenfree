@@ -58,6 +58,10 @@
   touch-action: pan-y;
 }
 
+.character-wheel[hidden] {
+  display: none;
+}
+
 .character-wheel::after {
   --character-backdrop-accent: var(--character-accent);
   --backdrop-edge: color-mix(in srgb, var(--character-backdrop-accent) 75%, transparent);
@@ -335,7 +339,7 @@
 
 .character-detail-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 4px;
 }
