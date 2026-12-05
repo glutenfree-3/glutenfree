@@ -628,6 +628,12 @@ const characterHoldVoices={
   },
   Tsukumo:{
     clips:['wakaranakute','gishiki-na-no','omoshiroi-ko','ningen-wa','midori-ni-mo']
+  },
+  Hiiro:{
+    clips:['nanbo-tsumandemo','okyaku-han','mochi-to-chau','fuku-ga-nigeru','muninini']
+  },
+  Gaku:{
+    clips:['itai-itai','ki-ni-itta','ee-dokyo','yakedo-shitemo','mezurashii-ka']
   }
 };
 
