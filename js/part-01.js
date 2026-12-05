@@ -612,13 +612,18 @@ let wheelFrame;
 let characterDrag;
 let suppressCharacterClickUntil=0;
 
-const midoriHoldClips=[
-  'ima-nara-mada.mp3',
-  'nanimo-iwanee-to.mp3',
-  'itsumade-tsumanderu.mp3',
-  'tanoshii-ka.mp3',
-  'tsundere.mp3'
-];
+const characterHoldVoices={
+  Midori:{
+    version:'?v=louder',
+    clips:['ima-nara-mada','nanimo-iwanee-to','itsumade-tsumanderu','tanoshii-ka','tsundere']
+  },
+  Dai:{
+    clips:['okaeshi-ni','ore-no-hoppe','amaetai-no-ka','sonna-ni-hippattemo','sorosoro-hanashite']
+  },
+  Sho:{
+    clips:['sawarisugi','kondo-wa-boku-ga','osawari-shuryo','nobichau','mochimochi']
+  }
+};
 
 // Visible vertical bounds within the 1216px standing-art canvases.
 const standingArtBounds={
@@ -650,6 +655,7 @@ const characterSlots=characters.map(({name},index)=>{
   image.addEventListener('error',()=>{image.hidden=true;button.classList.add('missing-art');});
   image.addEventListener('load',()=>{image.hidden=false;button.classList.remove('missing-art');});
   button.setAttribute('aria-label',name);
+  button.toggleAttribute('data-hold-voice',Boolean(characterHoldVoices[name]));
   button.append(image);
   button.addEventListener('pointerenter',retroHover);
   button.addEventListener('click',()=>{
@@ -832,17 +838,20 @@ characterWheel.addEventListener('pointerdown',event=>{
   clearTimeout(characterDrag?.voiceTimer);
   const drag={pointerId,pointerType,clientX,clientY,horizontal:false};
   characterDrag=drag;
-  if(characters[characterSelected].name==='Midori' &&
+  const {name}=characters[characterSelected];
+  if(characterHoldVoices[name] &&
      event.target.closest('.character-slot')===characterSlots[characterSelected].button){
-    drag.voiceTimer=setTimeout(()=>playMidoriHoldVoice(drag),3000);
+    drag.voiceCharacter=name;
+    drag.voiceTimer=setTimeout(()=>playHoldVoice(drag),3000);
   }
 });
 
-function playMidoriHoldVoice(drag){
+function playHoldVoice(drag){
   if(characterDrag!==drag || characterScreen.hidden || document.hidden ||
-     document.querySelector('dialog:modal') || characters[characterSelected].name!=='Midori')return;
-  const clip=midoriHoldClips[Math.floor(Math.random()*midoriHoldClips.length)];
-  drag.voiceSrc='audio/characters/midori-hold/'+clip+'?v=louder';
+     document.querySelector('dialog:modal') || characters[characterSelected].name!==drag.voiceCharacter)return;
+  const {clips,version=''}=characterHoldVoices[drag.voiceCharacter];
+  const clip=clips[Math.floor(Math.random()*clips.length)];
+  drag.voiceSrc='audio/characters/'+drag.voiceCharacter.toLowerCase()+'-hold/'+clip+'.mp3'+version;
   playCharacterClip(drag.voiceSrc).catch(error=>{
     drag.retryVoice=error.name==='NotAllowedError';
   });
@@ -887,7 +896,7 @@ function finishCharacterDrag(event){
   if(drag.voiceSrc){
     suppressCharacterClickUntil=performance.now()+450;
     if(event.type==='pointerup' && drag.retryVoice && !characterScreen.hidden &&
-       characters[characterSelected].name==='Midori'){
+       characters[characterSelected].name===drag.voiceCharacter){
       playCharacterClip(drag.voiceSrc).catch(()=>{});
     }
   }

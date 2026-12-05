@@ -228,7 +228,7 @@
   user-select: none;
 }
 
-.character-slot[aria-label="Midori"] {
+.character-slot[data-hold-voice] {
   -webkit-touch-callout: none;
 }
 
