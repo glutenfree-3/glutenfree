@@ -53,20 +53,91 @@
   font-size: clamp(1.65rem, 3vw, 2.8rem);
 }
 
+.movie-console {
+  --console-gutter: clamp(10px, 2.3vw, 22px);
+  width: min(100%, calc(clamp(13rem, (100svh - var(--header-height) - 194px) * .5625, 23rem) + 2 * var(--console-gutter)));
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  padding: 11px var(--console-gutter) 15px;
+  border: 1px solid #5b6655;
+  border-radius: 15px 15px 36px 15px;
+  background:
+    repeating-linear-gradient(0deg, #b6cca308 0 1px, transparent 1px 4px),
+    linear-gradient(150deg, #414b3a, #283326 64%, #20291f);
+  box-shadow: 0 6px #101811, 0 10px 20px #050805a0, inset 0 1px #b7cb9c3d, inset 0 -3px #0d140d80;
+}
+
+.movie-console-label,
+.movie-console-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.movie-console-label {
+  padding-inline: 3px;
+}
+
+.movie-console-label p {
+  margin: 0;
+  color: #edf5df;
+  font: 800 clamp(.63rem, 2.3vw, .8rem)/1.2 Oxanium, system-ui, sans-serif;
+  letter-spacing: .08em;
+}
+
+.movie-console-power {
+  flex: 0 0 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cdf985;
+  box-shadow: 0 0 0 3px #182218, 0 0 10px #baff58;
+}
+
+.movie-console-bezel {
+  min-width: 0;
+  padding: clamp(5px, 1.25vw, 10px);
+  border: 1px solid #5c6957;
+  border-radius: 10px 10px 16px 10px;
+  background: #101510;
+  box-shadow: inset 0 2px 5px #000, 0 1px #aec39738;
+}
+
 #moviePlayer {
   display: block;
-  width: clamp(13rem, calc((100svh - var(--header-height) - 140px) * .5625), 24rem);
-  max-width: 100%;
+  width: 100%;
   aspect-ratio: 9 / 16;
-  border: 1px solid #566e43;
-  background: #070b08;
+  border: 0;
+  border-radius: 4px;
+  background: #050805;
 }
 
 .movie-source {
-  padding: 4px;
+  padding: 7px 10px;
+  border: 1px solid #65765a;
+  border-radius: 4px;
+  background: #182318;
+  color: #e5f1da;
+  box-shadow: 0 2px #111911;
+  font-size: .8125rem;
+  text-decoration: none;
+}
+
+.movie-source:hover,
+.movie-source:focus-visible {
+  border-color: var(--media-accent);
   color: var(--media-accent);
-  font-size: .875rem;
+  text-decoration: underline;
   text-underline-offset: .2em;
+}
+
+.movie-console-speaker {
+  flex: 0 1 45px;
+  height: 17px;
+  margin-inline-end: 6px;
+  background: repeating-linear-gradient(90deg, #121b12 0 3px, #65765a 3px 4px, transparent 4px 7px);
+  transform: skewX(-24deg);
 }
 
 .music-arcade {
