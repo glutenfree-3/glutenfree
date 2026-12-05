@@ -232,7 +232,8 @@
   user-select: none;
 }
 
-.character-slot[data-hold-voice] {
+.character-slot[data-hold-voice],
+.character-slot[data-hold-voice] img {
   -webkit-touch-callout: none;
 }
 
