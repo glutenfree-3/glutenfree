@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=vertical-menu">
 <link rel="stylesheet" href="css/site-layout.css?v=secret-select">
-<link rel="stylesheet" href="css/character-wheel.css?v=hold-voices">
+<link rel="stylesheet" href="css/character-wheel.css?v=character-gallery">
 <link rel="stylesheet" href="css/world.css?v=compact-chapters">
-<link rel="stylesheet" href="css/media-arcade.css?v=audio-archive">
+<link rel="stylesheet" href="css/media-arcade.css?v=character-gallery">
 <link rel="stylesheet" href="css/audio-archive.css?v=compact">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 </head>
@@ -23,7 +23,6 @@
     <a href="#characters"><span>CHARACTERS</span></a>
     <a href="#world"><span>WORLD</span></a>
     <a href="#media"><span>MEDIA</span></a>
-    <a href="#gallery"><span>GALLERY</span></a>
   </nav>
 </header>
 <div class="character-color-boxes" id="characterColorBoxes" role="group" aria-label="キャラクターのテーマカラー"></div>
@@ -59,7 +58,6 @@
         <button type="button" data-name="CHARACTERS" aria-label="CHARACTERS"><small>02</small><span class="pixel-label">CHARACTERS</span><span class="arrow" aria-hidden="true">▶</span></button>
         <button type="button" data-name="WORLD" aria-label="WORLD"><small>03</small><span class="pixel-label">WORLD</span><span class="arrow" aria-hidden="true">▶</span></button>
         <button type="button" data-name="MEDIA" aria-label="MEDIA"><small>04</small><span class="pixel-label">MEDIA</span><span class="arrow" aria-hidden="true">▶</span></button>
-        <button type="button" data-name="GALLERY" aria-label="GALLERY"><small>05</small><span class="pixel-label">GALLERY</span><span class="arrow" aria-hidden="true">▶</span></button>
       </nav>
     </div>
 
@@ -171,28 +169,6 @@
       </div>
     </div>
   </section>
-  <section class="media-arcade gallery-arcade" id="galleryArcade" aria-labelledby="galleryHeading" hidden>
-    <h2 id="galleryHeading" lang="en">GALLERY</h2>
-    <div class="gallery-reel" role="group" aria-label="ギャラリー画像ビューア">
-      <button type="button" class="gallery-side" id="galleryPrevious" aria-label="前のイラスト">
-        <span class="gallery-card gallery-card--rear" aria-hidden="true"><img alt="" draggable="false"></span>
-        <span class="gallery-card gallery-card--front" aria-hidden="true"><img alt="" draggable="false"></span>
-        <span aria-hidden="true">◀</span>
-      </button>
-      <figure class="gallery-monitor">
-        <button type="button" id="galleryEnlarge" aria-label="イラストを拡大">
-          <img id="galleryArtwork" alt="" draggable="false">
-        </button>
-        <figcaption id="galleryCaption" aria-live="polite" lang="en"></figcaption>
-      </figure>
-      <button type="button" class="gallery-side" id="galleryNext" aria-label="次のイラスト">
-        <span class="gallery-card gallery-card--rear" aria-hidden="true"><img alt="" draggable="false"></span>
-        <span class="gallery-card gallery-card--front" aria-hidden="true"><img alt="" draggable="false"></span>
-        <span aria-hidden="true">▶</span>
-      </button>
-    </div>
-    <div class="gallery-channels" id="galleryChannels" role="group" aria-label="イラストを選択"></div>
-  </section>
   <section id="worldArchive" aria-label="世界観" hidden>
     <nav class="world-index" aria-label="世界観の目次">
       <a href="#world-world" lang="en">WORLD</a>
@@ -259,6 +235,7 @@
           <button type="button" role="tab" id="characterProfileTab" aria-selected="true" aria-controls="characterIntroText">PROFILE</button>
           <button type="button" role="tab" id="characterStatusTab" aria-selected="false" aria-controls="characterStatus" tabindex="-1">STATUS</button>
           <button type="button" role="tab" id="characterWeaponTab" aria-selected="false" aria-controls="characterWeapon" tabindex="-1">WEAPON</button>
+          <button type="button" role="tab" id="characterGalleryTab" aria-selected="false" aria-controls="galleryArcade" tabindex="-1">GALLERY</button>
         </div>
         <div class="character-detail-panel" id="characterIntroText" role="tabpanel" aria-labelledby="characterProfileTab" tabindex="0"></div>
         <div class="character-detail-panel" id="characterStatus" role="tabpanel" aria-labelledby="characterStatusTab" tabindex="0" hidden>
@@ -316,6 +293,27 @@
       <button type="button" id="characterPoseToggle" aria-pressed="false" aria-controls="roster" lang="en">ACTION POSE</button>
       <div class="character-orbit" id="roster"></div>
     </div>
+    <section class="media-arcade gallery-arcade" id="galleryArcade" role="tabpanel" aria-labelledby="characterGalleryTab" tabindex="0" hidden>
+      <div class="gallery-reel" role="group" aria-label="ギャラリー画像ビューア">
+        <button type="button" class="gallery-side" id="galleryPrevious" aria-label="前のイラスト">
+          <span class="gallery-card gallery-card--rear" aria-hidden="true"><img alt="" draggable="false"></span>
+          <span class="gallery-card gallery-card--front" aria-hidden="true"><img alt="" draggable="false"></span>
+          <span aria-hidden="true">◀</span>
+        </button>
+        <figure class="gallery-monitor">
+          <button type="button" id="galleryEnlarge" aria-label="イラストを拡大">
+            <img id="galleryArtwork" alt="" draggable="false">
+          </button>
+          <figcaption id="galleryCaption" aria-live="polite" lang="en"></figcaption>
+        </figure>
+        <button type="button" class="gallery-side" id="galleryNext" aria-label="次のイラスト">
+          <span class="gallery-card gallery-card--rear" aria-hidden="true"><img alt="" draggable="false"></span>
+          <span class="gallery-card gallery-card--front" aria-hidden="true"><img alt="" draggable="false"></span>
+          <span aria-hidden="true">▶</span>
+        </button>
+      </div>
+      <div class="gallery-channels" id="galleryChannels" role="group" aria-label="イラストを選択"></div>
+    </section>
   </div>
 </section>
 <div id="pageSweep" aria-hidden="true" hidden></div>
@@ -349,7 +347,7 @@
   </section>
 </dialog>
 <script src="js/audio-archive.js?v=compact"></script>
-<script src="js/part-01.js?v=map-select"></script>
+<script src="js/part-01.js?v=character-gallery"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=secret-art-only"></script>
 </body>

@@ -449,8 +449,9 @@ function selectGalleryNeighbor(offset){
 }
 
 galleryArcade.addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  if(event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
+  event.stopPropagation();
   selectGalleryNeighbor(event.key==='ArrowLeft'?-1:1);
 });
 
@@ -567,11 +568,9 @@ function navigate(idx,writeHash=true){
      if(player.hasAttribute('src'))player.removeAttribute('src');
    }else if(!player.hasAttribute('src'))player.src=player.dataset.src;
  }
- galleryArcade.hidden=page!=='gallery';
- if(galleryArcade.hidden)clearTimeout(galleryCoastTimer);
- if(!galleryArcade.hidden&&!galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
+ if(idx!==1)clearTimeout(galleryCoastTimer);
  const panel=document.getElementById('pagePanel');panel.hidden=idx===0; panel.classList.toggle("charpage",idx===1);document.getElementById("character").hidden=idx!==1;
- panel.classList.toggle('media-page',isMedia || !galleryArcade.hidden);
+ panel.classList.toggle('media-page',isMedia);
  audioArchive.setActive(isMedia);
  panel.classList.toggle('world-page',idx===2);
  worldArchive.hidden=idx!==2;
@@ -600,9 +599,13 @@ function route(){
   const removedWorldChapter=hash==='world-divinity' || hash==='world-their-days';
   if(removedWorldChapter)history.replaceState(history.state,'','#world');
   const legacyMedia=hash==='music' || hash==='movies';
-  const page=removedWorldChapter?'world':legacyMedia?'media':hash;
+  const galleryRoute=hash==='gallery' || hash==='characters-gallery';
+  if(hash==='gallery')history.replaceState(history.state,'','#characters-gallery');
+  const page=removedWorldChapter?'world':legacyMedia?'media':galleryRoute?'characters':hash;
   const index=menuBtns.findIndex(button=>button.dataset.name.toLowerCase()===page);
   navigate(Math.max(0,index),false);
+  if(galleryRoute)activateCharacterDetailTab(characterGalleryTabIndex,false);
+  else if(page==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
   if(hash==='movies')moviesArcade.scrollIntoView({block:'start'});
   else{
     document.getElementById('pagePanel').scrollTop=0;
@@ -659,8 +662,6 @@ window.addEventListener('keydown',event=>{
 });
 
 window.addEventListener('hashchange',route);
-route();
-if(musicArcade.hidden)playTrack();
 for(const link of pageTabs){
   link.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')retroHover();});
   link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))retroHover();});
@@ -708,15 +709,25 @@ const characters=[
 const characterScreen=document.getElementById('character');
 const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
 const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+const characterGalleryTabIndex=characterDetailPanels.indexOf(galleryArcade);
 
-function activateCharacterDetailTab(index){
+function activateCharacterDetailTab(index,interactive=true){
   characterDetailTabs.forEach((tab,tabIndex)=>{
     const active=index===tabIndex;
     tab.setAttribute('aria-selected',String(active));
     tab.tabIndex=active?0:-1;
     characterDetailPanels[tabIndex].hidden=!active;
   });
-  retroClick();
+  const showGallery=index===characterGalleryTabIndex;
+  characterWheel.hidden=showGallery;
+  if(showGallery && !galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
+  if(!showGallery)clearTimeout(galleryCoastTimer);
+  if(interactive){
+    if(showGallery || location.hash==='#characters-gallery'){
+      history.replaceState(history.state,'',showGallery?'#characters-gallery':'#characters');
+    }
+    retroClick();
+  }
 }
 
 characterDetailTabs.forEach((tab,index)=>{
@@ -732,6 +743,8 @@ characterDetailTabs.forEach((tab,index)=>{
     characterDetailTabs[destination].focus();
   });
 });
+route();
+if(musicArcade.hidden)playTrack();
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -959,7 +972,7 @@ updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
 window.addEventListener('keydown',event=>{
-  if(characterScreen.hidden ||
+  if(characterScreen.hidden || !galleryArcade.hidden ||
      document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||
      event.altKey || event.ctrlKey || event.metaKey ||
      !['ArrowLeft','ArrowRight'].includes(event.key))return;
