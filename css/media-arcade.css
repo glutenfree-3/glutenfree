@@ -53,6 +53,15 @@
   font-size: clamp(1.65rem, 3vw, 2.8rem);
 }
 
+.movies-console-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(18px, 2.5vw, 32px);
+  width: 100%;
+}
+
 .movie-console {
   --console-gutter: clamp(10px, 2.3vw, 22px);
   width: min(100%, calc(clamp(13rem, (100svh - var(--header-height) - 194px) * .5625, 23rem) + 2 * var(--console-gutter)));
@@ -66,6 +75,18 @@
     repeating-linear-gradient(0deg, #b6cca308 0 1px, transparent 1px 4px),
     linear-gradient(150deg, #414b3a, #283326 64%, #20291f);
   box-shadow: 0 6px #101811, 0 10px 20px #050805a0, inset 0 1px #b7cb9c3d, inset 0 -3px #0d140d80;
+}
+
+.movie-console--wide {
+  --movie-aspect: 16 / 9;
+  width: min(100%, 34rem);
+}
+
+@media (max-width: 600px) {
+  .movies-console-list {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .movie-console-label,
@@ -104,10 +125,10 @@
   box-shadow: inset 0 2px 5px #000, 0 1px #aec39738;
 }
 
-#moviePlayer {
+.movie-player {
   display: block;
   width: 100%;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: var(--movie-aspect, 9 / 16);
   border: 0;
   border-radius: 4px;
   background: #050805;

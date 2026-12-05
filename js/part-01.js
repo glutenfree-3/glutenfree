@@ -267,7 +267,7 @@ const homeBrand=document.getElementById('homeBrand');
 const pageBrand=document.getElementById('pageBrand');
 const worldArchive=document.getElementById('worldArchive');
 const moviesArcade=document.getElementById('moviesArcade');
-const moviePlayer=document.getElementById('moviePlayer');
+const moviePlayers=moviesArcade.querySelectorAll('.movie-player');
 const galleryArcade=document.getElementById('galleryArcade');
 const galleryReel=galleryArcade.querySelector('.gallery-reel');
 const galleryReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -453,8 +453,11 @@ function navigate(idx,writeHash=true){
  const page=menuBtns[idx].dataset.name.toLowerCase();
  musicArcade.hidden=page!=='music';
  moviesArcade.hidden=page!=='movies';
- if(moviesArcade.hidden)moviePlayer.removeAttribute('src');
- else if(!moviePlayer.hasAttribute('src'))moviePlayer.src=moviePlayer.dataset.src;
+ for(const player of moviePlayers){
+   if(moviesArcade.hidden){
+     if(player.hasAttribute('src'))player.removeAttribute('src');
+   }else if(!player.hasAttribute('src'))player.src=player.dataset.src;
+ }
  galleryArcade.hidden=page!=='gallery';
  if(galleryArcade.hidden)clearTimeout(galleryCoastTimer);
  if(!galleryArcade.hidden&&!galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
