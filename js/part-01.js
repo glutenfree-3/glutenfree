@@ -124,7 +124,7 @@ function updatePlayer(){
 }
 
 function unlock(event){
-  if(activated || !bgm.paused || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton,#soundTestPlay,#soundTestTracks'))return;
+  if(activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton,#soundTestPlay,#soundTestTracks'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -160,10 +160,10 @@ playTrack();
 let actx;
 function AC(){ actx ||= new (window.AudioContext||window.webkitAudioContext)(); return actx; }
 
-function playMenuTones(context, frequencies, spacing, duration, peak){
+function playMenuTones(context, frequencies, spacing, duration, peak, offset=0){
   if(!sfxEnabled || context.state!=='running')return;
   frequencies.forEach((frequency,index)=>{
-    const start=context.currentTime+index*spacing;
+    const start=context.currentTime+offset+index*spacing;
     const oscillator=context.createOscillator();
     const gain=context.createGain();
     oscillator.type='square';
@@ -280,7 +280,12 @@ let galleryIndex=0;
 let galleryDrag;
 let galleryCoastTimer;
 let suppressGalleryClick=false;
-const galleryButtons=visuals.map(({src,name,code},index)=>{
+const galleryVisuals=[];
+const galleryButtons=[];
+
+function appendGalleryArtwork(artwork){
+  const {src,name,code}=artwork;
+  const index=galleryVisuals.push(artwork)-1;
   const button=document.createElement('button');
   button.type='button';
   button.setAttribute('aria-label',name);
@@ -297,19 +302,22 @@ const galleryButtons=visuals.map(({src,name,code},index)=>{
     retroClick();
   });
   galleryChannels.append(button);
-  return button;
-});
+  galleryButtons.push(button);
+  if(galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
+}
+
+visuals.forEach(appendGalleryArtwork);
 
 function showGalleryArtwork(index){
-  const count=visuals.length;
+  const count=galleryVisuals.length;
   galleryIndex=((index%count)+count)%count;
-  const {src,name,code}=visuals[galleryIndex];
+  const {src,name,code}=galleryVisuals[galleryIndex];
   galleryArtwork.src=src;
   galleryArtwork.alt=name;
   galleryCaption.textContent='CH '+code+' / '+name;
   for(const [button,offset] of galleryNeighbors){
     button.querySelectorAll('.gallery-card img').forEach((image,depth)=>{
-      const adjacent=visuals[(galleryIndex+offset*(2-depth)+count)%count];
+      const adjacent=galleryVisuals[(galleryIndex+offset*(2-depth)+count)%count];
       image.src=adjacent.src;
     });
   }
@@ -435,7 +443,7 @@ galleryReel.addEventListener('click',event=>{
 },true);
 
 document.getElementById('galleryEnlarge').addEventListener('click',()=>{
-  gfOpenArt(visuals[galleryIndex].src);
+  gfOpenArt(galleryVisuals[galleryIndex].src);
 });
 function navigate(idx,writeHash=true){
  if(idx!==1)characterVoice.pause();
@@ -548,7 +556,7 @@ menuBtns.forEach((btn,idx)=>{
   btn.addEventListener('click',()=>confirmMenu(idx));
 });
 window.addEventListener('keydown',e=>{
-  if(e.target.matches('input')||!document.body.classList.contains('is-home'))return;
+  if(e.target.matches('input')||document.querySelector('dialog:modal')||!document.body.classList.contains('is-home'))return;
   if(e.key==='ArrowDown'){ e.preventDefault(); setMenu(menuIndex+1,true); }
   if(e.key==='ArrowUp'){ e.preventDefault(); setMenu(menuIndex-1,true); }
   if(e.key==='ArrowRight'){ e.preventDefault(); showVisual(visualIndex+1); retroClick(); }
@@ -570,15 +578,6 @@ const characters=[
   {name:'Hiiro',quote:'「わてが君のヒーローになるで〜！」',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
   {name:'Gaku',quote:'「なんちゃあ心配いらん。わしに任せちょけ！」',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
-const characterColorBoxes=document.getElementById('characterColorBoxes');
-for(const {name,color} of characters){
-  const box=document.createElement('span');
-  box.className='character-color-box';
-  box.dataset.character=name.toLowerCase();
-  box.style.setProperty('--character-color',color);
-  characterColorBoxes.append(box);
-}
-
 const characterScreen=document.getElementById('character');
 const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
 const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
@@ -692,7 +691,12 @@ function drawCharacterWheel(turn){
 function selectCharacter(offset){
   const count=characters.length;
   const destination=(characterSelected+offset+count)%count;
-  if(destination===characterSelected)return;
+  if(destination!==characterSelected)applyCharacterSelection(destination);
+  characterRoster.dispatchEvent(new CustomEvent('character-select',{detail:characters[destination]}));
+}
+
+function applyCharacterSelection(destination){
+  const count=characters.length;
   const clockwise=(destination-characterSelected+count)%count;
   const distance=clockwise>count/2?clockwise-count:clockwise;
   const anchor=characterSelected+Math.round((wheelTurn-characterSelected)/count)*count;

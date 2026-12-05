@@ -300,7 +300,7 @@
 
 .gallery-channels {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--gallery-channel-count, 5), minmax(0, 1fr));
   width: min(100%, 535px);
   margin-inline: auto;
   gap: 5px;
