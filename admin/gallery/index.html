@@ -6,9 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=clear-layout">
+  <link rel="stylesheet" href="gallery-admin.css?v=append-queue">
   <script src="../../js/artwork-order.js?v=2" defer></script>
-  <script src="gallery-admin.js?v=clear-layout" defer></script>
+  <script src="gallery-admin.js?v=append-queue" defer></script>
 </head>
 <body>
 <main class="gallery-workspace">
@@ -31,7 +31,7 @@
   <section class="gallery-task" id="add-artwork" aria-labelledby="galleryUploadHeading">
     <header class="gallery-task-heading">
       <span class="gallery-step-number" aria-hidden="true">01</span>
-      <div><h2 id="galleryUploadHeading">画像を追加</h2><p>同じ掲載先の画像は、まとめて選べます。</p></div>
+      <div><h2 id="galleryUploadHeading">画像を追加</h2><p>同じ掲載先の画像は、1枚ずつ貼り付けてもまとめて公開できます。</p></div>
     </header>
     <div class="gallery-admin">
       <form id="galleryUpload">
@@ -52,10 +52,14 @@
           <label for="galleryFile">画像をドロップ、またはファイルを選択（複数可）</label>
           <input id="galleryFile" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
           <button id="galleryPaste" class="secondary" type="button">クリップボードから貼り付け</button>
-          <p>コピーした画像はここで Ctrl+V または ⌘V でも貼り付けできます。</p>
+          <p>画像を1枚ずつコピーして貼り付けると、前の画像を残したまま一覧に追加されます。Ctrl+V または ⌘V も使えます。</p>
           <p id="galleryHelp">JPG・PNG・WebP。20 MB・2,400万画素まで。画素からPNGを作り、EXIF・GPS・XMPなどのメタデータを除去します。</p>
         </div>
         <label id="galleryTitleField">イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
+        <div class="gallery-queue-actions" id="galleryQueueControls" hidden>
+          <strong id="galleryQueueCount"></strong>
+          <button type="button" class="secondary" id="galleryClearQueue">追加待ちをすべてクリア</button>
+        </div>
         <ul class="gallery-batch-list" id="galleryBatchList" aria-label="一括追加するイラスト" hidden></ul>
         <p id="galleryStatus" role="status">画像を選択してください。</p>
         <div class="gallery-publish" id="galleryPublish" hidden>
@@ -84,7 +88,7 @@
           <summary>複数枚をまとめて公開する手順</summary>
           <ol>
             <li>「掲載先」で、まとめて載せたいキャラや動画を選びます。掲載先が違う場合は、分けて作業してください。</li>
-            <li>画像をまとめてドロップするか、ファイル選択で複数枚を選びます。必要なら、画像ごとに「イラスト名」を変更します。</li>
+            <li>画像を1枚ずつコピー＆ペーストするか、まとめてドロップ・ファイル選択します。何回に分けて追加しても一覧に残ります。必要なら画像ごとに名前を変更します。</li>
             <li><strong>「PNGをまとめてZIPにする」→「1. ZIPを保存」</strong>の順に押し、保存したZIPを解凍します。</li>
             <li><strong>「2. GitHubのアップロード画面を開く」</strong>を押し、解凍したPNGをまとめてドラッグします。ファイル名は変更しないでください。</li>
             <li>GitHubで <strong>Commit changes</strong> を押します。公開サイトに反映されるまで、少し時間がかかります。</li>

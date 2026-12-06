@@ -98,7 +98,7 @@ body.bb-open { overflow: hidden; }
 #burgerBeat button.bb-character:is(:hover, :focus-visible, .bb-selected) { border-color: var(--chef-accent); }
 #burgerBeat .bb-character.bb-selected { box-shadow: 0 0 13px color-mix(in srgb, var(--chef-accent) 54%, transparent); }
 #burgerBeat .bb-character:disabled:not(.bb-selected) { opacity: .5; cursor: default; }
-#burgerBeat .bb-character img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center top; }
+#burgerBeat .bb-character img { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: center bottom; }
 .bb-character span {
   padding: .45em .14em;
   color: var(--chef-accent);
@@ -207,10 +207,10 @@ body.bb-open { overflow: hidden; }
 .bb-chef { display: flex; align-items: center; gap: .6em; font: 650 clamp(.65rem, 1.3vw, .86rem)/1.4 system-ui,sans-serif; }
 .bb-chef img { width: min(33%, 94px); }
 #bbCue { color: #ffde7d; font-size: clamp(.58rem, 1.75vw, 1rem); min-height: 1.2em; }
-#burgerBeat[data-chef]:not([data-chef="midori"]) :is(#bbFace,#bbResultFace) {
+#burgerBeat :is(#bbFace,#bbResultFace) {
   aspect-ratio: 1;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain;
+  object-position: center bottom;
 }
 .bb-curtain {
   position: absolute; z-index: 4; inset: 0;

@@ -162,3 +162,7 @@
   .gallery-task-nav { grid-template-columns: minmax(0, 1fr); }
   .gallery-task-nav small { grid-column: 2; }
 }
+
+.gallery-queue-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gallery-queue-actions button { width: auto; min-height: 34px; padding: 4px 8px; font-size: .79rem; }
+.gallery-queue-actions strong { color: #d6ebbf; font-size: .87rem; }
