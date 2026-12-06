@@ -32,3 +32,25 @@
 #galleryZipStatus { width: 100%; }
 #galleryZipStatus:empty { display: none; }
 #galleryStatus { white-space: pre-line; overflow-wrap: anywhere; }
+
+.gallery-batch-guide {
+  padding: 0 12px;
+  border-inline-start: 2px solid var(--lime);
+  background: #182011;
+  font-size: .9rem;
+}
+.gallery-batch-guide summary {
+  padding-block: 12px;
+  cursor: pointer;
+  color: var(--lime);
+  font-weight: 700;
+}
+.gallery-batch-guide ol {
+  display: block;
+  margin: 0 0 10px;
+  padding-inline-start: 1.5em;
+  list-style: decimal;
+  line-height: 1.55;
+}
+.gallery-batch-guide li { margin-block: 5px; }
+.gallery-batch-guide > p { padding-block-end: 12px; }
