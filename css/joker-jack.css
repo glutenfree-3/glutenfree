@@ -36,6 +36,16 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   border-color: #35c9b54f;
   background: linear-gradient(100deg,#132824,transparent 76%);
 }
+[data-site-mode="joker"] #characters > .section-heading {
+  margin-block-end: max(40px, 1.5vw);
+}
+
+[data-site-mode="joker"] #characterPoseToggle {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  margin: 0;
+}
 [data-site-mode="joker"] #pagePanel .page-section .section-display-title { color:#e9fbf6; }
 [data-site-mode="joker"] #pagePanel .page-section .section-display-title[lang="ja"] {
   font-family: system-ui,sans-serif;
