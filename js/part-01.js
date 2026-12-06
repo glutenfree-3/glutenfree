@@ -620,8 +620,8 @@ let galleryCoastTimer;
 let suppressGalleryClick=false;
 const galleryVisuals=[];
 const galleryButtons=[];
-const galleryUploads=[];
-let galleryUploadRequest;
+const galleryCollections={featured:[], uploads:[]};
+const galleryCollectionRequests={};
 let galleryRenderedCharacter;
 
 function appendGalleryArtwork(artwork){
@@ -658,9 +658,9 @@ function renderCharacterGallery(){
   galleryVisuals.length=0;
   galleryButtons.length=0;
   galleryChannels.replaceChildren();
-  if(key==='midori')visuals.forEach(appendGalleryArtwork);
-  for(const {src,name} of galleryUploads.filter(artwork=>artwork.character===key)){
-    appendGalleryArtwork({src,name,code:String(galleryVisuals.length+1).padStart(2,'0')});
+  for(const artwork of [...galleryCollections.featured,...galleryCollections.uploads]){
+    if(artwork.character!==key)continue;
+    appendGalleryArtwork({...artwork,code:String(galleryVisuals.length+1).padStart(2,'0')});
   }
   const hasArt=galleryVisuals.length>0;
   galleryReel.hidden=galleryChannels.hidden=!hasArt;
@@ -671,20 +671,26 @@ function renderCharacterGallery(){
   else galleryEmpty.textContent=character.displayName+'のイラストは準備中です。';
 }
 
-function loadGalleryUploads(){
-  if(galleryUploadRequest)return;
-  galleryUploadRequest=fetch('data/gallery-artwork.json',{cache:'no-cache'}).then(response=>{
-    if(!response.ok)throw new Error('Gallery index unavailable');
-    return response.json();
-  }).then(artworks=>{
-    for(const {src,name,character='midori'} of artworks){
-      if(typeof name!=='string' || typeof src!=='string' || !/^images\/gallery-uploads\/[^/?#]+\.png$/.test(src))continue;
-      galleryUploads.push({src,name,character});
-    }
-    if(!galleryArcade.hidden)renderCharacterGallery();
-  }).catch(()=>{
-    galleryUploadRequest=undefined;
-  });
+function loadGalleryCollections(){
+  for(const [collection,path,pattern] of [
+    ['featured','data/gallery-featured.json',/^images\/visual-\d{2}\.png(?:\?v=[a-z0-9-]+)?$/],
+    ['uploads','data/gallery-artwork.json',/^images\/gallery-uploads\/[^/?#]+\.png$/]
+  ]){
+    if(galleryCollectionRequests[collection])continue;
+    galleryCollectionRequests[collection]=fetch(path,{cache:'no-cache'}).then(response=>{
+      if(!response.ok)throw new Error('Gallery index unavailable');
+      return response.json();
+    }).then(artworks=>{
+      galleryCollections[collection]=artworks.flatMap(artwork=>{
+        const {src,name,character='midori'}=artwork??{};
+        return typeof name==='string' && typeof src==='string' && pattern.test(src)
+          ? [{src,name,character}] : [];
+      });
+      if(!galleryArcade.hidden)renderCharacterGallery();
+    }).catch(()=>{
+      delete galleryCollectionRequests[collection];
+    });
+  }
 }
 
 function showGalleryArtwork(index){
@@ -1025,7 +1031,7 @@ function activateCharacterDetailTab(index,interactive=true){
   characterGalleryIllustration.hidden=!showGallery;
   if(showGallery){
     renderCharacterGallery();
-    loadGalleryUploads();
+    loadGalleryCollections();
   }
   if(!showGallery)clearTimeout(galleryCoastTimer);
   if(interactive){
