@@ -123,14 +123,22 @@
   width: 64%;
 }
 
+#characters > .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: clamp(8px, 2vw, 24px);
+}
+#characterPoseToggle[hidden] { display: none; }
+
 #characterPoseToggle {
-  position: absolute;
-  z-index: 2;
-  inset: 3px 3px auto auto;
-  margin: 0;
+  position: relative;
+  z-index: 1;
+  margin-inline-start: auto;
   min-height: 38px;
+  max-inline-size: 100%;
   padding: 6px 10px;
-  border: 1px solid var(--character-stripe);
+  border: 1px solid var(--heading-stripe);
   border-inline-start: 3px solid var(--character-accent);
   color: var(--character-accent);
   background: #111614;
@@ -620,7 +628,6 @@
 .character-ui-inverted .character-connector,
 .character-ui-inverted .character-introduction,
 .character-ui-inverted .character-stage,
-.character-ui-inverted #characterPoseToggle,
 .character-ui-inverted .character-wheel::before,
 .character-ui-inverted .character-wheel::after {
   filter: invert(1);
