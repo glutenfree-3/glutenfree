@@ -777,6 +777,7 @@ function navigate(hash){
 }
 
 function updateSection(){
+  if(movieInventory.isExpanded())return;
   const line=siteHeader.offsetHeight+16;
   let visible=pageSections[0];
   for(const section of pageSections.slice(1)){
@@ -804,6 +805,7 @@ function updateSection(){
 
 function route(){
   const hash=location.hash.slice(1);
+  if(movieInventory.isExpanded())movieInventory.close();
   const galleryRoute=hash==='gallery' || hash==='characters-gallery';
   const removedChapter=hash==='world-divinity' || hash==='world-their-days';
   if(hash==='gallery')history.replaceState(history.state,'','#characters-gallery');

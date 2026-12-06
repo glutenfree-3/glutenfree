@@ -1,38 +1,3 @@
-const movieItems = [
-  {
-    id: 'double-stack-attack',
-    title: 'DOUBLE STACK ATTACK!',
-    character: 'Midori',
-    accentColor: '',
-    youtubeId: '9DevioS94M4',
-    thumbnail: 'images/visual-03.png?v=clean-rgb',
-    icon: '▶',
-    genre: '',
-    description: '',
-    creatorNote: '',
-    locked: false,
-    unlockCondition: null,
-    isNew: false,
-    sortOrder: 1
-  },
-  {
-    id: 'click-click-bang',
-    title: 'Click,click,bang!',
-    character: 'Kotobuki',
-    accentColor: '',
-    youtubeId: 'Rfj0EUsY1zw',
-    thumbnail: '',
-    icon: '♠',
-    genre: 'ELECTRO SWING',
-    description: '',
-    creatorNote: '',
-    locked: false,
-    unlockCondition: null,
-    isNew: false,
-    sortOrder: 2
-  }
-];
-
 function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio, playEffect}) {
   const field = id => root.querySelector('#' + id);
   const slots = field('movieSlots');
@@ -44,16 +9,20 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const frameHost = field('movieFrame');
   const use = field('movieUse');
   const closeButton = field('movieClose');
+  const expand = field('movieExpand');
+  const collapse = field('movieCollapse');
   const source = field('movieSource');
   const feedback = field('movieFeedback');
   const note = field('movieCreatorNote');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const roster = new Map(characters.map(character => [character.name, character]));
-  const items = movieItems.map(item => ({...item})).sort((a, b) => a.sortOrder - b.sortOrder);
+  let items = [];
   let buttons;
   let selectedIndex = 0;
   let playback = null;
   let youtubeAPI;
+  let expandedPosition;
+  const backgroundElements = [];
 
   const twoDigits = value => String(value).padStart(2, '0');
   const isLocked = item => item.locked || !item.youtubeId;
@@ -240,16 +209,48 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     if (!playback) return;
     const session = playback;
     playback = null;
+    setExpanded(false, false);
     clearTimeout(session.timeout);
     session.player?.destroy();
     frameHost.replaceChildren();
     closeButton.hidden = true;
+    expand.hidden = true;
     use.hidden = false;
     previewPlay.hidden = false;
     cover.hidden = false;
     setFeedback(message);
     endMovieAudio();
     if (restoreFocus)session.trigger.focus({preventScroll: true});
+  }
+
+  function setExpanded(open, restoreFocus = true) {
+    if (open === preview.hasAttribute('data-expanded')) return;
+    if (open) {
+      expandedPosition = {left: window.scrollX, top: window.scrollY};
+      preview.setAttribute('role', 'dialog');
+      preview.setAttribute('aria-modal', 'true');
+      preview.setAttribute('aria-label', '動画の拡大表示');
+      for (let node = preview; node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert) continue;
+          sibling.inert = true;
+          backgroundElements.push(sibling);
+        }
+      }
+    } else {
+      preview.removeAttribute('role');
+      preview.removeAttribute('aria-modal');
+      preview.removeAttribute('aria-label');
+      for (const sibling of backgroundElements.splice(0)) sibling.inert = false;
+    }
+    preview.toggleAttribute('data-expanded', open);
+    document.documentElement.classList.toggle('movie-expanded', open);
+    collapse.hidden = !open;
+    if (!open) {
+      window.scrollTo({...expandedPosition, behavior: 'instant'});
+      expandedPosition = undefined;
+    }
+    if (restoreFocus) (open ? collapse : expand).focus({preventScroll: true});
   }
 
   function beginMovie(trigger) {
@@ -259,13 +260,13 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     const params = new URLSearchParams({
       autoplay: '1',
       playsinline: '1',
+      fs: '0',
       enablejsapi: '1',
       origin: location.origin
     });
     frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.youtubeId) + '?' + params;
     frame.title = item.title + '（YouTube）';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
-    frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     const fail = () => {
       if (playback === session)stopMovie({message: '埋め込みで再生できませんでした。「YouTubeで見る」から視聴できます。', restoreFocus: true});
@@ -279,6 +280,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     cover.hidden = true;
     use.hidden = true;
     closeButton.hidden = false;
+    expand.hidden = false;
     frameHost.replaceChildren(frame);
     closeButton.focus({preventScroll: true});
     loadYouTubeAPI().then(api => {
@@ -307,10 +309,13 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   use.addEventListener('click', () => beginMovie(use));
   previewPlay.addEventListener('click', () => beginMovie(previewPlay));
   closeButton.addEventListener('click', () => stopMovie({restoreFocus: true}));
+  expand.addEventListener('click', () => { if (playback) setExpanded(true); });
+  collapse.addEventListener('click', () => setExpanded(false));
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && playback) {
       event.preventDefault();
-      stopMovie({restoreFocus: true});
+      if (preview.hasAttribute('data-expanded')) setExpanded(false);
+      else stopMovie({restoreFocus: true});
       return;
     }
     if (!slots.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -328,11 +333,27 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     playEffect();
   });
 
-  renderSlots();
-  select(0);
+  const inventoryStatus = field('movieInventoryStatus');
+  fetch('data/movie-inventory.json', {cache: 'no-cache'}).then(response => {
+    if (!response.ok) throw new Error('Movie Inventory unavailable');
+    return response.json();
+  }).then(data => {
+    items = data.sort((a, b) => a.sortOrder - b.sortOrder);
+    renderSlots();
+    if (!items.length) {
+      inventoryStatus.textContent = '登録された動画はありません。';
+      return;
+    }
+    select(0);
+    detail.hidden = false;
+    inventoryStatus.hidden = true;
+  }).catch(() => {
+    inventoryStatus.textContent = '動画一覧を読み込めませんでした。ページを再読み込みしてください。';
+  });
 
   return {
     close: stopMovie,
+    isExpanded: () => preview.hasAttribute('data-expanded'),
     // A future unlock can supply the media after resolving the item's condition.
     unlock(id, media) {
       const index = items.findIndex(item => item.id === id);

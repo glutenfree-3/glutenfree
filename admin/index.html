@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>MOVIE INVENTORY 管理</title>
+  <link rel="stylesheet" href="movie-admin.css">
+  <script src="movie-admin.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../#movies">← MOVIE INVENTORY に戻る</a>
+    <h1>MOVIE INVENTORY <span>管理</span></h1>
+    <p id="status" role="status">動画一覧を読み込み中…</p>
+  </header>
+  <div class="editor" id="editor" hidden>
+    <aside aria-label="動画一覧">
+      <button type="button" id="add">＋ 動画を追加</button>
+      <ol id="items"></ol>
+    </aside>
+    <form id="details">
+      <div class="fields">
+        <label>曲名<input name="title" required></label>
+        <label>キャラクター<select name="character">
+          <option value="">設定なし</option><option value="Midori">雨水 翠</option><option value="Dai">火縅 橙</option>
+          <option value="Kotobuki">寿 与司郎</option><option value="Sho">音花 菖</option>
+          <option value="Tsukumo">月雲</option><option value="Hiiro">翡彩</option><option value="Gaku">赫空</option>
+        </select></label>
+        <label>ジャンル<input name="genre"></label>
+        <label>表示順<input name="sortOrder" type="number" min="1" required></label>
+        <label class="wide">YouTube URL<input name="youtube" type="url" placeholder="https://youtu.be/…"></label>
+        <label class="wide">サムネイルのURLまたは画像パス<input name="thumbnail" placeholder="未入力ならYouTubeのサムネイルを使用"></label>
+        <label class="wide">説明<textarea name="description" rows="3"></textarea></label>
+        <label class="wide">CREATOR'S NOTE<textarea name="creatorNote" rows="5"></textarea></label>
+        <label class="check"><input name="locked" type="checkbox"> 未解放</label>
+        <label class="check"><input name="isNew" type="checkbox"> NEW を表示</label>
+      </div>
+      <p id="lockHelp" hidden>未解放にして公開すると、動画IDと詳細は公開データから削除されます。解放するときに再入力してください。</p>
+      <section class="preview" aria-label="公開プレビュー">
+        <img id="thumbnailPreview" alt="" hidden>
+        <div><strong id="titlePreview"></strong><p id="metaPreview"></p><p id="descriptionPreview"></p><p id="notePreview"></p></div>
+      </section>
+      <button type="button" id="remove" class="secondary">一覧から削除</button>
+    </form>
+  </div>
+  <form id="publish" hidden>
+    <h2>公開</h2>
+    <p>GitHubの書き込み権限があるアカウントで公開できます。このリポジトリだけを対象にした fine-grained token（Contents: Read and write）を入力してください。トークンはGitHubへの公開リクエストに使用し、ページには保存しません。</p>
+    <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHubでトークンを作成 ↗</a></p>
+    <label>GitHubトークン<input type="password" name="token" required pattern="github_pat_.+" autocomplete="off" spellcheck="false"></label>
+    <button type="submit" id="publishButton">GitHubに公開</button>
+    <p id="publishStatus" role="status"></p>
+  </form>
+</main>
+</body>
+</html>
