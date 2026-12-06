@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=fixed-tabs">
-<link rel="stylesheet" href="css/character-wheel.css?v=hold-voice-fix">
+<link rel="stylesheet" href="css/character-wheel.css?v=radar-only">
 <link rel="stylesheet" href="css/world.css?v=one-page">
 <link rel="stylesheet" href="css/media-arcade.css?v=one-page">
 <link rel="stylesheet" href="css/audio-archive.css?v=one-page">
@@ -89,22 +89,17 @@
         </div>
         <div class="character-detail-panel" id="characterIntroText" role="tabpanel" aria-labelledby="characterProfileTab" tabindex="0"></div>
         <div class="character-detail-panel" id="characterStatus" role="tabpanel" aria-labelledby="characterStatusTab" tabindex="0" hidden>
-          <div class="status-header">
-            <h3 class="status-title"></h3>
-            <div class="status-language" role="group" aria-label="能力値の表示言語">
-              <button type="button" data-status-language="ja" aria-pressed="true" aria-label="日本語">JP</button>
-              <button type="button" data-status-language="en" aria-pressed="false" aria-label="English">EN</button>
-            </div>
-          </div>
-          <figure class="status-figure">
-            <figcaption class="status-scale" lang="en"></figcaption>
-            <svg class="status-radar" viewBox="0 0 400 245" aria-hidden="true"></svg>
-          </figure>
-          <div class="status-values">
-            <section><h4 lang="en"></h4><dl></dl></section>
-            <section><h4 lang="en"></h4><dl></dl></section>
-          </div>
-          <dl><dt>肩書き</dt><dd id="characterRole"></dd></dl>
+          <svg class="status-radar" viewBox="0 0 390 246" role="img" aria-labelledby="statusRadarTitle" aria-describedby="statusRadarDescription" lang="ja">
+            <title id="statusRadarTitle"></title>
+            <desc id="statusRadarDescription"></desc>
+            <defs>
+              <linearGradient id="statusRadarFill" x1="0%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-opacity=".42"></stop>
+                <stop offset="100%" stop-opacity=".10"></stop>
+              </linearGradient>
+            </defs>
+            <g class="status-plot"></g>
+          </svg>
         </div>
         <div class="character-detail-panel" id="characterWeapon" role="tabpanel" aria-labelledby="characterWeaponTab" tabindex="0" hidden>
           <dl><dt>武器</dt><dd id="characterWeaponName"></dd></dl>
@@ -365,8 +360,8 @@
   </section>
 </dialog>
 <script src="js/audio-archive.js?v=compact"></script>
-<script src="js/character-status.js?v=1"></script>
-<script src="js/part-01.js?v=media-before-world"></script>
+<script src="js/character-status.js?v=radar-only"></script>
+<script src="js/part-01.js?v=radar-only"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
 </body>
