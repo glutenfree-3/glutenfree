@@ -10,6 +10,7 @@ const tracks = [
   {
     src:'music/ghost-protocol.m4a',
     title:'GHOST PROTOCOL',
+    lyricTiming:ghostProtocolTiming,
     lyrics:`……何探してんの？
 そこには何もねぇよ。
 
