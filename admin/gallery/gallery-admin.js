@@ -267,13 +267,14 @@ for (const option of destination.querySelectorAll('option[value^="gallery:"]')) 
   field('galleryManageCharacters').append(new Option(option.textContent, option.value));
 }
 
-function uploadRemovalURL(src) {
-  const match = /^images\/gallery-uploads\/([^/?#]+\.png)$/.exec(src);
-  if (!match) return '';
+function uploadRemovalURL(src, collection) {
+  const match = /^images\/(gallery-uploads|movie-extras)\/([^/?#]+\.png)$/.exec(src);
+  const expected = collection === 'gallery' ? 'gallery-uploads' : 'movie-extras';
+  if (!match || match[1] !== expected) return '';
   try {
-    const filename = decodeURIComponent(match[1]);
+    const filename = decodeURIComponent(match[2]);
     if (/[\/\\\u0000-\u001f\u007f]/.test(filename)) return '';
-    return repo + 'delete/main/images/gallery-uploads/' + encodeURIComponent(filename);
+    return repo + 'delete/main/images/' + expected + '/' + encodeURIComponent(filename);
   } catch {
     return '';
   }
@@ -281,7 +282,7 @@ function uploadRemovalURL(src) {
 
 function openGalleryRemoval(artwork, button) {
   removeTrigger = button;
-  field('galleryRemoveTitle').textContent = '「' + artwork.name + '」をギャラリーから削除';
+  field('galleryRemoveTitle').textContent = '「' + artwork.name + '」を削除';
   const help = field('galleryRemoveHelp');
   const link = field('galleryRemoveLink');
   help.textContent = '追加した画像ファイルを削除します。GitHubで対象を確認し、Commit changes を押して確定してください。';
@@ -335,6 +336,9 @@ function renderManagedGallery() {
   cancelOrderDrag();
   const key = manageCharacter.value;
   const type = key.split(':')[0];
+  field('galleryManageHelp').textContent = type === 'home'
+    ? '⠿ をドラッグするか、↑ ↓ で並べ替えます。HOMEの背景は並べ替え専用です。'
+    : '⠿ をドラッグするか、↑ ↓ で並べ替えます。画像を消すには、各行の「削除」からGitHubで確定してください。';
   const visible = orderedManageArtworks(key);
   manageList.replaceChildren(...visible.map((artwork, index) => {
     const row = document.createElement('li');
@@ -469,8 +473,8 @@ for (const [type, file] of [['gallery','gallery-artwork.json'], ['movie','movie-
       const id = type === 'gallery' ? character : movie;
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) continue;
       const key = type + ':' + id;
-      const deleteURL = type === 'gallery' ? uploadRemovalURL(src) : '';
-      if (type === 'gallery' ? !deleteURL : !/^images\/movie-extras\/[^/?#]+\.png$/.test(src)) continue;
+      const deleteURL = uploadRemovalURL(src, type);
+      if (!deleteURL) continue;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push({src,name,deleteURL});
     }

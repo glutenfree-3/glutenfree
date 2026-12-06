@@ -6,99 +6,126 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=drag-order">
+  <link rel="stylesheet" href="gallery-admin.css?v=clear-layout">
   <script src="../../js/artwork-order.js?v=2" defer></script>
-  <script src="gallery-admin.js?v=drag-order" defer></script>
+  <script src="gallery-admin.js?v=clear-layout" defer></script>
 </head>
 <body>
-<main>
-  <header>
-    <nav class="admin-links" aria-label="管理画面">
-      <a href="../">MOVIE INVENTORY 管理</a>
-      <a href="./" aria-current="page">GALLERY 管理</a>
-      <a href="#display-order">表示順・削除</a>
+<main class="gallery-workspace">
+  <header class="gallery-masthead">
+    <nav class="admin-links" aria-label="関連ページ">
+      <a href="../">動画の管理</a>
       <a href="../../#characters-gallery">公開ギャラリー ↗</a>
-      <a href="../../#movies">公開 MOVIES ↗</a>
+      <a href="../../#movies">公開 MOVIE ↗</a>
     </nav>
-    <h1>GALLERY / MOVIE EXTRAS <span>管理</span></h1>
+    <p class="gallery-kicker" lang="en">GALLERY / MOVIE EXTRAS</p>
+    <h1>画像管理</h1>
+    <p>画像の追加、掲載順の変更、削除ができます。公開の確定はGitHubで行います。</p>
   </header>
 
-  <div class="gallery-admin">
-    <form id="galleryUpload">
-      <h2>イラストを追加</h2>
-      <details class="gallery-batch-guide">
-        <summary>複数枚をまとめて公開する手順</summary>
-        <ol>
-          <li>「掲載先」で、まとめて載せたいキャラや動画を選びます。掲載先が違う場合は、分けて作業してください。</li>
-          <li>画像をまとめてドロップするか、ファイル選択で複数枚を選びます。必要なら、画像ごとに「イラスト名」を変更します。</li>
-          <li><strong>「PNGをまとめてZIPにする」→「1. ZIPを保存」</strong>の順に押し、保存したZIPを解凍します。</li>
-          <li><strong>「2. GitHubのアップロード画面を開く」</strong>を押し、解凍したPNGをまとめてドラッグします。ファイル名は変更しないでください。</li>
-          <li>GitHubで <strong>Commit changes</strong> を押します。公開サイトに反映されるまで、少し時間がかかります。</li>
-        </ol>
-        <p><strong>アップロードするのは、ZIPではなく中のPNGです。</strong></p>
-      </details>
-      <label>掲載先<select id="galleryDestination">
-        <optgroup label="キャラクターのギャラリー">
-          <option value="gallery:midori">雨水 翠</option>
-          <option value="gallery:dai">火縅 橙</option>
-          <option value="gallery:kotobuki">寿 与司郎</option>
-          <option value="gallery:sho">音花 菖</option>
-          <option value="gallery:tsukumo">月雲</option>
-          <option value="gallery:hiiro">翡彩</option>
-          <option value="gallery:gaku">赫空</option>
-        </optgroup>
-        <optgroup id="galleryMovieDestinations" label="MOVIE EXTRAS" hidden></optgroup>
-      </select></label>
-      <div class="thumbnail-drop gallery-drop" id="galleryDrop" tabindex="0" role="group" aria-label="画像を追加">
-        <label for="galleryFile">画像をドロップ、またはファイルを選択（複数可）</label>
-        <input id="galleryFile" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
-        <button id="galleryPaste" class="secondary" type="button">クリップボードから貼り付け</button>
-        <p>コピーした画像はここで Ctrl+V または ⌘V でも貼り付けできます。</p>
-        <p id="galleryHelp">JPG・PNG・WebP。20 MB・2,400万画素まで。画素からPNGを作り、EXIF・GPS・XMPなどのメタデータを除去します。</p>
-      </div>
-      <label id="galleryTitleField">イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
-      <ul class="gallery-batch-list" id="galleryBatchList" aria-label="一括追加するイラスト" hidden></ul>
-      <p id="galleryStatus" role="status">画像を選択してください。</p>
-      <div class="gallery-publish" id="galleryPublish" hidden>
-        <h2>公開</h2>
-        <a class="gallery-download" id="galleryDownload" download>1. 公開用PNGを保存</a>
-        <div class="gallery-batch-download" id="galleryBatchDownload" hidden>
-          <button type="button" id="galleryMakeZip">PNGをまとめてZIPにする</button>
-          <a class="gallery-download" id="galleryDownloadZip" download="gallery-images.zip" hidden>1. ZIPを保存</a>
-          <p id="galleryZipStatus" role="status"></p>
-        </div>
-        <a id="galleryUploadTarget" href="https://github.com/glutenfree-3/glutenfree/upload/main/images/gallery-uploads" target="_blank" rel="noopener noreferrer">2. GitHubのアップロード画面を開く ↗</a>
-        <p id="galleryPublishHelp">保存したPNGをファイル名そのままでGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトの更新後、選んだ掲載先に表示されます。</p>
-        <p id="galleryBatchHelp" hidden>ZIPを展開し、中のPNGをまとめてGitHubにアップロードしてください。ファイル名は変更せず、<strong>Commit changes</strong> を押してください。</p>
-      </div>
-    </form>
-    <figure class="gallery-preview" id="galleryPreview" hidden>
-      <img alt="" id="galleryImage">
-      <figcaption id="galleryCaption"></figcaption>
-    </figure>
-  </div>
+  <nav class="gallery-task-nav" aria-label="画像管理の操作">
+    <a href="#add-artwork"><span aria-hidden="true">01</span><strong>画像を追加</strong><small>キャラ別ギャラリー・MOVIE EXTRAS</small></a>
+    <a href="#display-order"><span aria-hidden="true">02</span><strong>並べ替え・削除</strong><small>掲載済みの画像を管理</small></a>
+  </nav>
 
-  <section class="gallery-manager" id="display-order" aria-labelledby="galleryManagerHeading">
-    <h2 id="galleryManagerHeading">イラストの表示順・削除</h2>
-    <p>掲載先を選び、各画像の左にある「⠿」をドラッグするか、↑ ↓ で並べ替えてください。公開後はHOMEが一番上の画像から始まり、GALLERYとMOVIE EXTRASは左からこの順に並びます。</p>
-    <label>表示順を変える場所<select id="galleryManageCharacter">
-      <option value="home">HOMEの背景</option>
-      <optgroup id="galleryManageCharacters" label="キャラクターのギャラリー"></optgroup>
-      <optgroup id="galleryManageMovies" label="MOVIE EXTRAS" hidden></optgroup>
-    </select></label>
-    <p id="galleryManageStatus" role="status">掲載中のイラストを読み込み中…</p>
-    <ol class="gallery-manage-list" id="galleryManageList" aria-label="掲載中のイラスト"></ol>
-    <div class="gallery-order-publish">
-      <button type="button" id="galleryPrepareOrder" disabled>並べ替えを公開する準備</button>
-      <p id="galleryOrderStatus" role="status"></p>
-      <div id="galleryOrderResult" hidden>
-        <p>公開用データをコピーし、GitHubの編集欄を<strong>すべて選択してから貼り付け</strong>てください。元の内容に追記せず、全文を置き換えたら <strong>Commit changes</strong> を押します。</p>
-        <label>公開用データ<textarea id="galleryOrderOutput" rows="5" readonly></textarea></label>
-        <div class="gallery-remove-actions">
-          <button type="button" id="galleryCopyOrder" class="secondary">公開用データをコピー</button>
-          <a href="https://github.com/glutenfree-3/glutenfree/edit/main/data/artwork-order.json" target="_blank" rel="noopener noreferrer">GitHubの編集画面を開く ↗</a>
+  <section class="gallery-task" id="add-artwork" aria-labelledby="galleryUploadHeading">
+    <header class="gallery-task-heading">
+      <span class="gallery-step-number" aria-hidden="true">01</span>
+      <div><h2 id="galleryUploadHeading">画像を追加</h2><p>同じ掲載先の画像は、まとめて選べます。</p></div>
+    </header>
+    <div class="gallery-admin">
+      <form id="galleryUpload">
+        <label class="gallery-field-title">1. 掲載先を選ぶ<select id="galleryDestination">
+          <optgroup label="キャラクターのギャラリー">
+            <option value="gallery:midori">雨水 翠</option>
+            <option value="gallery:dai">火縅 橙</option>
+            <option value="gallery:kotobuki">寿 与司郎</option>
+            <option value="gallery:sho">音花 菖</option>
+            <option value="gallery:tsukumo">月雲</option>
+            <option value="gallery:hiiro">翡彩</option>
+            <option value="gallery:gaku">赫空</option>
+          </optgroup>
+          <optgroup id="galleryMovieDestinations" label="MOVIE EXTRAS" hidden></optgroup>
+        </select></label>
+        <h3 class="gallery-field-title">2. 画像を選ぶ</h3>
+        <div class="thumbnail-drop gallery-drop" id="galleryDrop" tabindex="0" role="group" aria-label="画像を追加">
+          <label for="galleryFile">画像をドロップ、またはファイルを選択（複数可）</label>
+          <input id="galleryFile" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
+          <button id="galleryPaste" class="secondary" type="button">クリップボードから貼り付け</button>
+          <p>コピーした画像はここで Ctrl+V または ⌘V でも貼り付けできます。</p>
+          <p id="galleryHelp">JPG・PNG・WebP。20 MB・2,400万画素まで。画素からPNGを作り、EXIF・GPS・XMPなどのメタデータを除去します。</p>
         </div>
-      </div>
+        <label id="galleryTitleField">イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
+        <ul class="gallery-batch-list" id="galleryBatchList" aria-label="一括追加するイラスト" hidden></ul>
+        <p id="galleryStatus" role="status">画像を選択してください。</p>
+        <div class="gallery-publish" id="galleryPublish" hidden>
+          <h3 class="gallery-field-title">3. GitHubで公開する</h3>
+          <a class="gallery-download" id="galleryDownload" download>1. 公開用PNGを保存</a>
+          <div class="gallery-batch-download" id="galleryBatchDownload" hidden>
+            <button type="button" id="galleryMakeZip">PNGをまとめてZIPにする</button>
+            <a class="gallery-download" id="galleryDownloadZip" download="gallery-images.zip" hidden>1. ZIPを保存</a>
+            <p id="galleryZipStatus" role="status"></p>
+          </div>
+          <a id="galleryUploadTarget" href="https://github.com/glutenfree-3/glutenfree/upload/main/images/gallery-uploads" target="_blank" rel="noopener noreferrer">2. GitHubのアップロード画面を開く ↗</a>
+          <p id="galleryPublishHelp">保存したPNGをファイル名そのままでGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトの更新後、選んだ掲載先に表示されます。</p>
+          <p id="galleryBatchHelp" hidden>ZIPを展開し、中のPNGをまとめてGitHubにアップロードしてください。ファイル名は変更せず、<strong>Commit changes</strong> を押してください。</p>
+        </div>
+      </form>
+      <aside class="gallery-upload-side" aria-label="プレビューと公開ガイド">
+        <div class="gallery-preview-region">
+          <h3 class="gallery-field-title">画像プレビュー</h3>
+          <figure class="gallery-preview" id="galleryPreview" hidden>
+            <img alt="" id="galleryImage">
+            <figcaption id="galleryCaption"></figcaption>
+          </figure>
+          <p class="gallery-preview-empty">画像を1枚選ぶとここに表示します。複数枚の場合は、追加欄に一覧が出ます。</p>
+        </div>
+        <details class="gallery-batch-guide">
+          <summary>複数枚をまとめて公開する手順</summary>
+          <ol>
+            <li>「掲載先」で、まとめて載せたいキャラや動画を選びます。掲載先が違う場合は、分けて作業してください。</li>
+            <li>画像をまとめてドロップするか、ファイル選択で複数枚を選びます。必要なら、画像ごとに「イラスト名」を変更します。</li>
+            <li><strong>「PNGをまとめてZIPにする」→「1. ZIPを保存」</strong>の順に押し、保存したZIPを解凍します。</li>
+            <li><strong>「2. GitHubのアップロード画面を開く」</strong>を押し、解凍したPNGをまとめてドラッグします。ファイル名は変更しないでください。</li>
+            <li>GitHubで <strong>Commit changes</strong> を押します。公開サイトに反映されるまで、少し時間がかかります。</li>
+          </ol>
+          <p><strong>アップロードするのは、ZIPではなく中のPNGです。</strong></p>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="gallery-task gallery-manager" id="display-order" aria-labelledby="galleryManagerHeading">
+    <header class="gallery-task-heading">
+      <span class="gallery-step-number" aria-hidden="true">02</span>
+      <div><h2 id="galleryManagerHeading">並べ替え・削除</h2><p>掲載先を切り替えると、その場所の画像が表示されます。</p></div>
+    </header>
+    <div class="gallery-manager-toolbar">
+      <label class="gallery-field-title">掲載先<select id="galleryManageCharacter">
+        <option value="home">HOMEの背景</option>
+        <optgroup id="galleryManageCharacters" label="キャラクターのギャラリー"></optgroup>
+        <optgroup id="galleryManageMovies" label="MOVIE EXTRAS" hidden></optgroup>
+      </select></label>
+      <p id="galleryManageStatus" role="status">掲載中のイラストを読み込み中…</p>
+      <a class="gallery-publish-jump" href="#publish-order">変更の公開へ ↓</a>
+    </div>
+    <p class="gallery-manage-hint" id="galleryManageHelp">⠿ をドラッグするか、↑ ↓ で並べ替えます。画像の削除は、掲載先をGALLERYかMOVIE EXTRASに切り替えてください。</p>
+    <div class="gallery-order-layout">
+      <ol class="gallery-manage-list" id="galleryManageList" aria-label="掲載中のイラスト"></ol>
+      <aside class="gallery-order-publish" id="publish-order" aria-labelledby="galleryOrderHeading">
+        <h3 class="gallery-field-title" id="galleryOrderHeading">並べ替えを公開</h3>
+        <p>順番を変えると、公開の準備に進めます。</p>
+        <button type="button" id="galleryPrepareOrder" disabled>並べ替えを公開する準備</button>
+        <p id="galleryOrderStatus" role="status"></p>
+        <div id="galleryOrderResult" hidden>
+          <p>公開用データをコピーし、GitHubの編集欄を<strong>すべて選択してから貼り付け</strong>てください。元の内容に追記せず、全文を置き換えたら <strong>Commit changes</strong> を押します。</p>
+          <label>公開用データ<textarea id="galleryOrderOutput" rows="5" readonly></textarea></label>
+          <div class="gallery-remove-actions">
+            <button type="button" id="galleryCopyOrder" class="secondary">公開用データをコピー</button>
+            <a href="https://github.com/glutenfree-3/glutenfree/edit/main/data/artwork-order.json" target="_blank" rel="noopener noreferrer">GitHubの編集画面を開く ↗</a>
+          </div>
+        </div>
+      </aside>
     </div>
     <dialog id="galleryRemoveDialog" aria-labelledby="galleryRemoveTitle" aria-describedby="galleryRemoveHelp">
       <h2 id="galleryRemoveTitle"></h2>
