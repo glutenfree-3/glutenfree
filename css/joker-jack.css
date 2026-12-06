@@ -51,6 +51,14 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   scale: none;
   translate: none;
 }
+/* Dai has a portrait canvas, so fit it within the other Joker poses' square footprint. */
+[data-site-mode="joker"] #character .character-slot[aria-label="Dai"] img {
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  align-self: center;
+}
 [data-site-mode="joker"] #characterProfile { display: none; }
 .jack-comment[hidden] { display: none; }
 .jack-comment {
