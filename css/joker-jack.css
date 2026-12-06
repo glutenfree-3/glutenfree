@@ -203,10 +203,13 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 .jack-stamp { position:absolute; width:35px; height:35px; transform:translate(-50%,-50%); animation: jack-stamp .52s ease-out both; }
 .jack-cat {
   --cat-size: clamp(46px, 6vw, 86px);
-  --cat-gutter: 12px;
+  --cat-gutter: 16px;
+  --cat-top: max(24px, env(safe-area-inset-top));
+  --cat-x: max(0px, calc(100vw - var(--cat-size) - 2 * var(--cat-gutter)));
+  --cat-y: max(0px, calc(100dvh - var(--cat-top) - var(--cat-size) - max(16px, env(safe-area-inset-bottom))));
   position: absolute;
   left: var(--cat-gutter);
-  bottom: max(11px, env(safe-area-inset-bottom));
+  top: var(--cat-top);
   width: var(--cat-size);
   pointer-events: none;
   animation: jack-roam 20s linear infinite;
@@ -283,11 +286,18 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 .jack-result { z-index:114; border-color:#c8ff46; background:#112009eb; }
 @keyframes jack-stamp { 0%{opacity:.88;scale:.7} 36%{opacity:.82;scale:1.03} 100%{opacity:0;scale:1.18} }
+/* Head right on the outward leg, then take a different route back left. */
 @keyframes jack-roam {
-  0% { translate: 0; scale: -1 1; }
-  49.99% { translate: calc(100vw - var(--cat-size) - 2 * var(--cat-gutter)); scale: -1 1; }
-  50% { translate: calc(100vw - var(--cat-size) - 2 * var(--cat-gutter)); scale: 1 1; }
-  99.99%,100% { translate: 0; scale: 1 1; }
+  0% { translate: 0 calc(var(--cat-y) * .84); scale: -1 1; }
+  12% { translate: calc(var(--cat-x) * .24) calc(var(--cat-y) * .55); scale: -1 1; }
+  25% { translate: calc(var(--cat-x) * .5) calc(var(--cat-y) * .15); scale: -1 1; }
+  37% { translate: calc(var(--cat-x) * .74) calc(var(--cat-y) * .33); scale: -1 1; }
+  49.99% { translate: var(--cat-x) calc(var(--cat-y) * .67); scale: -1 1; }
+  50% { translate: var(--cat-x) calc(var(--cat-y) * .67); scale: 1 1; }
+  64% { translate: calc(var(--cat-x) * .72) calc(var(--cat-y) * .94); scale: 1 1; }
+  76% { translate: calc(var(--cat-x) * .48) calc(var(--cat-y) * .7); scale: 1 1; }
+  88% { translate: calc(var(--cat-x) * .24) calc(var(--cat-y) * .42); scale: 1 1; }
+  100% { translate: 0 calc(var(--cat-y) * .84); scale: 1 1; }
 }
 @keyframes jack-cat-step {
   0%,100% { transform: translateY(0) rotate(-3deg); }
@@ -369,6 +379,7 @@ body:has(.jack-transition:modal) { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) {
   .jack-transition-shell,.jack-stamp,.jack-cat,.jack-cat-sprite,.jack-quip { animation:none !important; }
   .jack-hero-art { transition:none; }
+  .jack-cat { top:auto; bottom:max(11px, env(safe-area-inset-bottom)); }
 }
 
 [data-site-mode="joker"] :is(#movieExtrasStatus,#movieFeedback)[data-jack-loading] {
