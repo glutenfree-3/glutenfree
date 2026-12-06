@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=batch-guide">
-  <script src="gallery-admin.js?v=separate-home-art" defer></script>
+  <link rel="stylesheet" href="gallery-admin.css?v=artwork-order">
+  <script src="../../js/artwork-order.js?v=1" defer></script>
+  <script src="gallery-admin.js?v=artwork-order" defer></script>
 </head>
 <body>
 <main>
@@ -15,6 +16,7 @@
     <nav class="admin-links" aria-label="管理画面">
       <a href="../">MOVIE INVENTORY 管理</a>
       <a href="./" aria-current="page">GALLERY 管理</a>
+      <a href="#display-order">表示順・削除</a>
       <a href="../../#characters-gallery">公開ギャラリー ↗</a>
       <a href="../../#movies">公開 MOVIES ↗</a>
     </nav>
@@ -76,12 +78,28 @@
     </figure>
   </div>
 
-  <section class="gallery-manager" aria-labelledby="galleryManagerHeading">
-    <h2 id="galleryManagerHeading">掲載中のイラストを削除</h2>
-    <p>ここではキャラクターのギャラリーに追加した画像だけを管理します。削除はGitHubで確定してください。</p>
-    <label>キャラクター<select id="galleryManageCharacter"></select></label>
+  <section class="gallery-manager" id="display-order" aria-labelledby="galleryManagerHeading">
+    <h2 id="galleryManagerHeading">イラストの表示順・削除</h2>
+    <p>掲載先を選び、↑ ↓ で並べ替えてください。公開後はHOMEが一番上の画像から始まり、GALLERYとMOVIE EXTRASは左からこの順に並びます。</p>
+    <label>表示順を変える場所<select id="galleryManageCharacter">
+      <option value="home">HOMEの背景</option>
+      <optgroup id="galleryManageCharacters" label="キャラクターのギャラリー"></optgroup>
+      <optgroup id="galleryManageMovies" label="MOVIE EXTRAS" hidden></optgroup>
+    </select></label>
     <p id="galleryManageStatus" role="status">掲載中のイラストを読み込み中…</p>
-    <ul class="gallery-manage-list" id="galleryManageList" aria-label="掲載中のイラスト"></ul>
+    <ol class="gallery-manage-list" id="galleryManageList" aria-label="掲載中のイラスト"></ol>
+    <div class="gallery-order-publish">
+      <button type="button" id="galleryPrepareOrder" disabled>並べ替えを公開する準備</button>
+      <p id="galleryOrderStatus" role="status"></p>
+      <div id="galleryOrderResult" hidden>
+        <p>公開用データをコピーし、GitHubの編集画面に貼り付けて、<strong>Commit changes</strong> を押してください。</p>
+        <label>公開用データ<textarea id="galleryOrderOutput" rows="5" readonly></textarea></label>
+        <div class="gallery-remove-actions">
+          <button type="button" id="galleryCopyOrder" class="secondary">公開用データをコピー</button>
+          <a href="https://github.com/glutenfree-3/glutenfree/edit/main/data/artwork-order.json" target="_blank" rel="noopener noreferrer">GitHubの編集画面を開く ↗</a>
+        </div>
+      </div>
+    </div>
     <dialog id="galleryRemoveDialog" aria-labelledby="galleryRemoveTitle" aria-describedby="galleryRemoveHelp">
       <h2 id="galleryRemoveTitle"></h2>
       <p id="galleryRemoveHelp"></p>

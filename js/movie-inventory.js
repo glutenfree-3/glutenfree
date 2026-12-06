@@ -200,11 +200,11 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         throw error;
       });
     try {
-      const artwork = await extrasRequest;
+      const [artwork, order] = await Promise.all([extrasRequest, gfArtworkOrder.load().catch(() => ({}))]);
       if (!extras.open || items[selectedIndex] !== item) return;
       const assets = artwork.filter(asset => asset?.movie === item.id &&
         typeof asset.src === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
-      const sources = assets.map(({src}) => src);
+      const sources = gfArtworkOrder.arrange(assets, order['movie:' + item.id]).map(({src}) => src);
       const tiles = sources.map((src, index) => {
         const tile = document.createElement('button');
         tile.type = 'button';

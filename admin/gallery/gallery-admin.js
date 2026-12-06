@@ -236,8 +236,10 @@ fetch('../../data/movie-inventory.json', {cache: 'no-cache'}).then(response => {
     option.value = 'movie:' + movie.id;
     option.textContent = movie.title;
     group.append(option);
+    field('galleryManageMovies').append(new Option(movie.title, option.value));
   }
   group.hidden = group.childElementCount === 0;
+  field('galleryManageMovies').hidden = group.hidden;
 }).catch(() => {
   // Gallery destinations remain available when the movie list cannot be loaded.
 });
@@ -247,14 +249,21 @@ const manageList = field('galleryManageList');
 const manageStatus = field('galleryManageStatus');
 const removeDialog = field('galleryRemoveDialog');
 const repo = 'https://github.com/glutenfree-3/glutenfree/';
-let managedArtworks = [];
-let manageLoading = true;
-let manageFailed = false;
+const artworkOrderFile = 'https://api.github.com/repos/glutenfree-3/glutenfree/contents/data/artwork-order.json?ref=main';
+const orderDraft = new Map();
+const managedArtworks = new Map([['home', gfArtworkOrder.home]]);
+const orderStatus = field('galleryOrderStatus');
+const orderOutput = field('galleryOrderOutput');
+const orderResult = field('galleryOrderResult');
+const orderPrepare = field('galleryPrepareOrder');
+let loadedOrder;
+let orderLoading = true;
+let preparingOrder = false;
 let removeTrigger;
+const gallerySourcesReady = new Map();
 
 for (const option of destination.querySelectorAll('option[value^="gallery:"]')) {
-  const filter = new Option(option.textContent, option.value.slice('gallery:'.length));
-  manageCharacter.append(filter);
+  field('galleryManageCharacters').append(new Option(option.textContent, option.value));
 }
 
 function uploadRemovalURL(src) {
@@ -286,47 +295,163 @@ removeDialog.addEventListener('close', () => {
   removeTrigger = undefined;
 });
 
+function getManagedArtworks(key) {
+  return managedArtworks.get(key) ?? [];
+}
+
+function orderedManageArtworks(key) {
+  return gfArtworkOrder.arrange(getManagedArtworks(key),
+    orderDraft.get(key) ?? loadedOrder?.[key]);
+}
+
+function updateOrderPublishState() {
+  orderPrepare.disabled = !loadedOrder || preparingOrder || !orderDraft.size;
+}
+
+function moveManagedArtwork(key, from, offset) {
+  const rows = orderedManageArtworks(key);
+  const to = from + offset;
+  if (to < 0 || to >= rows.length) return;
+  const [row] = rows.splice(from, 1);
+  rows.splice(to, 0, row);
+  const ids = list => list.map(artwork => gfArtworkOrder.id(artwork.src));
+  const paths = ids(rows);
+  const original = ids(gfArtworkOrder.arrange(getManagedArtworks(key), loadedOrder[key]));
+  if (sameOrder(paths, original)) orderDraft.delete(key);
+  else orderDraft.set(key, paths);
+  orderResult.hidden = true;
+  orderOutput.value = '';
+  orderStatus.textContent = orderDraft.size ? orderDraft.size + '件の掲載先に未公開の変更があります。' : '公開する変更はありません。';
+  renderManagedGallery();
+  const target = manageList.children[to];
+  (target.querySelector(offset < 0 ? '.gallery-move-up:not(:disabled)' : '.gallery-move-down:not(:disabled)')
+    ?? target.querySelector('.gallery-move:not(:disabled)'))?.focus({preventScroll:true});
+}
+
 function renderManagedGallery() {
-  const visible = managedArtworks.filter(artwork => artwork.character === manageCharacter.value);
-  manageList.replaceChildren(...visible.map(artwork => {
+  const key = manageCharacter.value;
+  const type = key.split(':')[0];
+  const visible = orderedManageArtworks(key);
+  manageList.replaceChildren(...visible.map((artwork, index) => {
     const row = document.createElement('li');
     const image = document.createElement('img');
     image.src = '../../' + artwork.src;
     image.alt = '';
     image.loading = 'lazy';
     const caption = document.createElement('span');
-    caption.textContent = artwork.name;
-    const remove = document.createElement('button');
-    remove.className = 'secondary gallery-remove';
-    remove.type = 'button';
-    remove.textContent = '削除';
-    remove.setAttribute('aria-label', artwork.name + 'を削除');
-    remove.addEventListener('click', () => openGalleryRemoval(artwork, remove));
-    row.append(image, caption, remove);
+    caption.textContent = (index + 1) + '. ' + artwork.name;
+    const actions = document.createElement('div');
+    actions.className = 'gallery-manage-actions';
+    for (const [offset, text, direction] of [[-1,'↑','up'],[1,'↓','down']]) {
+      const move = document.createElement('button');
+      move.className = 'secondary gallery-move gallery-move-' + direction;
+      move.type = 'button';
+      move.textContent = text;
+      move.setAttribute('aria-label', artwork.name + (offset < 0 ? 'を上へ移動' : 'を下へ移動'));
+      move.disabled = !loadedOrder || preparingOrder || index + offset < 0 || index + offset >= visible.length;
+      move.addEventListener('click', () => moveManagedArtwork(key, index, offset));
+      actions.append(move);
+    }
+    if (artwork.deleteURL) {
+      const remove = document.createElement('button');
+      remove.className = 'secondary gallery-remove';
+      remove.type = 'button';
+      remove.textContent = '削除';
+      remove.setAttribute('aria-label', artwork.name + 'を削除');
+      remove.addEventListener('click', () => openGalleryRemoval(artwork, remove));
+      actions.append(remove);
+    }
+    row.append(image, caption, actions);
     return row;
   }));
-  manageStatus.textContent = manageLoading ? '掲載中のイラストを読み込み中…'
-    : manageFailed ? '一覧を取得できませんでした。再読み込みして確認してください。'
+  const ready = type === 'home' ? true : gallerySourcesReady.get(type);
+  manageStatus.textContent = orderLoading || ready === undefined ? '掲載中のイラストを読み込み中…'
+    : !ready ? '一覧を取得できませんでした。再読み込みして確認してください。'
     : visible.length ? visible.length + '枚掲載中'
-    : 'このキャラクターの掲載イラストはありません。';
+    : 'この掲載先にイラストはありません。';
+  updateOrderPublishState();
+}
+
+function sameOrder(first, second) {
+  return JSON.stringify(first ?? []) === JSON.stringify(second ?? []);
 }
 
 manageCharacter.addEventListener('change', renderManagedGallery);
-fetch('../../data/gallery-artwork.json', {cache: 'no-cache'}).then(response => {
-  if (!response.ok) throw new Error('Gallery index unavailable');
-  return response.json();
-}).then(artworks => {
-  managedArtworks = artworks.flatMap(artwork => {
-    const {src,name,character='midori'} = artwork ?? {};
-    if (typeof src !== 'string' || typeof name !== 'string') return [];
-    const deleteURL = uploadRemovalURL(src);
-    return deleteURL ? [{src,name,character,deleteURL}] : [];
-  });
+
+for (const [type, file] of [['gallery','gallery-artwork.json'], ['movie','movie-extras.json']]) {
+  fetch('../../data/' + file, {cache: 'no-cache'}).then(response => {
+    if (!response.ok) throw new Error('Gallery index unavailable');
+    return response.json();
+  }).then(artworks => {
+    const groups = new Map();
+    for (const item of artworks) {
+      const {src,name,character='midori',movie} = item ?? {};
+      if (typeof src !== 'string' || typeof name !== 'string') continue;
+      const id = type === 'gallery' ? character : movie;
+      if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) continue;
+      const key = type + ':' + id;
+      const deleteURL = type === 'gallery' ? uploadRemovalURL(src) : '';
+      if (type === 'gallery' ? !deleteURL : !/^images\/movie-extras\/[^/?#]+\.png$/.test(src)) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({src,name,deleteURL});
+    }
+    for (const [key, items] of groups) managedArtworks.set(key, items);
+    gallerySourcesReady.set(type, true);
+  }).catch(() => {
+    gallerySourcesReady.set(type, false);
+  }).finally(renderManagedGallery);
+}
+
+gfArtworkOrder.load().then(order => {
+  loadedOrder = order;
 }).catch(() => {
-  manageFailed = true;
+  orderStatus.textContent = '公開中の表示順を読み込めませんでした。再読み込みしてください。';
 }).finally(() => {
-  manageLoading = false;
+  orderLoading = false;
   renderManagedGallery();
+});
+
+orderPrepare.addEventListener('click', async () => {
+  if (preparingOrder || !loadedOrder || !orderDraft.size) return;
+  preparingOrder = true;
+  orderResult.hidden = true;
+  orderStatus.textContent = 'GitHubの最新の表示順を確認しています…';
+  renderManagedGallery();
+  try {
+    const response = await fetch(artworkOrderFile, {cache: 'no-cache'});
+    if (!response.ok) throw new Error('Artwork order unavailable');
+    const file = await response.json();
+    if (file.encoding !== 'base64') throw new Error('Invalid source format');
+    const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
+    const current = gfArtworkOrder.parse(JSON.parse(new TextDecoder().decode(bytes)));
+    for (const key of orderDraft.keys()) {
+      if (!sameOrder(current[key], loadedOrder[key])) {
+        orderStatus.textContent = 'この掲載先の表示順はGitHubで先に更新されています。再読み込みしてから並べ替えてください。';
+        return;
+      }
+    }
+    for (const [key, paths] of orderDraft) current[key] = paths;
+    orderOutput.value = JSON.stringify(current, null, 2) + '\n';
+    orderResult.hidden = false;
+    orderStatus.textContent = '公開用データを用意しました。GitHubで確定するとサイトに反映されます。';
+    field('galleryCopyOrder').focus();
+  } catch {
+    orderStatus.textContent = 'GitHubの最新データを確認できませんでした。時間をおいて再試行してください。';
+  } finally {
+    preparingOrder = false;
+    renderManagedGallery();
+  }
+});
+
+field('galleryCopyOrder').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(orderOutput.value);
+    orderStatus.textContent = 'コピーしました。GitHubの編集画面で、既存の内容をすべて置き換えてください。';
+  } catch {
+    orderOutput.focus();
+    orderOutput.select();
+    orderStatus.textContent = '選択したテキストをコピーし、GitHubの編集画面で既存の内容をすべて置き換えてください。';
+  }
 });
 
 // PNG data is already compressed. Store it unchanged in a UTF-8 ZIP.
