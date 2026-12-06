@@ -1182,9 +1182,26 @@ const movieInventory=createMovieInventory(moviesSection,{
 const characterScreen=document.getElementById('character');
 const characterSection=document.getElementById('characters');
 const characterStatus=createCharacterStatus(document.getElementById('characterStatus'));
-const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
+const characterEntity=document.getElementById('characterEntity');
+const characterEntityImage=document.getElementById('characterEntityImage');
+const characterEntityEnlarge=document.getElementById('characterEntityEnlarge');
+const characterDetailTabs=[...characterScreen.querySelectorAll('.character-detail-tabs > [role="tab"]')];
 const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
 const characterGalleryTabIndex=characterDetailPanels.indexOf(galleryArcade);
+
+function updateCharacterEntity(){
+  if(characterEntity.hidden)return;
+  const {name,displayName}=characters[characterSelected];
+  const src='images/characters/entity/'+name.toLowerCase()+'.webp';
+  if(characterEntityImage.getAttribute('src')===src)return;
+  characterEntityEnlarge.disabled=true;
+  characterEntityEnlarge.setAttribute('aria-label',(displayName??name)+'のENTITYを拡大');
+  characterEntityImage.alt=(displayName??name)+'のENTITYのイラスト';
+  characterEntityImage.src=src;
+}
+
+characterEntityImage.addEventListener('load',()=>{characterEntityEnlarge.disabled=false;});
+characterEntityEnlarge.addEventListener('click',()=>gfOpenArt(characterEntityImage.currentSrc));
 
 function activateCharacterDetailTab(index,interactive=true){
   characterDetailTabs.forEach((tab,tabIndex)=>{
@@ -1193,6 +1210,7 @@ function activateCharacterDetailTab(index,interactive=true){
     tab.tabIndex=active?0:-1;
     characterDetailPanels[tabIndex].hidden=!active;
   });
+  updateCharacterEntity();
   const showGallery=index===characterGalleryTabIndex;
   characterWheel.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
@@ -1391,7 +1409,7 @@ function settleCharacterWheel(target){
 }
 
 function updateCharacterIntro(){
-  const {name,displayName,roman,profileId,weapon,quote}=characters[characterSelected];
+  const {name,displayName,roman,profileId,quote}=characters[characterSelected];
   document.getElementById('characterIntroName').textContent=name;
   const nameLabel=document.getElementById('characterIntroDisplayName');
   nameLabel.textContent=displayName??'';
@@ -1404,7 +1422,7 @@ function updateCharacterIntro(){
   romanLabel.hidden=!roman;
   document.getElementById('characterQuoteText').textContent=quote;
   characterStatus.show(name.toLowerCase());
-  document.getElementById('characterWeaponName').textContent=weapon??'未設定';
+  updateCharacterEntity();
   const text=document.getElementById('characterIntroText');
   const profile=document.getElementById(profileId);
   const scan=document.createElement('span');
