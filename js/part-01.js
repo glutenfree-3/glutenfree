@@ -110,6 +110,7 @@ Dig it up, dig it up
   {
     src:'music/track-03.m4a',
     title:'Double Stack Attack!',
+    lyricTiming:doubleStackAttackTiming,
     lyricsLanguage:'en',
     lyrics:`Welcome to the burger show!
 （バーガーショーへようこそ！）
@@ -223,6 +224,7 @@ Thank you for your order!
   {
     src:'music/track-04.m4a',
     title:"418 I'm teapot",
+    lyricTiming:teapotTiming,
     lyricsLanguage:'en',
     lyrics:`i'm teapot
 （俺はティーポット）
@@ -327,6 +329,7 @@ I'm a teapot.
   {
     src:'music/track-05.m4a',
     title:'WELCOME.exe',
+    lyricTiming:welcomeExeTiming,
     lyrics:`……あ、いらっしゃい。
 待ってねぇけど、待ってたよ。
 まあ、好きに遊んでけ。
