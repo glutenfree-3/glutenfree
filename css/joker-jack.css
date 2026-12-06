@@ -128,9 +128,12 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   position: absolute; z-index:-1;
   inset: 0 0 0 auto;
   width: 71%; height: 100%;
-  object-fit: cover; object-position: 25% center;
+  object-fit: cover; object-position: 50% center;
+  opacity: 0; transition: opacity .42s ease;
+  pointer-events: none;
   mask-image: linear-gradient(90deg,transparent,#000 23%);
 }
+.jack-hero-art[data-current] { opacity: 1; }
 .jack-hero-copy {
   width: fit-content;
   max-width: min(39rem,44vw);
@@ -158,6 +161,22 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   border-inline-start: 3px solid var(--jack-accent);
   font: 650 clamp(.84rem,1.35vw,1.15rem)/1.65 system-ui,sans-serif;
 }
+.jack-hero-controls {
+  display: flex; align-items: center; gap: 6px;
+  width: fit-content; margin-top: .65rem; padding: 3px;
+  color: #d4fff8; background: #081b19dd; border: 1px solid #35c9b55e;
+}
+.jack-hero-controls button {
+  display: grid; place-items: center; width: 31px; height: 30px;
+  padding: 0; border: 1px solid transparent;
+  color: #dbfff7; background: transparent;
+  font: 700 1.04rem/1 system-ui,sans-serif;
+}
+.jack-hero-controls button:is(:hover,:focus-visible) {
+  border-color: var(--jack-accent); color: #b8fff0; background: #176e68;
+}
+.jack-hero-controls button:last-child { border-inline-start-color: #35c9b55e; }
+.jack-hero-counter { min-width: 7ch; text-align: center; font: .76rem/1 ui-monospace,monospace; font-variant-numeric: tabular-nums; }
 .jack-hero-sticker {
   position:absolute; top:19%; right:14%; rotate:11deg;
   padding:.28em .65em; color:#122721; background:#f5d279; box-shadow:3px 4px #173e34;
@@ -261,9 +280,10 @@ body:has(.jack-transition:modal) { overflow:hidden; }
 @keyframes jack-glitch { 0%,100% {transform:none} 35%{transform:translateX(-6px);filter:hue-rotate(20deg)} 63%{transform:translateX(4px);filter:contrast(1.5)} }
 @media (max-width: 680px) {
   [data-site-mode="joker"] .page-tabs a span { font-size:clamp(.57rem,2.5vw,.75rem); }
-  .jack-hero { align-content:end; padding-block-end:max(135px,26dvh); }
-  .jack-hero-art { inset:0 0 auto; width:100%; height:68%; object-position:19% 38%; mask-image:linear-gradient(#000 0 63%,transparent); }
+  .jack-hero { align-content:end; padding-block-end:max(104px,20dvh); }
+  .jack-hero-art { inset:0 0 auto; width:100%; height:68%; object-position:50% 31%; mask-image:linear-gradient(#000 0 63%,transparent); }
   .jack-hero-copy { max-width:100%; }
+  .jack-hero-controls button { width:35px; height:34px; }
   .jack-hero-copy h1 { font-size:clamp(2rem,9vw,3.35rem); }
   .jack-hero-kicker { font-size:.63rem; }
   .jack-hero-message { margin-top:.6rem; padding:.45rem .65rem; }
@@ -272,6 +292,7 @@ body:has(.jack-transition:modal) { overflow:hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jack-transition-shell,.jack-stamp,.jack-cat { animation:none !important; }
+  .jack-hero-art { transition:none; }
 }
 
 [data-site-mode="joker"] :is(#movieExtrasStatus,#movieFeedback)[data-jack-loading] {
