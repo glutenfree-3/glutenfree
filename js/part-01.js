@@ -962,7 +962,7 @@ function showGalleryArtwork(index){
   const {src,name,code}=galleryVisuals[galleryIndex];
   galleryArtwork.src=src;
   galleryArtwork.alt=name;
-  galleryCaption.textContent='CH '+code+' / '+name;
+  galleryCaption.textContent='CH '+code+' / '+String(count).padStart(2,'0');
   for(const [button,offset] of galleryNeighbors){
     button.querySelectorAll('.gallery-card img').forEach((image,depth)=>{
       const adjacent=galleryVisuals[(galleryIndex+offset*(2-depth)+count)%count];
@@ -1308,6 +1308,7 @@ function activateCharacterDetailTab(index,interactive=true){
   });
   updateCharacterEntity();
   const showGallery=index===characterGalleryTabIndex;
+  document.getElementById('characterRosterPosition').hidden=showGallery;
   characterWheel.hidden=showGallery;
   characterPoseToggle.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
