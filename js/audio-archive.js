@@ -12,6 +12,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   const playback = element('archivePlayback');
   const signal = element('archiveSignal');
   const wave = element('archiveWave');
+  const waveModes = element('archiveWaveModes');
   const spectrum = element('archiveSpectrum');
   const views = element('archiveViews');
   const signalTab = element('archiveSignalTab');
@@ -36,6 +37,27 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   let active = false;
   let softwareVolume;
   let live = false;
+  const waveModeKey = 'glutenfree:archive-wave-mode';
+  const ribbonEnvelope = new Float32Array(48);
+  const waveInputs = [...waveModes.querySelectorAll('input')];
+  let waveMode = 'line';
+  try {
+    const savedMode = localStorage.getItem(waveModeKey);
+    const savedInput = waveInputs.find(input => input.value === savedMode);
+    if (savedInput) {
+      savedInput.checked = true;
+      waveMode = savedInput.value;
+    }
+  } catch {
+    // The controls still work with storage disabled.
+  }
+  waveModes.addEventListener('change', event => {
+    if (!waveInputs.includes(event.target)) return;
+    waveMode = event.target.value;
+    ribbonEnvelope.fill(0);
+    drawWave(live);
+    try { localStorage.setItem(waveModeKey, waveMode); } catch {}
+  });
   let lyricCues = [];
   let currentLyric = null;
   let followLyrics = true;
@@ -190,24 +212,37 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     return { context, width, height };
   }
 
-  function drawWave(values) {
+  function drawWave(hasSignal = false) {
     const area = surface(wave);
     if (!area) return;
     const { context, width, height } = area;
     const middle = height / 2;
     context.fillStyle = '#bede9c55';
     context.fillRect(0, middle, width, 1);
-    if (!values) return;
+    if (!hasSignal) {
+      ribbonEnvelope.fill(0);
+      return;
+    }
+    if (waveMode === 'mirror') {
+      drawMirror(area);
+    } else if (waveMode === 'ribbon') {
+      drawRibbon(area);
+    } else {
+      drawLine(area);
+    }
+  }
 
+  function drawLine({context, width, height}) {
     // Keep the oscilloscope legible across the player's volume range.
     let peak = .001;
-    for (const value of values) peak = Math.max(peak, Math.abs(value));
+    for (const value of samples) peak = Math.max(peak, Math.abs(value));
     const scale = height * .45 / peak;
+    const middle = height / 2;
     const count = 384;
     context.beginPath();
     for (let index = 0; index < count; index++) {
       const x = index / (count - 1) * width;
-      const y = middle - values[index * 4] * scale;
+      const y = middle - samples[index * 4] * scale;
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
@@ -222,6 +257,71 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     context.stroke();
   }
 
+  function frequencyPeak(index, count) {
+    // Log-spaced bins retain detail in the audible bass and midrange.
+    const start = Math.floor(Math.pow(450, index / count));
+    const end = Math.max(start + 1, Math.floor(Math.pow(450, (index + 1) / count)));
+    let peak = 0;
+    for (let bin = start; bin < end; bin++) peak = Math.max(peak, frequencies[bin] || 0);
+    return peak / 255;
+  }
+
+  function drawMirror({context, width, height}) {
+    const count = Math.min(48, Math.max(18, Math.floor(width / 8)));
+    const column = width / count;
+    const middle = height / 2;
+    const gradient = context.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#deff80');
+    gradient.addColorStop(.5, '#86c129a0');
+    gradient.addColorStop(1, '#deff80');
+    context.fillStyle = gradient;
+    for (let index = 0; index < count; index++) {
+      const half = Math.pow(frequencyPeak(index, count), 1.45) * middle * .92;
+      if (half < 1) continue;
+      context.fillRect(index * column + 1, middle - half, Math.max(1, column - 2), half * 2);
+    }
+  }
+
+  function drawRibbon({context, width, height}) {
+    const middle = height / 2;
+    const step = width / (ribbonEnvelope.length - 1);
+    for (let index = 0; index < ribbonEnvelope.length; index++) {
+      const start = Math.floor(index * samples.length / ribbonEnvelope.length);
+      const end = Math.floor((index + 1) * samples.length / ribbonEnvelope.length);
+      let power = 0;
+      for (let sample = start; sample < end; sample++) power += samples[sample] ** 2;
+      const rms = Math.sqrt(power / (end - start));
+      const level = (1 - Math.exp(-7 * rms)) * middle * .91;
+      ribbonEnvelope[index] += (level - ribbonEnvelope[index]) * .3;
+    }
+
+    context.beginPath();
+    context.moveTo(0, middle - ribbonEnvelope[0]);
+    for (let index = 1; index < ribbonEnvelope.length; index++) {
+      const previous = ribbonEnvelope[index - 1];
+      const next = ribbonEnvelope[index];
+      context.quadraticCurveTo((index - 1) * step, middle - previous, (index - .5) * step, middle - (previous + next) / 2);
+    }
+    context.lineTo(width, middle - ribbonEnvelope.at(-1));
+    context.lineTo(width, middle + ribbonEnvelope.at(-1));
+    for (let index = ribbonEnvelope.length - 1; index > 0; index--) {
+      const previous = ribbonEnvelope[index - 1];
+      const next = ribbonEnvelope[index];
+      context.quadraticCurveTo(index * step, middle + next, (index - .5) * step, middle + (previous + next) / 2);
+    }
+    context.lineTo(0, middle + ribbonEnvelope[0]);
+    context.closePath();
+    const gradient = context.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#75bc31cc');
+    gradient.addColorStop(.5, '#c4ff0044');
+    gradient.addColorStop(1, '#75bc31cc');
+    context.fillStyle = gradient;
+    context.fill();
+    context.strokeStyle = '#c4ff00c0';
+    context.lineWidth = 1.1;
+    context.stroke();
+  }
+
   function drawSpectrum(canvas, count) {
     const area = surface(canvas);
     if (!area) return;
@@ -232,12 +332,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     if (!live) return;
     context.fillStyle = '#c4ff00';
     for (let index = 0; index < count; index++) {
-      // Log-spaced bins retain detail in the audible bass and midrange.
-      const start = Math.floor(Math.pow(450, index / count));
-      const end = Math.max(start + 1, Math.floor(Math.pow(450, (index + 1) / count)));
-      let peak = 0;
-      for (let bin = start; bin < end; bin++) peak = Math.max(peak, frequencies[bin] || 0);
-      const bar = peak / 255 * height * .94;
+      const bar = frequencyPeak(index, count) * height * .94;
       context.fillRect(index * column, height - bar, Math.max(1, column - 2), bar);
     }
   }
@@ -249,7 +344,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       lastDraw = now;
       analyser.getFloatTimeDomainData(samples);
       analyser.getByteFrequencyData(frequencies);
-      drawWave(samples);
+      drawWave(true);
       drawSpectrum(spectrum, 32);
       drawSpectrum(fileSpectrum, 11);
     }

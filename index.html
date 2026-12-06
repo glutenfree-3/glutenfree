@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/world.css?v=one-page">
 <link rel="stylesheet" href="css/media-arcade.css?v=movie-inventory">
 <link rel="stylesheet" href="css/movie-inventory.css?v=movie-collapse">
-<link rel="stylesheet" href="css/audio-archive.css?v=synced-lyrics">
+<link rel="stylesheet" href="css/audio-archive.css?v=visualizer-modes">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 <link rel="stylesheet" href="css/one-page.css?v=site-subtitle">
 </head>
@@ -198,8 +198,15 @@
           <button type="button" role="tab" id="archiveLyricsTab" aria-controls="archiveLyricsPanel" aria-selected="false" tabindex="-1" lang="en">LYRICS</button>
         </div>
         <div class="archive-signal-panel" id="archiveSignalPanel">
-          <div class="archive-wave-screen">
-            <canvas id="archiveWave" aria-hidden="true"></canvas>
+          <div class="archive-visualizer">
+            <div class="archive-wave-modes" id="archiveWaveModes" role="group" aria-label="波形の表示モード">
+              <label><input type="radio" name="archive-wave-mode" value="line" checked><span lang="en">LINE</span></label>
+              <label><input type="radio" name="archive-wave-mode" value="mirror"><span lang="en">MIRROR</span></label>
+              <label><input type="radio" name="archive-wave-mode" value="ribbon"><span lang="en">RIBBON</span></label>
+            </div>
+            <div class="archive-wave-screen">
+              <canvas id="archiveWave" aria-hidden="true"></canvas>
+            </div>
           </div>
           <section class="archive-analysis" aria-labelledby="archiveAnalysisHeading">
             <h3 id="archiveAnalysisHeading" lang="en">SIGNAL ANALYSIS</h3>
@@ -378,7 +385,7 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=synced-lyrics"></script>
+<script src="js/audio-archive.js?v=visualizer-modes"></script>
 <script src="js/archive-lyric-timing.js?v=1"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/movie-inventory.js?v=movie-collapse"></script>
