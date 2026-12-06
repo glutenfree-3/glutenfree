@@ -422,7 +422,11 @@
     kicker.textContent=timedOut?'JOKER TIME 終了':'ADMIN ACCESS：MIDORI';
     headline.textContent='SYSTEM RESTORED';
     addLog('不正ユーザー（猫）の排除に成功しました。');
-    later(()=>restoreImmediately(false),1700);
+    const cue=say(config.voices.exit);
+    cue?.addEventListener('ended',()=>{
+      if(phase==='exit-screen'&&voice===cue)restoreImmediately(false);
+    },{once:true});
+    later(()=>restoreImmediately(false),cue?11500:1700);
     exit.focus();
   }
   function skipTransition(){
