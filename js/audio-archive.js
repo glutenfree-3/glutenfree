@@ -66,7 +66,10 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    if (track.accent) button.style.setProperty('--archive-file-accent', track.accent);
+    if (track.accent) {
+      button.classList.add('archive-themed-file');
+      button.style.setProperty('--archive-file-accent', track.accent);
+    }
     const fileIcon = document.createElement('span');
     fileIcon.className = 'archive-file-icon';
     fileIcon.setAttribute('aria-hidden', 'true');
