@@ -9,6 +9,7 @@ const midoriOsData = {
     hello: 'audio/midori-os/desktop-entry.mp3',
     bye: 'audio/midori-os/desktop-exit.mp3',
     cat: 'audio/midori-os/cat-folder.mp3',
+    mailOpen: 'audio/midori-os/midoku.mp3',
     trashOpen: 'audio/midori-os/trash-folder.mp3',
     private1: 'audio/midori-os/privacy.mp3',
     private3: 'audio/midori-os/nakayoshi-koyoshi.mp3'
