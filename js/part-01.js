@@ -550,13 +550,13 @@ function playMenuTones(context, frequencies, spacing, duration, peak, offset=0){
 
 function retroHover(){
   if(actx?.state!=='running')return;
-  playMenuTones(actx,[680,900],.028,.1,.018);
+  playMenuTones(actx,[680,900],.028,.1,.022);
 }
 
 function retroClick(){
   if(!sfxEnabled || !(window.AudioContext||window.webkitAudioContext))return;
   const context=AC();
-  const play=()=>playMenuTones(context,[520,740,980],.04,.14,.027);
+  const play=()=>playMenuTones(context,[520,740,980],.04,.14,.032);
   if(context.state==='running')play();
   else context.resume().then(play).catch(()=>{});
 }
@@ -653,7 +653,7 @@ function renderCharacterGallery(){
   galleryRenderedCharacter=key;
   clearTimeout(galleryCoastTimer);
   galleryCharacter.value=key;
-  const illustration='images/characters/action/'+key+'.webp';
+  const illustration='images/characters/gallery/'+key+'.webp';
   if(characterGalleryImage.getAttribute('src')!==illustration)characterGalleryImage.src=illustration;
   galleryVisuals.length=0;
   galleryButtons.length=0;
