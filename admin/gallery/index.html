@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=paste">
-  <script src="gallery-admin.js?v=paste" defer></script>
+  <link rel="stylesheet" href="gallery-admin.css?v=batch-upload">
+  <script src="gallery-admin.js?v=batch-upload" defer></script>
 </head>
 <body>
 <main>
@@ -37,19 +37,26 @@
         <optgroup id="galleryMovieDestinations" label="MOVIE EXTRAS" hidden></optgroup>
       </select></label>
       <div class="thumbnail-drop gallery-drop" id="galleryDrop" tabindex="0" role="group" aria-label="画像を追加">
-        <label for="galleryFile">画像をドロップ、またはファイルを選択</label>
-        <input id="galleryFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
+        <label for="galleryFile">画像をドロップ、またはファイルを選択（複数可）</label>
+        <input id="galleryFile" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
         <button id="galleryPaste" class="secondary" type="button">クリップボードから貼り付け</button>
         <p>コピーした画像はここで Ctrl+V または ⌘V でも貼り付けできます。</p>
         <p id="galleryHelp">JPG・PNG・WebP。20 MB・2,400万画素まで。画素からPNGを作り、EXIF・GPS・XMPなどのメタデータを除去します。</p>
       </div>
-      <label>イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
+      <label id="galleryTitleField">イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
+      <ul class="gallery-batch-list" id="galleryBatchList" aria-label="一括追加するイラスト" hidden></ul>
       <p id="galleryStatus" role="status">画像を選択してください。</p>
       <div class="gallery-publish" id="galleryPublish" hidden>
         <h2>公開</h2>
         <a class="gallery-download" id="galleryDownload" download>1. 公開用PNGを保存</a>
+        <div class="gallery-batch-download" id="galleryBatchDownload" hidden>
+          <button type="button" id="galleryMakeZip">PNGをまとめてZIPにする</button>
+          <a class="gallery-download" id="galleryDownloadZip" download="gallery-images.zip" hidden>1. ZIPを保存</a>
+          <p id="galleryZipStatus" role="status"></p>
+        </div>
         <a id="galleryUploadTarget" href="https://github.com/glutenfree-3/glutenfree/upload/main/images/gallery-uploads" target="_blank" rel="noopener noreferrer">2. GitHubのアップロード画面を開く ↗</a>
-        <p>保存したPNGをファイル名そのままでGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトの更新後、選んだ掲載先に表示されます。</p>
+        <p id="galleryPublishHelp">保存したPNGをファイル名そのままでGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトの更新後、選んだ掲載先に表示されます。</p>
+        <p id="galleryBatchHelp" hidden>ZIPを展開し、中のPNGをまとめてGitHubにアップロードしてください。ファイル名は変更せず、<strong>Commit changes</strong> を押してください。</p>
       </div>
     </form>
     <figure class="gallery-preview" id="galleryPreview" hidden>
@@ -57,6 +64,22 @@
       <figcaption id="galleryCaption"></figcaption>
     </figure>
   </div>
+
+  <section class="gallery-manager" aria-labelledby="galleryManagerHeading">
+    <h2 id="galleryManagerHeading">掲載中のイラストを削除</h2>
+    <p>削除する絵を選び、GitHubで変更を確定してください。ギャラリーに反映されるまでは少し時間がかかります。</p>
+    <label>キャラクター<select id="galleryManageCharacter"></select></label>
+    <p id="galleryManageStatus" role="status">掲載中のイラストを読み込み中…</p>
+    <ul class="gallery-manage-list" id="galleryManageList" aria-label="掲載中のイラスト"></ul>
+    <dialog id="galleryRemoveDialog" aria-labelledby="galleryRemoveTitle" aria-describedby="galleryRemoveHelp">
+      <h2 id="galleryRemoveTitle"></h2>
+      <p id="galleryRemoveHelp"></p>
+      <div class="gallery-remove-actions">
+        <button class="secondary" type="button" id="galleryRemoveCancel" autofocus>閉じる</button>
+        <a id="galleryRemoveLink" target="_blank" rel="noopener noreferrer">GitHubで開く ↗</a>
+      </div>
+    </dialog>
+  </section>
 </main>
 </body>
 </html>
