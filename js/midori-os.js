@@ -71,7 +71,7 @@
   const settings = new Map(data.settings.map(setting => [setting.id,setting.initial]));
   const windows = new Map();
   let timer, farewellTimer, stage, winArea, taskList, startButton, menu, badge, audioButton, toast, activeWin, voice, drag;
-  let siteBgm, voiceKey;
+  let siteBgm, voiceWindow;
   let layer = 0;
   let firstAchievement = false;
   let osMuted = false;
@@ -89,12 +89,12 @@
   }
 
   function speak(key, target) {
-    if (target) target.textContent = data.messages[key];
+    if (target && Object.hasOwn(data.messages,key)) target.textContent = data.messages[key];
     const src = data.voices[key];
     if (!src || osMuted || bgm.muted || !bgm.volume || !sfxEnabled) return;
     voice?.pause();
     voice=new Audio(src);
-    voiceKey=key;
+    voiceWindow=target?.closest('.mos-window');
     voice.volume=Math.min(1,bgm.volume*3.5);
     voice.play().catch(()=>{});
   }
@@ -430,7 +430,7 @@
   }
 
   function removeApp(state){
-    if(state.key==='private' && voiceKey==='private3')voice?.pause();
+    if(voiceWindow===state.panel)voice?.pause();
     if(activeWin===state)activeWin=null;
     windows.delete(state.key);
     state.panel.remove();
@@ -524,6 +524,7 @@
           },'mos-primary');
           body.replaceChildren(node('h3','','ACCESS RESTRICTED'),warning,
             next,btn('やめる',()=>removeApp(windows.get(key))));
+          if(confirmed && voiceWindow===body.closest('.mos-window'))voice?.pause();
           speak(confirmed?'private2':'private1',warning);
           if(confirmed)next.focus();
         };
@@ -625,6 +626,7 @@
           body.append(empty,controls,status);
         };
         render();
+        speak('trashOpen',status);
         break;
       }
       case 'settings':
