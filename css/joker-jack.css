@@ -340,7 +340,7 @@ body:has(.jack-transition:modal) { overflow:hidden; }
 }
 .jack-transition[data-phase="recovery"] .jack-transition-shell { animation:jack-glitch .32s steps(3,end); }
 .jack-transition[data-phase="recovery-clean"] :is(.jack-alert-cat,.jack-alert-paw) { opacity:.22; transform:scale(.62); }
-.jack-transition[data-phase^="recovery"] .jack-transition-title { color:#d9ffb5; text-shadow:3px 4px #315821; }
+.jack-transition:is([data-phase^="recovery"],[data-phase="exit-screen"]) .jack-transition-title { color:#d9ffb5; text-shadow:3px 4px #315821; }
 @keyframes jack-glitch { 0%,100% {transform:none} 35%{transform:translateX(-6px);filter:hue-rotate(20deg)} 63%{transform:translateX(4px);filter:contrast(1.5)} }
 @media (max-width: 680px) {
   [data-site-mode="joker"] .page-tabs a span { font-size:clamp(.57rem,2.5vw,.75rem); }
