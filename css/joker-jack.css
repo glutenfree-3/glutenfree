@@ -13,7 +13,7 @@ body[data-site-mode="joker"] :is(button,a,select,summary,[role="button"]):not(:d
   cursor: var(--jack-cursor) 19 17, pointer;
 }
 body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color: var(--jack-accent); }
-[data-site-mode="joker"] .site-header { border-color: #35c9b579; background: #080e0dec; }
+[data-site-mode="joker"] .site-header { border-color: #35c9b579; background: var(--jack-ink); }
 [data-site-mode="joker"] .site-brand .logo .g,
 [data-site-mode="joker"] .site-brand .brand-subtitle,
 [data-site-mode="joker"] .mini-player-note,
