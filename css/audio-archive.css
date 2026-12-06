@@ -6,6 +6,9 @@
   --media-accent: #c4ff00;
   --archive-dim: #99a391;
   --archive-rule: #afcc693d;
+  --archive-muted-accent: #779a24;
+  --archive-highlight: #ddf891;
+  --archive-accent-wash: #c4ff0012;
   --archive-gap: clamp(7px, .7vw, 11px);
   position: relative;
   isolation: isolate;
@@ -15,6 +18,13 @@
   padding-block: clamp(6px, .7vw, 12px) clamp(10px, 1.25vw, 20px);
   color: #edf2e9;
   font-family: Oxanium, system-ui, sans-serif;
+}
+
+#musicArcade[data-themed-track] {
+  --archive-rule: color-mix(in srgb, var(--media-accent) 28%, transparent);
+  --archive-muted-accent: color-mix(in srgb, var(--media-accent) 56%, #141615);
+  --archive-highlight: color-mix(in srgb, var(--media-accent) 55%, #edf2e9);
+  --archive-accent-wash: color-mix(in srgb, var(--media-accent) 10%, transparent);
 }
 
 #musicArcade::before {
@@ -56,7 +66,7 @@
 }
 
 .archive-system i:first-child { background: var(--media-accent); }
-.archive-system i:nth-child(2) { background: #779a24; }
+.archive-system i:nth-child(2) { background: var(--archive-muted-accent); }
 .archive-system i:nth-child(3) { background: #a4b19e; }
 
 .archive-console {
@@ -169,7 +179,7 @@
   display: flex;
   flex-direction: column;
   background: repeating-linear-gradient(0deg, transparent 0 3px, #0003 3px 4px), #0c120b;
-  border-inline-start: 2px solid #779a24;
+  border-inline-start: 2px solid var(--archive-muted-accent);
 }
 
 .archive-lyrics-scroll {
@@ -219,10 +229,10 @@
 .archive-lyric-line .archive-lyric-translation { display: block; }
 .archive-lyric-line[aria-current="true"] {
   color: var(--media-accent);
-  background: #c4ff0012;
+  background: var(--archive-accent-wash);
   border-inline-start-color: currentColor;
 }
-.archive-lyric-line[aria-current="true"] .archive-lyric-translation { color: #ddf891; }
+.archive-lyric-line[aria-current="true"] .archive-lyric-translation { color: var(--archive-highlight); }
 
 .archive-visualizer {
   display: grid;
@@ -265,7 +275,7 @@
 .archive-wave-modes label:hover span { color: #edf2e9; }
 .archive-wave-modes input:checked + span {
   color: var(--media-accent);
-  background: #c4ff0012;
+  background: var(--archive-accent-wash);
   box-shadow: inset 0 -2px var(--media-accent);
 }
 .archive-wave-modes input:focus-visible + span { outline: 1px solid var(--media-accent); outline-offset: -2px; }
@@ -344,7 +354,7 @@
 
 .archive-barcode {
   min-width: 0;
-  background: repeating-linear-gradient(90deg, #c4ff0090 0 1px, transparent 1px 4px, #90ac5380 4px 8px, transparent 8px 11px, #b6cb7770 11px 12px, transparent 12px 17px);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--media-accent) 56%, transparent) 0 1px, transparent 1px 4px, color-mix(in srgb, var(--archive-muted-accent) 50%, transparent) 4px 8px, transparent 8px 11px, #b6cb7770 11px 12px, transparent 12px 17px);
   mask-image: linear-gradient(145deg, transparent 16%, black 16% 68%, transparent 68%);
 }
 
@@ -426,7 +436,7 @@
 }
 
 #pagePanel #soundTestPlay:focus-visible,
-#pagePanel #soundTestPlay:hover { background: #e7ff9c; box-shadow: inset 0 0 0 3px #779a24; }
+#pagePanel #soundTestPlay:hover { background: #e7ff9c; box-shadow: inset 0 0 0 3px var(--archive-muted-accent); }
 
 #soundTestPlay::before {
   content: "";
@@ -468,7 +478,7 @@
   min-height: clamp(44px, 3.3vw, 54px);
   padding: 6px clamp(6px, 1.35vw, 20px);
   border: 0;
-  border-bottom: 1px solid var(--archive-rule);
+  border-bottom: 1px solid #afcc693d;
   color: #edf2e9;
   background: #090d0980;
   text-align: start;
@@ -525,6 +535,32 @@
   color: #e5ffa7;
 }
 
+#pagePanel .music-tracks button:has(.archive-file-artist) {
+  border-inline-start: 2px solid var(--archive-file-accent);
+  color: var(--archive-file-accent);
+}
+
+.archive-file-artist {
+  display: block;
+  margin-top: 2px;
+  color: var(--archive-file-accent);
+  font: 600 clamp(.65rem, 1.05vw, .8rem)/1.25 system-ui, sans-serif;
+}
+
+.music-tracks button:has(.archive-file-artist) :is(.archive-file-number,.archive-file-open,.archive-file-icon) {
+  color: var(--archive-file-accent);
+}
+
+#pagePanel .music-tracks button[aria-current=true]:has(.archive-file-artist) {
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--archive-file-accent) 50%, transparent);
+  background: repeating-linear-gradient(130deg, transparent 0 8px, var(--archive-accent-wash) 8px 13px) 100% 0 / 30% 100% no-repeat,
+    linear-gradient(100deg, color-mix(in srgb, var(--archive-file-accent) 22%, #0b0e0c), #10130f 75%);
+}
+
+#musicArcade[data-themed-track] :is(.archive-subtitle,.archive-timeline) { color: var(--archive-highlight); }
+#musicArcade[data-themed-track] #soundTestTitle { color: var(--archive-highlight); }
+#musicArcade[data-themed-track] #soundTestPlay:is(:hover,:focus-visible) { background: var(--archive-highlight); }
+
 .music-tracks button[aria-current=true] .archive-file-icon {
   mask: none;
   height: 13px;
@@ -541,8 +577,8 @@
   #pagePanel .music-tracks button { transition: color 120ms, background-color 120ms; }
 
   @keyframes archive-lock-on {
-    22% { transform: translateX(3px); text-shadow: -3px 0 #779a24; }
-    44% { transform: translateX(-2px); text-shadow: 2px 2px #779a24; }
+    22% { transform: translateX(3px); text-shadow: -3px 0 var(--archive-muted-accent); }
+    44% { transform: translateX(-2px); text-shadow: 2px 2px var(--archive-muted-accent); }
   }
 }
 

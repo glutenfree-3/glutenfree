@@ -6,6 +6,7 @@ const homeVisuals = [
   {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04'},
   {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
 ];
+const kotobukiAccent = '#ffd365';
 const tracks = [
   {
     src:'music/ghost-protocol.m4a',
@@ -374,6 +375,109 @@ Round and round, one more time!
 
 んじゃ、ごゆっくり。
 ……楽しんでけよ。`
+  },
+  {
+    src:'music/click-click-bang.m4a',
+    title:'Click, click, bang!',
+    artist:'寿 与司郎',
+    accent:kotobukiAccent,
+    lyricsLanguage:'en',
+    lyricTiming:clickClickBangTiming,
+    lyrics:`Ah, good evening.
+(ああ、こんばんは。)
+Shall we?
+(それでは、参りましょうか？)
+
+Polished shoes on a checkered floor
+(磨き上げた靴で、市松模様の床を踏む)
+One, two, three, then a little more
+(ワン、ツー、スリー。さあ、もう少し)
+Silver smile and a velvet tone
+(銀色にきらめく微笑みと、ベルベットのような声)
+You should know you're not alone
+(お一人ではないこと、お忘れなく)
+
+Cards on the table, bets are high
+(テーブルに並ぶカード、賭け金は高く)
+Watch that twinkle in my eye
+(この目の輝きを、どうぞお見逃しなく)
+Take your chances, roll the dice
+(運を試して、賽を振ってごらんなさい)
+Good manners come at quite a price
+(礼儀というものには、それなりの代償が伴います)
+
+Oh, my dear, don't lose your head
+(おやおや、どうか取り乱さずに)
+Mind the little things I've said
+(私の申し上げたことを、お忘れなきよう)
+No need to run, no need to shout
+(逃げる必要も、叫ぶ必要もありません)
+The band will play it all right out
+(楽団が最後まで、きちんと奏でてくれますから)
+
+Click, click, bang!
+Let the trumpets sing
+(さあ、トランペットを響かせましょう)
+Step to the left, let the whole room swing
+(左へ一歩、部屋中をスウィングさせて)
+Tip your hat, take a bow
+(帽子を傾け、優雅に一礼)
+Who's the lucky gentleman now?
+(さて、幸運な紳士はどなたでしょう？)
+
+Click, click, bang!
+What a charming little game
+(なんとも愉快な遊びですね)
+Every step, another name
+(一歩踏み出すたび、また一人)
+Keep your rhythm, hold on tight
+(リズムを崩さず、しっかりついてきてください)
+We could dance all through the night!
+(夜が明けるまで、踊り明かしましょう！)
+
+A little chaos, a little class
+(少しの混沌と、少しの気品)
+Watch the trouble come to pass
+(騒ぎが過ぎ去る様を、ご覧ください)
+Two quick flashes, one last spin
+(二つの閃光、最後のひと回り)
+Tell me, darling, shall we begin?
+(さて、そろそろ始めましょうか？)
+
+A gentleman never raises his voice.
+(紳士たるもの、決して声を荒らげません。)
+He simply makes his point.
+(ただ、言うべきことを伝えるだけです。)
+
+Now then...
+(さて、と……)
+Where were we?
+(どこまでお話ししましたっけ？)
+
+Click, click, bang!
+Let the trumpets sing
+(さあ、トランペットを響かせましょう)
+Step to the left, let the whole room swing
+(左へ一歩、部屋中をスウィングさせて)
+Tip your hat, take a bow
+(帽子を傾け、優雅に一礼)
+Who's the lucky gentleman now?
+(さて、幸運な紳士はどなたでしょう？)
+
+Click, click, bang!
+What a charming little game
+(なんとも愉快な遊びですね)
+Every step, another name
+(一歩踏み出すたび、また一人)
+Keep your rhythm, hold on tight
+(リズムを崩さず、しっかりついてきてください)
+We could dance all through the night!
+(夜が明けるまで、踊り明かしましょう！)
+
+Well, that was delightful.
+(いやはや、実に楽しいひとときでした。)
+Thank you for the dance.
+(お付き合いいただき、ありがとうございました。)`
   }
 ];
 const stage = document.getElementById('stage');
@@ -988,7 +1092,7 @@ const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
   {name:'Dai',quote:'「おっ、俺か？ よろしくな！がんばるぞ～！」',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
-  {name:'Kotobuki',quote:'「おや、私をお選びになるとは。物好きですねぇ。」',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:'#ffd365'},
+  {name:'Kotobuki',quote:'「おや、私をお選びになるとは。物好きですねぇ。」',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:kotobukiAccent},
   {name:'Sho',quote:'「やった～！うれし～♪見る目あるじゃん！」',displayName:'音花 菖',roman:'OTOHANA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
   {name:'Tsukumo',quote:'「せっかくだし、少し話していかないかい？」',displayName:'月雲',roman:'TSUKUMO',profileId:'tsukumoProfile',role:'雨を司る神',weapon:'蛇腹剣',color:'#b7dfff'},
   {name:'Hiiro',quote:'「わてが君のヒーローになるで〜！」',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},

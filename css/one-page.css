@@ -134,9 +134,15 @@ main {
 }
 
 #musicArcade .section-heading {
-  --heading-accent: #c4ff00;
+  --heading-accent: var(--media-accent);
   width: 100%;
   margin: 0;
+}
+
+#musicArcade[data-themed-track] .section-heading {
+  --heading-muted: var(--archive-muted-accent);
+  --heading-stripe: color-mix(in srgb, var(--media-accent) 35%, transparent);
+  border-bottom-color: var(--archive-rule);
 }
 
 .section-heading::before,
