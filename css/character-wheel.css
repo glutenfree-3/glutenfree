@@ -315,6 +315,8 @@
   letter-spacing: .15em;
 }
 
+#characterRosterPosition[hidden] { display: none; }
+
 .character-roster-position::after {
   content: "";
   width: clamp(45px, 9vw, 120px);
