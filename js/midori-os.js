@@ -2,7 +2,6 @@
   const data = midoriOsData;
   const id = 'midori-os';
   const achievementKey = 'glutenfree:achievement:' + id;
-  const readKey = 'glutenfree:midori-os:mail-read';
   const readStorage = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const writeStorage = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
   const trigger = document.getElementById('midoriTerminal');
@@ -59,9 +58,8 @@
     el.setAttribute('role','status');
     return el;
   };
-  let unlocked = readStorage(achievementKey) === 'true';
+  let earnedAchievement = readStorage(achievementKey) === 'true';
   const readMail = new Set();
-  try { for (const sender of JSON.parse(readStorage(readKey)) || []) if (typeof sender === 'string') readMail.add(sender); } catch {}
   const settings = new Map(data.settings.map(setting => [setting.id,setting.initial]));
   const windows = new Map();
   let timer, farewellTimer, stage, winArea, taskList, startButton, menu, badge, audioButton, toast, activeWin, voice, drag;
@@ -106,10 +104,16 @@
     dialog.replaceChildren();
     delete dialog.dataset.phase;
     windows.clear();
+    readMail.clear();
+    settings.clear();
+    for(const {id,initial} of data.settings)settings.set(id,initial);
+    trashItems=[...data.trash];
+    firstAchievement=false;
     layer=0;
     activeWin=null;
     drag=null;
     if (!wasDesktop || !shutdown) {
+      osMuted=false;
       trigger.focus({preventScroll:true});
       return;
     }
@@ -117,6 +121,7 @@
     else route();
     farewell.hidden=false;
     speak('bye',farewell);
+    osMuted=false;
     clearTimeout(farewellTimer);
     farewellTimer=setTimeout(()=>{farewell.hidden=true;},5200);
   }
@@ -165,11 +170,13 @@
         input.focus();
         return;
       }
-      firstAchievement=!unlocked;
-      unlocked=true;
-      writeStorage(achievementKey,'true');
-      if(firstAchievement)document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id}}));
-      boot(true);
+      firstAchievement=!earnedAchievement;
+      if(firstAchievement){
+        earnedAchievement=true;
+        writeStorage(achievementKey,'true');
+        document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id}}));
+      }
+      boot();
     });
     panel.addEventListener('keydown',event=>{
       if (event.target===input) return;
@@ -188,7 +195,7 @@
     input.focus();
   }
 
-  function boot(fromLogin) {
+  function boot() {
     let panel=screen('SYSTEM / HANDSHAKE');
     const body=node('div','mos-console-body mos-boot-log');
     const log=statusNode('mos-log');
@@ -216,7 +223,7 @@
         timer=setTimeout(showLogo,360);
       }
     }
-    if(motion.matches || !fromLogin) {showLogo();return;}
+    if(motion.matches) {showLogo();return;}
     const skip=btn('SKIP',desktop,'mos-skip');
     body.append(log);
     panel.append(body,skip);
@@ -532,7 +539,6 @@
           const button=btn('',()=>{
             if(!readMail.has(entry.from)){
               readMail.add(entry.from);
-              writeStorage(readKey,JSON.stringify([...readMail]));
               updateCount();
             }
             list.querySelector('[aria-current]')?.removeAttribute('aria-current');
@@ -641,8 +647,8 @@
   trigger.addEventListener('click',()=>{
     if(dialog.open)return;
     farewell.hidden=true;
+    voice?.pause();
     dialog.showModal();
-    if(unlocked)boot(false);
-    else terminal();
+    terminal();
   });
 })();
