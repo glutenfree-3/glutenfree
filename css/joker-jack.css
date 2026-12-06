@@ -58,7 +58,7 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   color: #d8fff8;
 }
 [data-site-mode="joker"] #characters:not(.character-ui-inverted) #characterIntroText[data-joker-featured]::after {
-  position: absolute; inset: auto 18px 14px auto;
+  display: table; margin: .75rem .6rem .5rem auto;
   content: "★ HIIRO / NO. 1"; color: #35c9b5a9;
   font: 800 .85rem ui-monospace,monospace;
   rotate: -9deg; pointer-events:none;
