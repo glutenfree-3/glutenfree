@@ -4,6 +4,8 @@ const field = id => document.getElementById(id);
 const dropZone = field('galleryDrop');
 const picker = field('galleryFile');
 const title = field('galleryTitle');
+const destination = field('galleryDestination');
+const uploadTarget = field('galleryUploadTarget');
 const status = field('galleryStatus');
 const preview = field('galleryPreview');
 const download = field('galleryDownload');
@@ -21,7 +23,10 @@ function cleanTitle(value) {
 function updateTitle() {
   if (!prepared) return;
   const name = cleanTitle(title.value) || prepared.fallback;
-  download.download = prepared.prefix + '--' + name + '.png';
+  const [collection, id] = destination.value.split(':');
+  const folder = collection === 'movie' ? 'movie-extras' : 'gallery-uploads';
+  uploadTarget.href = 'https://github.com/glutenfree-3/glutenfree/upload/main/images/' + folder;
+  download.download = id + '--' + prepared.prefix + '--' + name + '.png';
   field('galleryCaption').textContent = name;
 }
 
@@ -94,6 +99,7 @@ async function prepareArtwork(file) {
 
 field('galleryUpload').addEventListener('submit', event => event.preventDefault());
 title.addEventListener('input', updateTitle);
+destination.addEventListener('change', updateTitle);
 picker.addEventListener('change', () => {
   prepareArtwork(picker.files[0]);
   picker.value = '';
@@ -106,3 +112,20 @@ for (const type of ['dragenter', 'dragover', 'dragleave', 'drop']) {
     if (type === 'drop') prepareArtwork(event.dataTransfer.files[0]);
   });
 }
+
+fetch('../../data/movie-inventory.json', {cache: 'no-cache'}).then(response => {
+  if (!response.ok) throw new Error();
+  return response.json();
+}).then(movies => {
+  const group = field('galleryMovieDestinations');
+  for (const movie of movies.sort((a, b) => a.sortOrder - b.sortOrder)) {
+    if (movie.locked || !movie.youtubeId || !/^[a-z0-9-]+$/.test(movie.id)) continue;
+    const option = document.createElement('option');
+    option.value = 'movie:' + movie.id;
+    option.textContent = movie.title;
+    group.append(option);
+  }
+  group.hidden = group.childElementCount === 0;
+}).catch(() => {
+  // Gallery destinations remain available when the movie list cannot be loaded.
+});

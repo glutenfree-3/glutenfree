@@ -13,6 +13,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const collapse = field('movieCollapse');
   const expandedControls = field('movieExpandedControls');
   const source = field('movieSource');
+  const extrasLink = field('movieExtrasLink');
   const feedback = field('movieFeedback');
   const note = field('movieCreatorNote');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -157,14 +158,17 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     previewPlay.hidden = locked;
     use.disabled = locked;
     source.hidden = locked;
+    extrasLink.hidden = locked;
     if (locked) {
       cover.onerror = null;
       cover.hidden = true;
       cover.removeAttribute('src');
       source.removeAttribute('href');
+      extrasLink.removeAttribute('href');
     } else {
       setCover(cover, item, preview);
       source.href = externalURL(item);
+      extrasLink.href = 'movie-extras/?movie=' + encodeURIComponent(item.id);
     }
     buttons.forEach((button, buttonIndex) => {
       const selected = buttonIndex === index;

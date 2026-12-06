@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <title>GALLERY 管理</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
   <link rel="stylesheet" href="gallery-admin.css?v=1">
-  <script src="gallery-admin.js?v=1" defer></script>
+  <script src="gallery-admin.js?v=collections" defer></script>
 </head>
 <body>
 <main>
@@ -16,13 +16,26 @@
       <a href="../">MOVIE INVENTORY 管理</a>
       <a href="./" aria-current="page">GALLERY 管理</a>
       <a href="../../#characters-gallery">公開ギャラリー ↗</a>
+      <a href="../../movie-extras/">MOVIE EXTRAS ↗</a>
     </nav>
-    <h1>GALLERY <span>管理</span></h1>
+    <h1>GALLERY / MOVIE EXTRAS <span>管理</span></h1>
   </header>
 
   <div class="gallery-admin">
     <form id="galleryUpload">
       <h2>イラストを追加</h2>
+      <label>掲載先<select id="galleryDestination">
+        <optgroup label="キャラクターのギャラリー">
+          <option value="gallery:midori">雨水 翠</option>
+          <option value="gallery:dai">火縅 橙</option>
+          <option value="gallery:kotobuki">寿 与司郎</option>
+          <option value="gallery:sho">音花 菖</option>
+          <option value="gallery:tsukumo">月雲</option>
+          <option value="gallery:hiiro">翡彩</option>
+          <option value="gallery:gaku">赫空</option>
+        </optgroup>
+        <optgroup id="galleryMovieDestinations" label="MOVIE EXTRAS" hidden></optgroup>
+      </select></label>
       <div class="thumbnail-drop" id="galleryDrop">
         <label for="galleryFile">画像をドロップ、またはファイルを選択</label>
         <input id="galleryFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
@@ -33,8 +46,8 @@
       <div class="gallery-publish" id="galleryPublish" hidden>
         <h2>公開</h2>
         <a class="gallery-download" id="galleryDownload" download>1. 公開用PNGを保存</a>
-        <a href="https://github.com/glutenfree-3/glutenfree/upload/main/images/gallery-uploads" target="_blank" rel="noopener noreferrer">2. GitHubのアップロード画面を開く ↗</a>
-        <p>保存したPNGをGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトが更新されると、ギャラリーの末尾に表示されます。</p>
+        <a id="galleryUploadTarget" href="https://github.com/glutenfree-3/glutenfree/upload/main/images/gallery-uploads" target="_blank" rel="noopener noreferrer">2. GitHubのアップロード画面を開く ↗</a>
+        <p>保存したPNGをファイル名そのままでGitHubにアップロードし、<strong>Commit changes</strong> を押してください。公開サイトの更新後、選んだ掲載先に表示されます。</p>
       </div>
     </form>
     <figure class="gallery-preview" id="galleryPreview" hidden>

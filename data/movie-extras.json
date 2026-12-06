@@ -1,0 +1,20 @@
+---
+layout: null
+---
+[
+{%- assign separator = '' -%}
+{%- assign artworks = site.static_files | sort: 'name' -%}
+{%- for artwork in artworks -%}
+  {%- if artwork.extname == '.png' -%}
+    {%- assign folder = artwork.path | remove: artwork.name -%}
+    {%- if folder == '/images/movie-extras/' or folder == 'images/movie-extras/' -%}
+      {%- assign fields = artwork.basename | split: '--' -%}
+      {%- if fields.size >= 3 -%}
+        {{ separator }}
+        {"movie":{{ fields | first | jsonify }},"src":{{ artwork.name | prepend: 'images/movie-extras/' | uri_escape | jsonify }},"name":{{ fields | last | jsonify }}}
+        {%- assign separator = ',' -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor %}
+]
