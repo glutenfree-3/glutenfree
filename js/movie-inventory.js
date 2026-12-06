@@ -96,8 +96,9 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       button.append(art, info);
       button.addEventListener('click', () => {
         if (index === selectedIndex) return;
+        const direction = index < selectedIndex ? 'previous' : 'next';
         select(index, true);
-        playEffect();
+        playEffect(isLocked(item) ? 'locked' : direction);
       });
       return button;
     });
@@ -369,7 +370,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     };
     const session = {trigger, timeout: setTimeout(fail, 12000)};
     playback = session;
-    playEffect();
+    playEffect('confirm');
     startMovieAudio();
     setFeedback('動画を読み込み中…');
     previewPlay.hidden = true;
@@ -404,17 +405,31 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   use.addEventListener('click', () => beginMovie(use));
   previewPlay.addEventListener('click', () => beginMovie(previewPlay));
-  closeButton.addEventListener('click', () => stopMovie({restoreFocus: true}));
-  expand.addEventListener('click', () => { if (playback) setExpanded(true); });
-  collapse.addEventListener('click', () => setExpanded(false));
+  const closeExpandedMovie = () => {
+    if (!preview.hasAttribute('data-expanded')) return;
+    playEffect('close');
+    setExpanded(false);
+  };
+  const closeMovieManually = () => {
+    if (!playback) return;
+    playEffect('close');
+    stopMovie({restoreFocus: true});
+  };
+  closeButton.addEventListener('click', closeMovieManually);
+  expand.addEventListener('click', () => {
+    if (!playback || preview.hasAttribute('data-expanded')) return;
+    playEffect('open');
+    setExpanded(true);
+  });
+  collapse.addEventListener('click', closeExpandedMovie);
   frameHost.addEventListener('click', event => {
-    if (event.target === frameHost && preview.hasAttribute('data-expanded')) setExpanded(false);
+    if (event.target === frameHost) closeExpandedMovie();
   });
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && playback) {
       event.preventDefault();
-      if (preview.hasAttribute('data-expanded')) setExpanded(false);
-      else stopMovie({restoreFocus: true});
+      if (preview.hasAttribute('data-expanded')) closeExpandedMovie();
+      else closeMovieManually();
       return;
     }
     if (!slots.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -427,9 +442,10 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     else return;
     event.preventDefault();
     if (index === selectedIndex) return;
+    const direction = index < selectedIndex ? 'previous' : 'next';
     select(index, true);
     buttons[index].focus({preventScroll: true});
-    playEffect();
+    playEffect(isLocked(items[index]) ? 'locked' : direction);
   });
 
   const inventoryStatus = field('movieInventoryStatus');

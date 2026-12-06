@@ -16,6 +16,7 @@ function gfOpenArt(src) {
   gfArtImage.alt = 'イラスト';
   gfArtImage.src = src;
   gfArtViewer.showModal();
+  playInterfaceSound('open');
 }
 
 function gfOpenArtSequence(sources, index, trigger) {
@@ -28,6 +29,7 @@ function gfOpenArtSequence(sources, index, trigger) {
   gfArtNavigation.hidden = sources.length < 2;
   gfShowArtFrame();
   gfArtViewer.showModal();
+  playInterfaceSound('open');
 }
 
 function gfShowArtFrame(direction = 0) {
@@ -49,6 +51,7 @@ function gfStepArt(direction) {
   const {sources,index} = gfArtSequence;
   gfArtSequence.index = (index + direction + sources.length) % sources.length;
   gfShowArtFrame(direction);
+  playInterfaceSound(direction < 0 ? 'previous' : 'next');
 }
 
 document.getElementById('gfCloseArt').addEventListener('click', () => gfArtViewer.close());
@@ -76,6 +79,7 @@ gfArtViewer.addEventListener('click', event => {
 });
 gfArtViewer.addEventListener('close', () => {
   if (gfArtViewer.open) return;
+  playInterfaceSound('close');
   gfArtTransition?.cancel();
   const trigger = gfArtSequence?.trigger;
   gfArtSequence = gfArtPointer = undefined;

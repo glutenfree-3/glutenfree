@@ -88,6 +88,7 @@
     button.style.setProperty('--character-color', colorFor(character));
     button.addEventListener('click', () => {
       selectCharacter(character.index - characterSelected);
+      playInterfaceSound('click');
       enterColor(character.name);
     });
     palette.append(button);
@@ -303,6 +304,7 @@
   async function openArt(reward) {
     if (dialog.dataset.stage !== 'select') return;
     dialog.dataset.stage = 'leaving';
+    playInterfaceSound('open');
     const context = reward === '1' ? activateSecretAudio() : undefined;
     if (reward === '1') await artReady;
     else await (raceReady ??= prepareRace());
@@ -336,6 +338,7 @@
   viewRun.addEventListener('click', () => openArt('2'));
   racePause.addEventListener('click', () => {
     const paused = race.toggleAttribute('data-paused');
+    playInterfaceSound(paused ? 'off' : 'on');
     racePause.textContent = paused ? '▶︎' : 'Ⅱ';
     racePause.setAttribute('aria-label', paused ? '走る動きを再開' : '走る動きを一時停止');
   });
@@ -351,6 +354,7 @@
   });
 
   function backToSelect() {
+    playInterfaceSound('close');
     stopArtAnimation();
     race.hidden = true;
     art.hidden = true;
@@ -374,7 +378,10 @@
     }
   });
   dialog.querySelectorAll('[data-secret-close]').forEach(button => {
-    button.addEventListener('click', () => dialog.close());
+    button.addEventListener('click', () => {
+      playInterfaceSound('close');
+      dialog.close();
+    });
   });
   dialog.addEventListener('close', () => {
     clearTimeout(revealTimer);

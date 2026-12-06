@@ -506,7 +506,11 @@ const musicBtn=document.getElementById('musicBtn');
 const bgmHint=document.getElementById('bgmHint');
 const musicArcade=document.getElementById('musicArcade');
 const sfxToggle=document.getElementById('sfxToggle');
+const sfxSettingKey='glutenfree:interface-sfx';
+const menuEffectBuses=new WeakMap();
 let sfxEnabled=true;
+try { sfxEnabled=localStorage.getItem(sfxSettingKey)!=='off'; } catch {}
+sfxToggle.setAttribute('aria-pressed',String(sfxEnabled));
 const characterVoice=new Audio();
 characterVoice.preload='none';
 characterVoice.volume=.65;
@@ -525,7 +529,9 @@ const audioArchive=createAudioArchive({
   audio:bgm,
   tracks,
   getAudioContext:AC,
+  playEffect:playInterfaceSound,
   openTrack(index){
+    playInterfaceSound('confirm');
     activated=true;
     if(currentTrack!==index)loadTrack(index);
     playTrack();
@@ -579,7 +585,7 @@ function playRelativeTrack(offset,shuffle=false){
   activated=true;
   loadTrack(nextTrackIndex(offset,shuffle));
   playTrack();
-  retroClick();
+  playInterfaceSound(offset<0?'previous':'next');
 }
 
 async function playTrack(){
@@ -616,8 +622,13 @@ function unlock(event){
 
 musicBtn.addEventListener('click',()=>{
   activated=true;
-  if(bgm.paused || bgm.ended)playTrack();
-  else bgm.pause();
+  if(bgm.paused || bgm.ended){
+    playInterfaceSound('on');
+    playTrack();
+  }else{
+    playInterfaceSound('off');
+    bgm.pause();
+  }
 });
 for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
   document.getElementById(id).addEventListener('click',()=>playRelativeTrack(offset));
@@ -625,7 +636,10 @@ for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
 sfxToggle.addEventListener('click',()=>{
   sfxEnabled=!sfxEnabled;
   sfxToggle.setAttribute('aria-pressed',String(sfxEnabled));
-  if(sfxEnabled)retroClick();
+  try { localStorage.setItem(sfxSettingKey,sfxEnabled?'on':'off'); } catch {}
+  const bus=actx && menuEffectBuses.get(actx);
+  if(bus)bus.gain.setValueAtTime(sfxEnabled?1:0,actx.currentTime);
+  if(sfxEnabled)playInterfaceSound('on');
 });
 for(const event of ['play','pause','ended','error','emptied'])bgm.addEventListener(event,updatePlayer);
 bgm.addEventListener('ended',advanceTrack);
@@ -637,35 +651,72 @@ document.addEventListener('keydown',unlock);
 loadTrack(initialTrack());
 
 
-function playMenuTones(context, frequencies, spacing, duration, peak, offset=0){
+function playMenuTones(context, frequencies, spacing, duration, peak, offset=0, waveform='square'){
   if(!sfxEnabled || context.state!=='running')return;
+  let bus=menuEffectBuses.get(context);
+  if(!bus){
+    bus=context.createGain();
+    bus.connect(context.destination);
+    menuEffectBuses.set(context,bus);
+  }
   frequencies.forEach((frequency,index)=>{
     const start=context.currentTime+offset+index*spacing;
     const oscillator=context.createOscillator();
     const gain=context.createGain();
-    oscillator.type='square';
+    oscillator.type=waveform;
     oscillator.frequency.setValueAtTime(frequency,start);
     gain.gain.setValueAtTime(.0001,start);
     gain.gain.exponentialRampToValueAtTime(peak,start+.012);
     gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-    oscillator.connect(gain).connect(context.destination);
+    oscillator.connect(gain).connect(bus);
     oscillator.start(start);
     oscillator.stop(start+duration+.01);
   });
 }
 
-function retroHover(){
-  if(actx?.state!=='running')return;
-  playMenuTones(actx,[680,900],.028,.1,.022);
-}
+// Each cue describes pitch, note spacing, tail, amplitude and waveform.
+const interfaceSounds={
+  click:    [[520,740,980], .04,.14,.032,'square'],
+  hover:    [[680,900],     .028,.085,.016,'square'],
+  next:     [[660,990],     .033,.092,.025,'square'],
+  previous: [[990,660],     .033,.092,.025,'square'],
+  confirm:  [[587,784,1175],.048,.14,.032,'triangle'],
+  open:     [[440,660,880], .028,.11,.03,'square'],
+  close:    [[880,587,392], .024,.10,.026,'triangle'],
+  on:       [[523,1047],    .042,.115,.031,'square'],
+  off:      [[784,392],     .042,.115,.029,'triangle'],
+  seek:     [[1180],        0,.065,.024,'triangle'],
+  locked:   [[262,196],     .059,.14,.027,'triangle']
+};
+let lastMenuHover=-Infinity;
 
-function retroClick(){
+function playInterfaceSound(name='click'){
   if(!sfxEnabled || !(window.AudioContext||window.webkitAudioContext))return;
+  const sound=interfaceSounds[name];
+  if(!sound)return;
+  const [notes,spacing,duration,gain,waveform]=sound;
   const context=AC();
-  const play=()=>playMenuTones(context,[520,740,980],.04,.14,.032);
+  const play=()=>playMenuTones(context,notes,spacing,duration,gain,0,waveform);
   if(context.state==='running')play();
   else context.resume().then(play).catch(()=>{});
 }
+
+function retroHover(){
+  if(!sfxEnabled || actx?.state!=='running')return;
+  const now=performance.now();
+  if(now-lastMenuHover<85)return;
+  lastMenuHover=now;
+  playInterfaceSound('hover');
+}
+
+function retroClick(){ playInterfaceSound('click'); }
+
+const hoverSurfaces='#worldArchive .world-index a, .music-tracks button, .archive-views button, .movie-slot, .gallery-channels button, .character-detail-tabs button';
+document.addEventListener('pointerover',event=>{
+  if(event.pointerType!=='mouse')return;
+  const control=event.target.closest?.(hoverSurfaces);
+  if(control && !control.disabled && !(event.relatedTarget instanceof Node && control.contains(event.relatedTarget)))retroHover();
+});
 
 let transitioning=false;
 const pageSweep=document.getElementById('pageSweep');
@@ -703,6 +754,11 @@ const pageSections=pageTabs.map(link=>document.getElementById(link.hash.slice(1)
 const worldIndex=document.querySelector('.world-index');
 const worldLinks=[...worldIndex.querySelectorAll('a')];
 const worldChapters=worldLinks.map(link=>document.getElementById(link.hash.slice(1)));
+for(const link of worldLinks){
+  link.addEventListener('click',event=>{
+    if(event.button===0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey)playInterfaceSound('confirm');
+  });
+}
 const mobileWorldIndex=matchMedia('(max-width: 760px)');
 let worldJump;
 const moviesSection=document.getElementById('movies');
@@ -745,8 +801,10 @@ function appendGalleryArtwork(artwork){
   button.append(thumbnail,channel);
   button.addEventListener('click',()=>{
     clearTimeout(galleryCoastTimer);
+    if(index===galleryIndex)return;
+    const direction=index<galleryIndex?'previous':'next';
     showGalleryArtwork(index);
-    retroClick();
+    playInterfaceSound(direction);
   });
   galleryChannels.append(button);
   galleryButtons.push(button);
@@ -830,7 +888,7 @@ function selectGalleryNeighbor(offset){
   if(galleryVisuals.length<2)return;
   clearTimeout(galleryCoastTimer);
   showGalleryArtwork(galleryIndex+offset);
-  retroClick();
+  playInterfaceSound(offset<0?'previous':'next');
 }
 
 galleryArcade.addEventListener('keydown',event=>{
@@ -907,6 +965,7 @@ function finishGalleryDrag(event){
   const target=Math.sign(units)*Math.floor(Math.abs(units)+.5);
   let remaining=Math.min(3,Math.abs(target-drag.steps));
   const direction=Math.sign(target-drag.steps);
+  if(target || drag.steps)playInterfaceSound((target || drag.steps)<0?'previous':'next');
   if(!remaining)return;
   if(galleryReducedMotion.matches){
     showGalleryArtwork(galleryIndex+remaining*direction);
@@ -1109,7 +1168,7 @@ const characters=[
 ];
 const movieInventory=createMovieInventory(moviesSection,{
   characters,
-  playEffect:retroClick,
+  playEffect:playInterfaceSound,
   startMovieAudio(){
     movieAudioState={resume:!bgm.paused&&!bgm.ended};
     bgm.pause();
@@ -1258,7 +1317,7 @@ characterPoseToggle.addEventListener('click',()=>{
   const enabled=characterPoseToggle.getAttribute('aria-pressed')!=='true';
   characterPoseToggle.setAttribute('aria-pressed',String(enabled));
   updateCharacterPose();
-  retroClick();
+  playInterfaceSound(enabled?'on':'off');
 });
 
 function drawCharacterWheel(turn){
@@ -1374,7 +1433,7 @@ window.addEventListener('hashchange',()=>{characterColorInputs='';});
 
 function stepCharacter(offset){
   selectCharacter(offset);
-  retroClick();
+  playInterfaceSound(offset<0?'previous':'next');
 }
 
 function updateCharacterTheme(){
