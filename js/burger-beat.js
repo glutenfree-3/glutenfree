@@ -30,19 +30,19 @@
         <button type="button" data-bb-action="title">CONTINUE →</button>
       </section>
       <section class="bb-screen bb-title" data-bb-screen="title" hidden>
-        <div class="bb-title-main">
-          <p class="bb-kicker">NOW SERVING <b>//</b> 4-LANE RHYTHM</p>
+        <div class="bb-title-banner">
           <h2><img class="bb-logo" alt="Double Stack Attack! — Burger Beat"></h2>
-          <blockquote class="bb-speech"></blockquote>
-        </div>
-        <aside class="bb-title-side">
-          <img class="bb-title-face" alt="">
-          <div class="bb-menu">
-            <button type="button" class="bb-primary" data-bb-action="how">▶ START GAME</button>
-            <button type="button" data-bb-action="how">HOW TO PLAY</button>
+          <div class="bb-title-info">
+            <p class="bb-kicker">NOW SERVING <b>//</b> 4-LANE RHYTHM</p>
+            <h3>SELECT CHARACTER</h3>
+            <p id="bbSelectStatus" role="status">キャラクターを選ぶとスタート</p>
+            <div class="bb-title-meta">
+              <button type="button" data-bb-action="how">HOW TO PLAY</button>
+              <p class="bb-record">HIGH SCORE <strong>000000</strong></p>
+            </div>
           </div>
-          <p class="bb-record">HIGH SCORE <strong>000000</strong></p>
-        </aside>
+        </div>
+        <div class="bb-roster" role="group" aria-label="キャラクター選択"></div>
       </section>
       <section class="bb-screen bb-how" data-bb-screen="how" hidden>
         <p class="bb-kicker">01 <b>//</b> KITCHEN TRAINING</p>
@@ -50,7 +50,7 @@
         <div class="bb-demo" aria-hidden="true">${directions.map(d=>'<kbd>'+d+'</kbd>').join('')}</div>
         <p>具材がラインに重なった瞬間に、同じ方向のキーを押すか、画面下のボタンをタップ。</p>
         <p>同時に落ちてくる具材は同時押し。失敗しても最後まで遊べます。</p>
-        <div class="bb-menu"><button type="button" class="bb-primary" data-bb-action="start">▶ PLAY</button><button type="button" data-bb-action="title">BACK</button></div>
+        <div class="bb-menu"><button type="button" class="bb-primary" data-bb-action="title">← CHARACTER SELECT</button></div>
       </section>
       <section class="bb-screen bb-game" data-bb-screen="game" hidden>
         <div class="bb-scoreboard">
@@ -103,11 +103,29 @@
   const trackVolume=document.getElementById('archiveVolume');
   const absTrack=new URL(data.ghostTrack,document.baseURI).href;
   $('.bb-logo').src=asset('logo.webp');
-  $('.bb-title-face').src=asset(data.portraits.normal);
-  $('.bb-speech').textContent=data.introLine;
+  const roster=characters.map(({name,displayName,color})=>{
+    const id=name.toLowerCase();
+    return {id,displayName,color,portrait:'images/characters/'+id+'.png?v=standing-art'};
+  });
+  for(const character of roster){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='bb-character';
+    button.dataset.character=character.id;
+    button.style.setProperty('--chef-accent',character.color);
+    const portrait=new Image();
+    portrait.alt='';
+    portrait.loading='lazy';
+    portrait.src=character.portrait;
+    const name=document.createElement('span');
+    name.textContent=character.displayName;
+    button.append(portrait,name);
+    $('.bb-roster').append(button);
+  }
   const musicGain=()=>bgm.muted?0:Number(trackVolume.value)/100;
   let mode='idle', session, saved, bootTimer, frame, previousFocus;
   let source, output, cachedChart, cachedBuffer, chart, buffer, run;
+  let selected, speech, speechTimer, voicePlayer;
   let segmentOffset=0, segmentStarted=0, countEnds=0, countValue, attempt=0, effectAudio;
   const effectClock=()=>performance.now();
   function clock(at=effectClock()){
@@ -139,6 +157,58 @@
       }
     }catch{}
   }
+  function stopSpeech(){
+    clearTimeout(speechTimer);
+    if(speech){
+      const current=speech;
+      speech=null;
+      current.controller.abort();
+      current.audio.pause();
+    }
+  }
+  function speak(character,clip,onDone){
+    if(!character||!sfxEnabled||!musicGain()){
+      onDone?.();
+      return false;
+    }
+    stopSpeech();
+    // Reuse the media element first unlocked by character selection.
+    const audio=voicePlayer??=new Audio();
+    const controller=new AbortController();
+    const current={audio,controller};
+    speech=current;
+    audio.src=data.characterVoices+character.id+'/'+clip.toLowerCase()+'.mp3';
+    audio.muted=false;
+    audio.volume=Math.min(1,musicGain()*3.4);
+    const finish=()=>{
+      if(speech!==current)return;
+      stopSpeech();
+      onDone?.();
+    };
+    audio.addEventListener('ended',finish,{once:true,signal:controller.signal});
+    audio.addEventListener('error',finish,{once:true,signal:controller.signal});
+    // A failed or stalled asset must not block the game.
+    speechTimer=setTimeout(finish,12000);
+    audio.play().catch(finish);
+    return true;
+  }
+  function choose(id){
+    if(mode!=='title')return;
+    const character=roster.find(member=>member.id===id);
+    if(!character)return;
+    selected=character;
+    mode='selecting';
+    dialog.dataset.chef=id;
+    for(const button of dialog.querySelectorAll('.bb-character,[data-bb-action="how"]')){
+      button.classList.toggle('bb-selected',button.dataset.character===id);
+      button.disabled=true;
+    }
+    $('#bbSelectStatus').textContent=character.displayName+' / READY!';
+    try{AC().resume().catch(()=>{});}catch{}
+    speak(character,'select',()=>{
+      if(mode==='selecting'&&dialog.open)start();
+    });
+  }
   function screen(name){
     for(const element of dialog.querySelectorAll('[data-bb-screen]'))element.hidden=element.dataset.bbScreen!==name;
     dialog.dataset.screen=name;
@@ -166,6 +236,7 @@
   function resetPlayback(){
     attempt++;
     clearTimeout(bootTimer);
+    stopSpeech();
     cancelAnimationFrame(frame);
     stopSource();
     segmentOffset=0;
@@ -178,9 +249,16 @@
   function title(){
     resetPlayback();
     mode='title';
+    selected=null;
+    delete dialog.dataset.chef;
     screen('title');
+    for(const button of dialog.querySelectorAll('.bb-character,[data-bb-action="how"]')){
+      button.disabled=false;
+      button.classList.remove('bb-selected');
+    }
+    $('#bbSelectStatus').textContent='キャラクターを選ぶとスタート';
     $('.bb-record strong').textContent=point(getRecords().score||0);
-    $('.bb-title [data-bb-action="how"]').focus();
+    $('.bb-character').focus();
   }
   function open(unlocking){
     if(dialog.open||document.querySelector('dialog[open]')||temporaryBgm||movieAudioState||activeSection!=='music')return;
@@ -261,9 +339,10 @@
   }
   function setFace(face,line){
     const image=$('#bbFace');
-    const url=asset(data.portraits[face]);
+    const isMidori=selected.id==='midori';
+    const url=isMidori?asset(data.portraits[face]):selected.portrait;
     if(image.getAttribute('src')!==url)image.src=url;
-    $('#bbReaction').textContent=line;
+    $('#bbReaction').textContent=isMidori?line:selected.displayName;
   }
   function buildRun(){
     run={score:0,combo:0,maxCombo:0,missStreak:0,cueIndex:0,counts:{PERFECT:0,GREAT:0,GOOD:0,MISS:0},notes:[],layers:1};
@@ -299,6 +378,7 @@
     syncHud(0);
   }
   async function start(){
+    if(!selected){title();return;}
     resetPlayback();
     run=null;
     const token=attempt;
@@ -527,9 +607,10 @@
     const [label,line,face,burger]=data.results[rank];
     $('#bbRank').textContent=rank;
     $('#bbResultTitle').textContent=label;
-    $('#bbResultLine').textContent=line;
+    const isMidori=selected.id==='midori';
+    $('#bbResultLine').textContent=isMidori?line:selected.displayName;
     $('#bbResultBurger').src=asset(burger+'.webp');
-    $('#bbResultFace').src=asset(data.portraits[face]);
+    $('#bbResultFace').src=isMidori?asset(data.portraits[face]):selected.portrait;
     const stats={SCORE:point(run.score),ACCURACY:(accuracy*100).toFixed(1)+'%','MAX COMBO':run.maxCombo,...run.counts,'HIGH SCORE':point(record.score)};
     const list=$('#bbResultStats');
     list.replaceChildren();
@@ -540,7 +621,7 @@
     }
     mode='results';
     screen('results');
-    cue('results');
+    if(!speak(selected,rank))cue('results');
     $('.bb-results [data-bb-action="start"]').focus();
   }
   controls.forEach((pad,i)=>{
@@ -552,6 +633,8 @@
     pad.addEventListener('click',event=>{if(event.detail===0)hit(i,event.timeStamp);});
   });
   dialog.addEventListener('click',event=>{
+    const character=event.target.closest('.bb-character')?.dataset.character;
+    if(character){choose(character);return;}
     const action=event.target.closest('[data-bb-action]')?.dataset.bbAction;
     if(!action)return;
     if(action==='how'){mode='how';screen('how');$('.bb-how .bb-primary').focus();}
@@ -559,7 +642,13 @@
   });
   dialog.addEventListener('cancel',event=>{event.preventDefault();exit();});
   dialog.addEventListener('close',()=>{if(saved&&!dialog.open)exit();});
-  const syncVolume=()=>{if(output)output.gain.value=musicGain();};
+  const syncVolume=()=>{
+    if(output)output.gain.value=musicGain();
+    if(speech){
+      speech.audio.muted=bgm.muted;
+      speech.audio.volume=Math.min(1,musicGain()*3.4);
+    }
+  };
   trackVolume.addEventListener('input',syncVolume);
   bgm.addEventListener('volumechange',syncVolume);
   launch.addEventListener('click',()=>open(false));

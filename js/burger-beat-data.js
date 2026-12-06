@@ -4,6 +4,7 @@ const burgerBeatData = {
   track: 'music/track-03.m4a',
   chart: 'data/burger-beat-chart.json?v=chorus-onsets',
   assets: 'images/burger-beat/',
+  characterVoices: 'audio/burger-beat/',
   introVoice: null,
   introLine: '……へぇ、見つけたんだ。ちょうど腹減ってたんだよ。バーガー作ってみ？',
   ingredients: {
