@@ -1529,11 +1529,13 @@ function updateCharacterIntro(){
   comment.hidden=!altered;
   comment.toggleAttribute('data-joker-featured',Boolean(altered&&name==='Hiiro'));
   comment.querySelector('h3').textContent=displayName??name;
-  comment.querySelector('.jack-comment-copy').replaceChildren(...(altered??[]).map(line=>{
+  const commentCopy=comment.querySelector('.jack-comment-copy');
+  commentCopy.replaceChildren(...(altered??[]).map(line=>{
     const p=document.createElement('p');
     p.textContent=line;
     return p;
   }));
+  commentCopy.scrollTop=0;
   text.replaceChildren(profile.content.cloneNode(true),scan);
   text.scrollTop=0;
 }
