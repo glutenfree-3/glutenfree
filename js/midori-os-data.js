@@ -1,0 +1,98 @@
+const midoriOsData = {
+  wallpaper: 'images/midori-os/wallpaper.svg',
+  catCount: 418,
+  cats: [{name: 'cat_絶対消すな.webp', src: 'images/midori-stage/cat.webp', alt: '猫の仮イラスト'}],
+  privateArt: {name: 'PRIVATE_PREVIEW', src: 'images/midori-os/wallpaper.svg', alt: 'シークレットイラストの仮画像'},
+  voices: {}, // Optional local audio paths keyed by the speaker message identifier.
+  games: [
+    ['PLAYER', 'MIDORI'], ['MAIN GENRE', 'FPS'], ['RANK', 'MASTER'],
+    ['TOTAL PLAY TIME', '測定不能'], ['LAST LOGIN', '04:18 AM'], ['WIN RATE', '86.4%']
+  ],
+  achievements: ['徹夜プレイ', '味方へのため息1000回', '連続ヘッドショット', 'あと一戦詐欺', '睡眠時間削減チャレンジ'],
+  music: [
+    {name: 'ERROR_418.mp3', track: "418 I'm teapot"},
+    {name: 'GHOST_PROTOCOL.mp3', track: 'GHOST PROTOCOL'},
+    ...['01','01_fix','01_fix2','01_final','01_final_本当の最後','01_もう知らん'].map(name => ({name: 'demo_'+name+'.wav'}))
+  ],
+  memo: `【やること】
+
+・猫の餌買う
+・ゲームのアプデ
+・橙に借りたもん返す
+・猫の新しいおもちゃ買う
+・ジジイのメール確認（気が向いたら）
+・仕事
+
+※上から優先順位順。
+
+【買うもの】
+
+・ハンバーガー
+・ポテト
+・猫のおやつ
+
+【忘れんな】
+
+橙にPC触らせるな。
+前回、設定画面が全部変わった。`,
+  mailCount: 418,
+  mail: [
+    {from:'Kotobuki', subject:'お仕事のお時間です。', body:`翠さん、おはようございます。
+そろそろ起きていただけますかねぇ。
+
+昨日のメールもご確認いただけていないようですが。
+
+本日もよろしくお願いいたします。
+
+追伸：ゲームはほどほどに。`},
+    {from:'Dai', subject:'飯できたぞー！', body:`おーい翠！
+ハンバーグ作ったぞ！
+
+冷める前に来いよ！
+あと、お前の分のデザートもあるからな！`},
+    {from:'Sho', subject:'ねえねえねえねえ', body:`翠ー！！
+この服どう思う！？
+
+写真送ったから見て！
+あと既読くらいつけてよ！！！`, attachment:{name:'コーデ写真',src:null}},
+    {from:'Tsukumo', subject:'写真を送ってみたよ。', body:`翠、こんにちは。
+
+人間の通信機器で写真を送れると聞いて、試してみたんだ。
+
+ちゃんと届いているかな？`, attachment:{name:'雨雲.jpg',src:null}},
+    {from:'Hiiro', subject:'腹減った', body:`翠ちゃ〜ん。
+
+わて、今ものすごい腹減っとんねん。
+なんぞ美味いもん奢ってぇな。
+
+ええやろ？
+な？
+な？`},
+    {from:'Gaku', subject:'無題', body:`おーい翠！
+
+これで届いちゅうがか！？
+
+返事せい！`}
+  ],
+  trash: ['本日の任務.txt','早起き計画.txt','健康的な生活習慣.pdf','師匠からの連絡.txt','やる気.exe'],
+  settings: [
+    {id:'motivation', name:'やる気を有効にする', initial:false, error:'やる気が見つかりません。'},
+    {id:'cats', name:'猫の画像を優先表示する', initial:true},
+    {id:'games', name:'ゲームのパフォーマンスを優先する', initial:true},
+    {id:'mentor', name:'師匠からの通知を無視する', initial:true},
+    {id:'morning', name:'早起きモード', initial:false, error:'この機能は永久に利用できません。'},
+    {id:'avoid', name:'面倒事を自動回避する', initial:true}
+  ],
+  messages: {
+    denied:'「……適当に押してりゃ開くと思ってんの？」',
+    hello:'「……は？ なんでお前が俺のデスクトップ見てんの？」',
+    bye:'「……満足した？ 次は勝手に入んなよ。」',
+    cat:'「……何だよ。猫くらい好きでいいだろ。」',
+    games:'「プレイ時間？ いちいち数えてねぇよ。」',
+    private1:'「おい。そこは開くな。」',
+    private2:'「……読めねぇの？ 開くなって書いてあんだろ。」',
+    private3:'「…………。」\n「お前、マジで覚えとけよ。」',
+    demo:'「まだ作ってねぇよ。」',
+    trash:'「最初からねぇよ。」'
+  }
+};
