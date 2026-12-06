@@ -1,5 +1,5 @@
 
-const visuals = [
+const homeVisuals = [
   {src:'images/visual-01.png?v=clean-rgb', name:'MORNING MODE', code:'01'},
   {src:'images/visual-02.png?v=clean-rgb', name:'TACTICAL SIDE', code:'02'},
   {src:'images/visual-03.png?v=clean-rgb', name:'DOUBLE STACK', code:'03'},
@@ -377,7 +377,7 @@ Round and round, one more time!
   }
 ];
 const stage = document.getElementById('stage');
-visuals.forEach(v=>{
+homeVisuals.forEach(v=>{
   const d=document.createElement('div');
   d.className='slide';
   d.innerHTML=`<img class="main" src="${v.src}" alt="${v.name}"><img class="blur" src="${v.src}" alt="">`;
@@ -385,11 +385,11 @@ visuals.forEach(v=>{
 });
 const slides=[...document.querySelectorAll('.slide')];
 const vcode=document.getElementById('vcode');
-let visualIndex=Math.floor(Math.random()*visuals.length);
+let visualIndex=Math.floor(Math.random()*homeVisuals.length);
 function showVisual(i){
-  visualIndex=(i+visuals.length)%visuals.length;
+  visualIndex=(i+homeVisuals.length)%homeVisuals.length;
   slides.forEach((s,idx)=>s.classList.toggle('active', idx===visualIndex));
-  vcode.textContent=visuals[visualIndex].code;
+  vcode.textContent=homeVisuals[visualIndex].code;
 }
 showVisual(visualIndex);
 setInterval(()=>showVisual(visualIndex+1),3000);
@@ -620,8 +620,8 @@ let galleryCoastTimer;
 let suppressGalleryClick=false;
 const galleryVisuals=[];
 const galleryButtons=[];
-const galleryCollections={featured:[], uploads:[]};
-const galleryCollectionRequests={};
+let galleryUploads=[];
+let galleryUploadRequest;
 let galleryRenderedCharacter;
 
 function appendGalleryArtwork(artwork){
@@ -658,7 +658,7 @@ function renderCharacterGallery(){
   galleryVisuals.length=0;
   galleryButtons.length=0;
   galleryChannels.replaceChildren();
-  for(const artwork of [...galleryCollections.featured,...galleryCollections.uploads]){
+  for(const artwork of galleryUploads){
     if(artwork.character!==key)continue;
     appendGalleryArtwork({...artwork,code:String(galleryVisuals.length+1).padStart(2,'0')});
   }
@@ -671,26 +671,21 @@ function renderCharacterGallery(){
   else galleryEmpty.textContent=character.displayName+'のイラストは準備中です。';
 }
 
-function loadGalleryCollections(){
-  for(const [collection,path,pattern] of [
-    ['featured','data/gallery-featured.json',/^images\/visual-\d{2}\.png(?:\?v=[a-z0-9-]+)?$/],
-    ['uploads','data/gallery-artwork.json',/^images\/gallery-uploads\/[^/?#]+\.png$/]
-  ]){
-    if(galleryCollectionRequests[collection])continue;
-    galleryCollectionRequests[collection]=fetch(path,{cache:'no-cache'}).then(response=>{
-      if(!response.ok)throw new Error('Gallery index unavailable');
-      return response.json();
-    }).then(artworks=>{
-      galleryCollections[collection]=artworks.flatMap(artwork=>{
-        const {src,name,character='midori'}=artwork??{};
-        return typeof name==='string' && typeof src==='string' && pattern.test(src)
-          ? [{src,name,character}] : [];
-      });
-      if(!galleryArcade.hidden)renderCharacterGallery();
-    }).catch(()=>{
-      delete galleryCollectionRequests[collection];
+function loadGalleryUploads(){
+  if(galleryUploadRequest)return;
+  galleryUploadRequest=fetch('data/gallery-artwork.json',{cache:'no-cache'}).then(response=>{
+    if(!response.ok)throw new Error('Gallery index unavailable');
+    return response.json();
+  }).then(artworks=>{
+    galleryUploads=artworks.flatMap(artwork=>{
+      const {src,name,character='midori'}=artwork??{};
+      return typeof name==='string' && typeof src==='string' && /^images\/gallery-uploads\/[^/?#]+\.png$/.test(src)
+        ? [{src,name,character}] : [];
     });
-  }
+    if(!galleryArcade.hidden)renderCharacterGallery();
+  }).catch(()=>{
+    galleryUploadRequest=undefined;
+  });
 }
 
 function showGalleryArtwork(index){
@@ -1031,7 +1026,7 @@ function activateCharacterDetailTab(index,interactive=true){
   characterGalleryIllustration.hidden=!showGallery;
   if(showGallery){
     renderCharacterGallery();
-    loadGalleryCollections();
+    loadGalleryUploads();
   }
   if(!showGallery)clearTimeout(galleryCoastTimer);
   if(interactive){
