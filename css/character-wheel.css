@@ -350,6 +350,9 @@
 }
 
 #character #characterQuote {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .55em;
   width: fit-content;
   max-width: 100%;
   min-block-size: calc(2lh + 6px);
@@ -364,6 +367,17 @@
   font: 600 clamp(.85rem, 1.1vw, 1rem)/1.45 system-ui, sans-serif;
   text-align: start;
   text-wrap: pretty;
+}
+
+.character-quote-speaker {
+  inline-size: 1.15em;
+  block-size: 1.45em;
+  color: var(--character-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .character-profile {

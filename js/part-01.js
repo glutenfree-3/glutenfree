@@ -1228,7 +1228,7 @@ function updateCharacterIntro(){
   const romanLabel=document.getElementById('characterIntroRoman');
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
-  document.getElementById('characterQuote').textContent=quote;
+  document.getElementById('characterQuoteText').textContent=quote;
   characterStatus.show(name.toLowerCase());
   document.getElementById('characterWeaponName').textContent=weapon??'未設定';
   const text=document.getElementById('characterIntroText');

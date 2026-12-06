@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=slim-mobile-nav">
-<link rel="stylesheet" href="css/character-wheel.css?v=gallery-float">
+<link rel="stylesheet" href="css/character-wheel.css?v=quote-speaker">
 <link rel="stylesheet" href="css/world.css?v=slim-mobile-nav">
 <link rel="stylesheet" href="css/media-arcade.css?v=character-collections">
 <link rel="stylesheet" href="css/movie-inventory.css?v=movie-collapse">
@@ -86,7 +86,13 @@
         <p id="characterIntroDisplayName" lang="ja">雨水 翠</p>
         <p id="characterIntroRoman" lang="en">USUI MIDORI</p>
       </div>
-      <button type="button" id="characterQuote" lang="ja"></button>
+      <button type="button" id="characterQuote" lang="ja" aria-description="ボイスを再生">
+        <svg class="character-quote-speaker" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h3l5-4v14l-5-4H3z"/>
+          <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+        </svg>
+        <span id="characterQuoteText"></span>
+      </button>
       <div class="character-profile" id="characterProfile">
         <div class="character-detail-tabs" role="tablist" aria-label="キャラクター詳細" lang="en">
           <button type="button" role="tab" id="characterProfileTab" aria-selected="true" aria-controls="characterIntroText">PROFILE</button>
@@ -399,7 +405,7 @@
 <script src="js/archive-lyric-timing.js?v=1"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/movie-inventory.js?v=movie-extras"></script>
-<script src="js/part-01.js?v=gallery-float"></script>
+<script src="js/part-01.js?v=quote-speaker"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
 </body>
