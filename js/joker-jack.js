@@ -373,19 +373,9 @@
         scheduleQuip();
       },delay);
     }
-    function scheduleCat(){
-      effectLater(()=>{
-        if(!mode||signal.aborted)return;
-        if(!motion.matches&&!document.querySelector('dialog[open]')&&!document.hidden){
-          const styles=['run','walk','peek'];
-          const type=styles[Math.floor(Math.random()*styles.length)];
-          const cat=asset(config.mascot,'jack-cat jack-cat--'+type);
-          layer.append(cat);
-          effectLater(()=>cat.remove(),type==='walk'?7000:3800);
-        }
-        scheduleCat();
-      },9000+Math.random()*11000);
-    }
+    const cat=node('div','jack-cat');
+    cat.append(asset(config.mascot,'jack-cat-sprite'));
+    layer.append(cat);
     document.addEventListener('pointerdown',event=>{
       if(event.button!==0||document.querySelector('dialog[open]')||motion.matches)return;
       if(layer.querySelectorAll('.jack-stamp').length>=8)return;
@@ -397,7 +387,6 @@
       effectLater(()=>stamp.remove(),520);
     },{signal,passive:true});
     scheduleQuip(6900);
-    scheduleCat();
   }
 
   function stopEffects(){
