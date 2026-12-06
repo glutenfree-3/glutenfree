@@ -105,32 +105,15 @@ const characterStatusData = [
     ]
   }
 ];
-const statusUiTextJa = {
-  title: "STATUS",
-  chartTitle: "能力値",
-  scaleMax: "MAX 100",
-  seriousLabel: "BASIC STATUS",
-  uniqueLabel: "UNIQUE STATUS"
-};
-const statusUiTextEn = {
-  title: "STATUS",
-  chartTitle: "PARAMETERS",
-  scaleMax: "MAX 100",
-  seriousLabel: "BASIC STATUS",
-  uniqueLabel: "UNIQUE STATUS"
-};
-
 function createCharacterStatus(panel) {
-  const chart = panel.querySelector('.status-radar');
-  const title = panel.querySelector('.status-title');
-  const scale = panel.querySelector('.status-scale');
-  const languageButtons = [...panel.querySelectorAll('[data-status-language]')];
-  const lists = [...panel.querySelectorAll('.status-values dl')];
-  const headings = [...panel.querySelectorAll('.status-values h4')];
+  const chart = panel.querySelector('.status-plot');
+  const title = panel.querySelector('title');
+  const description = panel.querySelector('desc');
   const charactersById = new Map(characterStatusData.map(character => [character.id, character]));
   const svgNamespace = 'http://www.w3.org/2000/svg';
-  let character;
-  let language = 'ja';
+  const [centerX, centerY] = [195, 123];
+  const radius = 92;
+  let activeCharacter;
 
   function svgElement(name, attributes, label) {
     const element = document.createElementNS(svgNamespace, name);
@@ -139,82 +122,59 @@ function createCharacterStatus(panel) {
     return element;
   }
 
-  function draw() {
-    const {color, stats} = character;
-    const english = language === 'en';
-    const ui = english ? statusUiTextEn : statusUiTextJa;
-    const label = ({labelJa, labelEn}) => english ? labelEn : labelJa;
-    const center = [200, 128];
-    const radius = 83;
+  function draw({nameJa, color, stats}) {
     const angles = stats.map((_, axis) => -Math.PI / 2 + axis * 2 * Math.PI / stats.length);
     const point = (axis, distance) => [
-      center[0] + Math.cos(angles[axis]) * distance,
-      center[1] + Math.sin(angles[axis]) * distance
+      centerX + Math.cos(angles[axis]) * distance,
+      centerY + Math.sin(angles[axis]) * distance
     ];
-    const points = getRadius => stats.map((stat, axis) => point(axis, getRadius(stat)).join(',')).join(' ');
+    const polygon = (className, getRadius) => svgElement('polygon', {
+      class: className,
+      points: stats.map((stat, axis) => point(axis, getRadius(stat)).join(',')).join(' ')
+    });
     const graph = document.createDocumentFragment();
 
     panel.style.setProperty('--status-accent', color);
-    title.textContent = ui.chartTitle;
-    title.lang = language;
-    scale.textContent = ui.scaleMax;
-    headings[0].textContent = ui.seriousLabel;
-    headings[1].textContent = ui.uniqueLabel;
-    for (const button of languageButtons)button.setAttribute('aria-pressed', String(button.dataset.statusLanguage === language));
+    title.textContent = nameJa + 'の能力値';
+    description.textContent = '0〜100の7軸。' + stats.map(stat => stat.labelJa + ' ' + stat.value).join('、') + '。';
 
-    for (const level of [20, 40, 60, 80, 100]) {
-      graph.append(svgElement('polygon', {
-        class: level === 100 ? 'status-grid status-grid-max' : 'status-grid',
-        points: points(() => radius * level / 100)
-      }));
+    for (const level of [100, 80, 60, 40, 20]) {
+      graph.append(polygon(level === 100 ? 'status-grid status-grid-max' : 'status-grid', () => radius * level / 100));
     }
     stats.forEach((_, axis) => {
-      const [x, y] = point(axis, radius);
-      graph.append(svgElement('line', {class: axis >= 5 ? 'status-axis status-unique' : 'status-axis', x1: center[0], y1: center[1], x2: x, y2: y}));
+      const [x, y] = point(axis, radius + 5);
+      const [tickX, tickY] = point(axis, radius - 4);
+      graph.append(
+        svgElement('line', {
+          class: axis >= 5 ? 'status-axis status-unique' : 'status-axis',
+          x1: centerX, y1: centerY, x2: x, y2: y
+        }),
+        svgElement('line', {class: 'status-tick', x1: tickX, y1: tickY, x2: x, y2: y})
+      );
     });
-    graph.append(svgElement('polygon', {class: 'status-shape', points: points(stat => radius * stat.value / 100)}));
+
+    graph.append(polygon('status-shape', stat => radius * stat.value / 100));
     stats.forEach((stat, axis) => {
       const [cx, cy] = point(axis, radius * stat.value / 100);
-      const [x, y] = point(axis, radius + 15);
-      const anchor = axis === 0 ? 'middle' : x < center[0] ? 'end' : 'start';
+      const [x, y] = point(axis, radius + 17);
+      const anchor = axis === 0 ? 'middle' : x < centerX ? 'end' : 'start';
+      const labelClass = axis >= 5 ? 'status-label status-unique' : 'status-label';
       graph.append(
-        svgElement('circle', {class: 'status-point', cx, cy, r: 2.7}),
-        svgElement('text', {
-          class: axis >= 5 ? 'status-label status-unique' : 'status-label',
-          'text-anchor': anchor, x, y, dy: '.35em'
-        }, label(stat))
+        axis >= 5
+          ? svgElement('rect', {class: 'status-point status-unique', x: cx - 2.6, y: cy - 2.6, width: 5.2, height: 5.2, transform: 'rotate(45 ' + cx + ' ' + cy + ')'})
+          : svgElement('circle', {class: 'status-point', cx, cy, r: 2.6}),
+        svgElement('text', {class: labelClass, 'text-anchor': anchor, x, y, dy: '.35em'}, stat.labelJa)
       );
     });
     chart.replaceChildren(graph);
-
-    lists.forEach((list, index) => {
-      list.lang = language;
-      const entries = index === 0 ? stats.slice(0, 5) : stats.slice(5);
-      list.replaceChildren(...entries.flatMap(stat => {
-        const term = document.createElement('dt');
-        const value = document.createElement('dd');
-        term.textContent = label(stat);
-        value.textContent = stat.value;
-        return [term, value];
-      }));
-    });
-  }
-
-  for (const button of languageButtons) {
-    button.addEventListener('click', () => {
-      if (language === button.dataset.statusLanguage) return;
-      language = button.dataset.statusLanguage;
-      draw();
-    });
   }
 
   return {
     show(id) {
-      const nextCharacter = charactersById.get(id);
-      if (!nextCharacter || nextCharacter === character) return;
-      character = nextCharacter;
-      draw();
-      panel.scrollTop = 0;
+      const character = charactersById.get(id);
+      if (!character || character === activeCharacter) return;
+      activeCharacter = character;
+      draw(character);
     }
   };
 }

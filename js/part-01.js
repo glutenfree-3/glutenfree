@@ -876,7 +876,7 @@ function settleCharacterWheel(target){
 }
 
 function updateCharacterIntro(){
-  const {name,displayName,roman,profileId,role,weapon,quote}=characters[characterSelected];
+  const {name,displayName,roman,profileId,weapon,quote}=characters[characterSelected];
   document.getElementById('characterIntroName').textContent=name;
   const nameLabel=document.getElementById('characterIntroDisplayName');
   nameLabel.textContent=displayName??'';
@@ -888,7 +888,6 @@ function updateCharacterIntro(){
   romanLabel.textContent=roman??'';
   romanLabel.hidden=!roman;
   document.getElementById('characterQuote').textContent=quote;
-  document.getElementById('characterRole').textContent=role;
   characterStatus.show(name.toLowerCase());
   document.getElementById('characterWeaponName').textContent=weapon??'未設定';
   const text=document.getElementById('characterIntroText');
