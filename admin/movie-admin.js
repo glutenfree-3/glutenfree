@@ -5,13 +5,19 @@ const find = id => document.getElementById(id);
 const form = find('details');
 const publish = find('publish');
 const fields = form.elements;
-const editableNames = ['title', 'character', 'genre', 'description', 'creatorNote', 'sortOrder', 'thumbnail'];
+const editableNames = ['title', 'character', 'genre', 'description', 'creatorNote', 'sortOrder'];
 const youtubeIdPattern = /^[a-zA-Z0-9_-]{11}$/;
+const embeddedThumbnail = /^data:image\/(?:webp|jpeg);base64,[a-zA-Z0-9+/]+={0,2}$/;
 const thumbnailPreview = find('thumbnailPreview');
+const thumbnailFile = find('thumbnailFile');
+const thumbnailDrop = find('thumbnailDrop');
+const thumbnailStatus = find('thumbnailStatus');
+const thumbnailPlaceholder = fields.thumbnail.placeholder;
 let items = [];
 let baseline = '';
 let selected;
 let preparing = false;
+let importingThumbnail = false;
 
 function videoId(value) {
   if (!value.trim()) return '';
@@ -33,6 +39,7 @@ function videoId(value) {
 }
 
 function imageURL(value) {
+  if (value.startsWith('data:')) return embeddedThumbnail.test(value) ? value : '';
   if (/^images\/[a-zA-Z0-9_./%() -]+(?:\?[a-zA-Z0-9_=&.-]+)?$/.test(value) && !value.includes('..')) {
     return new URL('../' + value, location.href).href;
   }
@@ -70,7 +77,16 @@ function select(item) {
   fields.youtube.value = item.youtubeUrl ?? (item.youtubeId ? 'https://youtu.be/' + item.youtubeId : '');
   fields.locked.checked = item.locked;
   fields.isNew.checked = item.isNew;
+  thumbnailStatus.textContent = '';
+  syncThumbnailField();
   renderPreview();
+}
+
+function syncThumbnailField() {
+  if (!selected) return;
+  const local = embeddedThumbnail.test(selected.thumbnail);
+  fields.thumbnail.value = local ? '' : selected.thumbnail;
+  fields.thumbnail.placeholder = local ? 'ローカル画像を使用中' : thumbnailPlaceholder;
 }
 
 function renderPreview() {
@@ -79,14 +95,18 @@ function renderPreview() {
   fields.youtube.required = !locked;
   fields.youtube.disabled = locked;
   fields.youtube.setCustomValidity(!locked && fields.youtube.value && !id ? '対応するYouTubeのURLを入力してください。' : '');
-  fields.thumbnail.setCustomValidity(!locked && fields.thumbnail.value.trim() && !imageURL(fields.thumbnail.value.trim()) ? 'HTTPSの画像URL、または images/ から始まる画像パスを入力してください。' : '');
+  fields.thumbnail.disabled = thumbnailFile.disabled = locked || importingThumbnail;
+  const clear = find('clearThumbnail');
+  clear.hidden = !selected.thumbnail || locked;
+  clear.disabled = importingThumbnail;
+  fields.thumbnail.setCustomValidity(!locked && selected.thumbnail && !imageURL(selected.thumbnail) ? 'HTTPSの画像URL、または images/ から始まる画像パスを入力してください。' : '');
   find('lockHelp').hidden = !locked;
   find('titlePreview').textContent = locked ? 'UNKNOWN ITEM' : fields.title.value.trim() || '曲名';
   find('metaPreview').textContent = locked ? 'ACCESS DENIED' :
     [fields.character.value && fields.character.selectedOptions[0].textContent, fields.genre.value].filter(Boolean).join(' / ');
   find('descriptionPreview').textContent = locked ? '' : fields.description.value;
   find('notePreview').textContent = locked || !fields.creatorNote.value.trim() ? '' : "CREATOR'S NOTE\n" + fields.creatorNote.value;
-  const source = locked ? '' : imageURL(fields.thumbnail.value.trim()) || (id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '');
+  const source = locked ? '' : imageURL(selected.thumbnail) || (id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '');
   if (source && thumbnailPreview.getAttribute('src') !== source) {
     thumbnailPreview.hidden = false;
     thumbnailPreview.src = source;
@@ -95,6 +115,77 @@ function renderPreview() {
     thumbnailPreview.removeAttribute('src');
   }
 }
+
+async function importThumbnail(file) {
+  if (!file || !selected || selected.locked || importingThumbnail) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+    thumbnailStatus.textContent = '12 MB以下のJPG・PNG・WebPを選択してください。';
+    return;
+  }
+  const item = selected;
+  importingThumbnail = true;
+  resetPublishing();
+  thumbnailStatus.textContent = '画像を縮小中…';
+  renderPreview();
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', {alpha: false});
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    let output;
+    for (const size of [960, 768, 576, 416, 288]) {
+      const scale = Math.min(1, size / longest);
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.fillStyle = '#0a0f08';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      output = canvas.toDataURL('image/webp', .82);
+      if (!output.startsWith('data:image/webp;')) output = canvas.toDataURL('image/jpeg', .78);
+      if (embeddedThumbnail.test(output) && output.length <= 80_000) break;
+    }
+    if (!embeddedThumbnail.test(output) || output.length > 80_000) throw new Error();
+    if (!items.includes(item) || item.locked) return;
+    item.thumbnail = output;
+    if (selected === item) {
+      syncThumbnailField();
+      thumbnailStatus.textContent = '画像を追加しました。公開用データに含まれます。';
+    }
+  } catch {
+    if (selected === item) thumbnailStatus.textContent = '画像を読み込めませんでした。別のファイルでお試しください。';
+  } finally {
+    URL.revokeObjectURL(source);
+    importingThumbnail = false;
+    if (selected) renderPreview();
+  }
+}
+
+thumbnailFile.addEventListener('change', () => {
+  importThumbnail(thumbnailFile.files[0]);
+  thumbnailFile.value = '';
+});
+
+for (const type of ['dragenter', 'dragover', 'dragleave', 'drop']) {
+  thumbnailDrop.addEventListener(type, event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    const hovering = type === 'dragenter' || type === 'dragover';
+    thumbnailDrop.toggleAttribute('data-drag', hovering && !thumbnailFile.disabled);
+    if (type === 'drop') importThumbnail(event.dataTransfer.files[0]);
+  });
+}
+
+find('clearThumbnail').addEventListener('click', () => {
+  selected.thumbnail = '';
+  resetPublishing();
+  syncThumbnailField();
+  thumbnailStatus.textContent = 'サムネイルの指定を解除しました。';
+  fields.thumbnail.focus();
+  renderPreview();
+});
 
 function serialize() {
   return [...items].sort((a, b) => a.sortOrder - b.sortOrder).map(({youtubeUrl, ...item}) => {
@@ -130,7 +221,8 @@ async function readGitHubInventory() {
 }
 
 form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', () => {
+form.addEventListener('input', event => {
+  if (event.target === thumbnailFile) return;
   resetPublishing();
   for (const name of editableNames) {
     selected[name] = name === 'sortOrder' ? fields[name].valueAsNumber : fields[name].value.trim();
@@ -139,6 +231,10 @@ form.addEventListener('input', () => {
   selected.youtubeId = videoId(selected.youtubeUrl);
   selected.locked = fields.locked.checked;
   selected.isNew = fields.isNew.checked;
+  if (event.target === fields.thumbnail) {
+    selected.thumbnail = fields.thumbnail.value.trim();
+    thumbnailStatus.textContent = '';
+  }
   renderList();
   renderPreview();
 });
@@ -167,6 +263,10 @@ find('remove').addEventListener('click', () => {
 publish.addEventListener('submit', async event => {
   event.preventDefault();
   if (preparing) return;
+  if (importingThumbnail) {
+    find('publishStatus').textContent = '画像の縮小が終わってから、もう一度押してください。';
+    return;
+  }
   resetPublishing();
   const message = find('publishStatus');
   const invalid = items.find(item => validationError(item));
@@ -177,6 +277,11 @@ publish.addEventListener('submit', async event => {
     return;
   }
   const data = serialize();
+  const output = JSON.stringify(data, null, 2) + '\n';
+  if (new TextEncoder().encode(output).length > 750_000) {
+    message.textContent = '公開用データが750 KBを超えています。一部のサムネイルを画像URLに変更してください。';
+    return;
+  }
   if (JSON.stringify(data) === baseline) {
     message.textContent = '公開する変更はありません。';
     return;
@@ -186,7 +291,6 @@ publish.addEventListener('submit', async event => {
   find('editor').inert = true;
   find('publishButton').disabled = true;
   message.textContent = 'GitHubの最新データを確認中…';
-  const output = JSON.stringify(data, null, 2) + '\n';
   // Start the clipboard operation inside the user gesture for Safari.
   const copied = navigator.clipboard?.writeText(output).then(() => true, () => false);
   try {
