@@ -14,11 +14,11 @@ const burgerBeatData = {
   },
   portraitFolder: 'portraits/',
   results: {
-    S: ['BURGER MASTER!', 'お前、バーガー屋開けんじゃねぇの？ ……で、俺の分は？', 'excited', 'mega'],
-    A: ['DOUBLE STACK HERO!', 'へぇ、なかなかやるじゃん。普通に美味そう。', 'happy', 'triple'],
-    B: ['NOT BAD!', 'まあ、食えなくはねぇな。', 'happy', 'double'],
-    C: ['NEEDS MORE CHEESE!', '……具材どこいったんだよ。', 'worried', 'single'],
-    D: ['KITCHEN DISASTER!', 'お前もう厨房入んな。', 'worried', 'single']
+    S: ['BURGER MASTER!', 'お前、バーガー屋開けんじゃねぇの？ ……で、俺の分は？', 'mega'],
+    A: ['DOUBLE STACK HERO!', 'へぇ、なかなかやるじゃん。普通に美味そう。', 'triple'],
+    B: ['NOT BAD!', 'まあ、食えなくはねぇな。', 'double'],
+    C: ['NEEDS MORE CHEESE!', '……具材どこいったんだよ。', 'single'],
+    D: ['KITCHEN DISASTER!', 'お前もう厨房入んな。', 'single']
   },
   milestones: {5:'DOUBLE STACK',10:'TRIPLE STACK',20:'MEGA STACK',30:'MONSTER STACK',50:'STACK OVERFLOW'},
   // [pitches, spacing, duration, gain]; override a cue with an audio URL if needed.

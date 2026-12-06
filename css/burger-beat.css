@@ -207,7 +207,7 @@ body.bb-open { overflow: hidden; }
 .bb-chef { display: flex; align-items: center; gap: .6em; font: 650 clamp(.65rem, 1.3vw, .86rem)/1.4 system-ui,sans-serif; }
 .bb-chef img { width: min(33%, 94px); }
 #bbCue { color: #ffde7d; font-size: clamp(.58rem, 1.75vw, 1rem); min-height: 1.2em; }
-#burgerBeat :is(#bbFace,#bbResultFace) {
+#burgerBeat #bbFace {
   aspect-ratio: 1;
   object-fit: contain;
   object-position: center bottom;
@@ -221,9 +221,8 @@ body.bb-open { overflow: hidden; }
 .bb-curtain p { color: var(--bb-lime); text-align: center; flex: 0 0 100%; font-weight: 900; font-size: clamp(1.7rem, 7vw, 4rem); margin: 0; }
 .bb-curtain[data-kind="error"] p { font-size: 1rem; }
 .bb-results { display: grid; gap: var(--bb-gutter); grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); align-items: center; }
-.bb-results-art { position: relative; display: grid; place-items: center; }
-.bb-results-art img:first-child { width: min(70%, 230px); }
-.bb-results-art img + img { width: min(42%, 150px); margin-top: -10%; justify-self: end; }
+.bb-results-art { display: grid; place-items: center; }
+.bb-results-art img { width: min(82%, 270px); }
 .bb-results h2 { color: #e4ffb8; margin: .2em 0 .35em; line-height: 1.1; }
 #bbRank { color: var(--bb-lime); font-size: 2em; }
 #bbResultTitle { font-style: italic; }
@@ -240,8 +239,7 @@ body.bb-open { overflow: hidden; }
   .bb-character { grid-column: span 2; }
   .bb-character:nth-child(5) { grid-column: 2 / span 2; }
   #burgerBeat .bb-character img { aspect-ratio: 1.15; }
-  .bb-results-art img:first-child { max-height: 145px; }
-  .bb-results-art img + img { max-height: 72px; margin-top: -66px; }
+  .bb-results-art img { max-height: min(30svh, 190px); }
   .bb-play-grid { display: flex; flex-direction: column-reverse; gap: 7px; }
   .bb-game { --bb-field-height: clamp(146px, calc(100dvh - 264px), 435px); }
   .bb-game-side { min-height: 62px; height: 62px; padding: 4px; display: grid; grid-template: 1fr auto / 1fr .8fr 1fr; grid-template-areas: "order plate chef" "cue plate chef"; gap: 1px 7px; overflow: hidden; }
