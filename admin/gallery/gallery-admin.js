@@ -260,6 +260,7 @@ let loadedOrder;
 let orderLoading = true;
 let preparingOrder = false;
 let removeTrigger;
+let orderDrag;
 const gallerySourcesReady = new Map();
 
 for (const option of destination.querySelectorAll('option[value^="gallery:"]')) {
@@ -308,7 +309,8 @@ function updateOrderPublishState() {
   orderPrepare.disabled = !loadedOrder || preparingOrder || !orderDraft.size;
 }
 
-function moveManagedArtwork(key, from, offset) {
+function moveManagedArtwork(key, from, offset, restoreFocus = true) {
+  if (!loadedOrder || preparingOrder || !offset) return;
   const rows = orderedManageArtworks(key);
   const to = from + offset;
   if (to < 0 || to >= rows.length) return;
@@ -323,17 +325,25 @@ function moveManagedArtwork(key, from, offset) {
   orderOutput.value = '';
   orderStatus.textContent = orderDraft.size ? orderDraft.size + '件の掲載先に未公開の変更があります。' : '公開する変更はありません。';
   renderManagedGallery();
+  if (!restoreFocus) return;
   const target = manageList.children[to];
   (target.querySelector(offset < 0 ? '.gallery-move-up:not(:disabled)' : '.gallery-move-down:not(:disabled)')
     ?? target.querySelector('.gallery-move:not(:disabled)'))?.focus({preventScroll:true});
 }
 
 function renderManagedGallery() {
+  cancelOrderDrag();
   const key = manageCharacter.value;
   const type = key.split(':')[0];
   const visible = orderedManageArtworks(key);
   manageList.replaceChildren(...visible.map((artwork, index) => {
     const row = document.createElement('li');
+    const handle = document.createElement('span');
+    handle.className = 'gallery-order-handle';
+    handle.textContent = '⠿';
+    handle.title = 'ドラッグで並べ替え';
+    handle.setAttribute('aria-hidden', 'true');
+    if (!loadedOrder || preparingOrder || visible.length < 2) handle.setAttribute('data-disabled', '');
     const image = document.createElement('img');
     image.src = '../../' + artwork.src;
     image.alt = '';
@@ -361,7 +371,7 @@ function renderManagedGallery() {
       remove.addEventListener('click', () => openGalleryRemoval(artwork, remove));
       actions.append(remove);
     }
-    row.append(image, caption, actions);
+    row.append(handle, image, caption, actions);
     return row;
   }));
   const ready = type === 'home' ? true : gallerySourcesReady.get(type);
@@ -375,6 +385,75 @@ function renderManagedGallery() {
 function sameOrder(first, second) {
   return JSON.stringify(first ?? []) === JSON.stringify(second ?? []);
 }
+
+function cancelOrderDrag() {
+  if (!orderDrag) return;
+  const {row, marker, frame} = orderDrag;
+  orderDrag = undefined;
+  cancelAnimationFrame(frame);
+  row.removeAttribute('data-order-dragging');
+  marker?.removeAttribute('data-order-drop');
+}
+
+function showOrderDrop() {
+  if (!orderDrag?.active) return;
+  const viewport = window.visualViewport;
+  const edge = viewport?.height ?? innerHeight;
+  const y = orderDrag.y;
+  let scroll = 0;
+  if (y < 48) scroll = -10;
+  else if (y > edge - 48) scroll = 10;
+  if (scroll) window.scrollBy({top: scroll, behavior: 'instant'});
+
+  const others = [...manageList.children].filter(row => row !== orderDrag.row);
+  let to = others.findIndex(row => {
+    const rect = row.getBoundingClientRect();
+    return y < rect.top + rect.height / 2;
+  });
+  if (to < 0) to = others.length;
+  orderDrag.to = to;
+  const marker = others[to] ?? others.at(-1);
+  orderDrag.marker?.removeAttribute('data-order-drop');
+  orderDrag.marker = marker;
+  marker?.setAttribute('data-order-drop', to < others.length ? 'before' : 'after');
+  if (scroll) orderDrag.frame = requestAnimationFrame(showOrderDrop);
+}
+
+manageList.addEventListener('pointerdown', event => {
+  if (orderDrag || !event.isPrimary || event.button !== 0) return;
+  const handle = event.target.closest('.gallery-order-handle:not([data-disabled])');
+  if (!handle) return;
+  const row = handle.closest('li');
+  const from = [...manageList.children].indexOf(row);
+  orderDrag = {id:event.pointerId, key:manageCharacter.value, row, from, to:from, start:event.clientY};
+  handle.setPointerCapture(event.pointerId);
+});
+
+manageList.addEventListener('pointermove', event => {
+  if (orderDrag?.id !== event.pointerId) return;
+  if (!orderDrag.active && Math.abs(event.clientY - orderDrag.start) < 5) return;
+  event.preventDefault();
+  orderDrag.active = true;
+  orderDrag.y = event.clientY;
+  orderDrag.row.setAttribute('data-order-dragging', '');
+  cancelAnimationFrame(orderDrag.frame);
+  showOrderDrop();
+});
+
+manageList.addEventListener('pointerup', event => {
+  if (orderDrag?.id !== event.pointerId) return;
+  const {key, from, to, active} = orderDrag;
+  cancelOrderDrag();
+  if (active && key === manageCharacter.value) moveManagedArtwork(key, from, to - from, false);
+});
+for (const type of ['pointercancel','lostpointercapture']) {
+  manageList.addEventListener(type, event => {
+    if (orderDrag?.id === event.pointerId) cancelOrderDrag();
+  });
+}
+document.addEventListener('keydown', event => {
+  if (orderDrag && event.key === 'Escape') cancelOrderDrag();
+});
 
 manageCharacter.addEventListener('change', renderManagedGallery);
 
@@ -404,8 +483,10 @@ for (const [type, file] of [['gallery','gallery-artwork.json'], ['movie','movie-
 
 gfArtworkOrder.load().then(order => {
   loadedOrder = order;
-}).catch(() => {
-  orderStatus.textContent = '公開中の表示順を読み込めませんでした。再読み込みしてください。';
+}).catch(error => {
+  orderStatus.textContent = error instanceof SyntaxError
+    ? '公開中の表示順データに形式エラーがあります。GitHubで、既存の内容をすべて置き換えているか確認してください。'
+    : '公開中の表示順を読み込めませんでした。再読み込みしてください。';
 }).finally(() => {
   orderLoading = false;
   renderManagedGallery();
@@ -423,7 +504,7 @@ orderPrepare.addEventListener('click', async () => {
     const file = await response.json();
     if (file.encoding !== 'base64') throw new Error('Invalid source format');
     const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
-    const current = gfArtworkOrder.parse(JSON.parse(new TextDecoder().decode(bytes)));
+    const current = gfArtworkOrder.parseText(new TextDecoder().decode(bytes));
     for (const key of orderDraft.keys()) {
       if (!sameOrder(current[key], loadedOrder[key])) {
         orderStatus.textContent = 'この掲載先の表示順はGitHubで先に更新されています。再読み込みしてから並べ替えてください。';
@@ -435,8 +516,10 @@ orderPrepare.addEventListener('click', async () => {
     orderResult.hidden = false;
     orderStatus.textContent = '公開用データを用意しました。GitHubで確定するとサイトに反映されます。';
     field('galleryCopyOrder').focus();
-  } catch {
-    orderStatus.textContent = 'GitHubの最新データを確認できませんでした。時間をおいて再試行してください。';
+  } catch (error) {
+    orderStatus.textContent = error instanceof SyntaxError
+      ? 'GitHubの表示順データに形式エラーがあります。データを追記せず、全文を置き換えてください。'
+      : 'GitHubの最新データを確認できませんでした。時間をおいて再試行してください。';
   } finally {
     preparingOrder = false;
     renderManagedGallery();

@@ -15,11 +15,21 @@ const gfArtworkOrder = (() => {
       Array.isArray(paths) && paths.every(path => typeof path === 'string')
     ));
   }
+  function parseText(text) {
+    try {
+      return parse(JSON.parse(text));
+    } catch (error) {
+      // A pasted replacement can leave the initial empty object at the end.
+      const restored = text.replace(/\s*\{\s*\}\s*$/, '');
+      if (!(error instanceof SyntaxError) || restored === text) throw error;
+      return parse(JSON.parse(restored));
+    }
+  }
   function load() {
     request ??= fetch(url, {cache: 'no-cache'}).then(response => {
       if (!response.ok) throw new Error('Artwork order unavailable');
-      return response.json();
-    }).then(parse).catch(error => {
+      return response.text();
+    }).then(parseText).catch(error => {
       request = undefined;
       throw error;
     });
@@ -36,5 +46,5 @@ const gfArtworkOrder = (() => {
       (ranks.get(id(a.src)) ?? paths.length) - (ranks.get(id(b.src)) ?? paths.length)
     );
   }
-  return {home,load,parse,id,arrange};
+  return {home,load,parseText,id,arrange};
 })();
