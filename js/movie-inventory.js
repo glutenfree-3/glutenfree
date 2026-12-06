@@ -162,7 +162,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     use.disabled = locked;
     source.hidden = locked;
     extras.hidden = locked;
-    if (locked) extras.open = false;
+    if (locked) extrasArtwork.replaceChildren();
     if (locked) {
       cover.onerror = null;
       cover.hidden = true;
@@ -172,7 +172,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       setCover(cover, item, preview);
       source.href = externalURL(item);
     }
-    if (extras.open) renderExtras();
+    if (!locked) renderExtras();
     buttons.forEach((button, buttonIndex) => {
       const selected = buttonIndex === index;
       button.setAttribute('aria-pressed', String(selected));
@@ -186,7 +186,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   async function renderExtras() {
     const item = items[selectedIndex];
-    if (!item || isLocked(item) || !extras.open) return;
+    if (!item || isLocked(item)) return;
     extrasArtwork.replaceChildren();
     extrasStatus.hidden = false;
     extrasStatus.textContent = '制作素材を読み込み中…';
@@ -201,7 +201,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       });
     try {
       const [artwork, order] = await Promise.all([extrasRequest, gfArtworkOrder.load().catch(() => ({}))]);
-      if (!extras.open || items[selectedIndex] !== item) return;
+      if (extras.hidden || items[selectedIndex] !== item) return;
       const assets = artwork.filter(asset => asset?.movie === item.id &&
         typeof asset.src === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
       const sources = gfArtworkOrder.arrange(assets, order['movie:' + item.id]).map(({src}) => src);
@@ -223,13 +223,11 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       extrasStatus.hidden = tiles.length > 0;
       extrasStatus.textContent = tiles.length ? '' : 'この動画の制作素材は準備中です。';
     } catch {
-      if (extras.open && items[selectedIndex] === item) {
-        extrasStatus.textContent = '制作素材を読み込めませんでした。閉じてから、もう一度開いてください。';
+      if (!extras.hidden && items[selectedIndex] === item) {
+        extrasStatus.textContent = '制作素材を読み込めませんでした。動画を選び直すか、ページを再読み込みしてください。';
       }
     }
   }
-
-  extras.addEventListener('toggle', () => { if (extras.open) renderExtras(); });
 
   let extrasDrag;
   let ignoreExtrasClick = false;
