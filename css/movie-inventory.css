@@ -403,10 +403,31 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
   object-fit: contain;
 }
 
+@media (pointer: fine) {
+  .movie-extras-artwork[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  #pagePanel .movie-extras-artwork[data-dragging] .movie-extra-art {
+    cursor: grabbing;
+  }
+}
+
 #gfViewer[data-sequence] {
+  width: min(960px, calc(100% - 28px));
+  height: min(760px, 84dvh);
+  margin: auto;
   padding-block-end: 44px;
   overflow: hidden;
   overscroll-behavior: contain;
+  background: #080b08;
+  box-shadow: 0 12px 52px #000a;
+}
+
+#gfViewer[data-sequence]::backdrop {
+  background: #000a;
 }
 
 #gfViewer[data-sequence] img {

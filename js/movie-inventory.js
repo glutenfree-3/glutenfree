@@ -214,8 +214,9 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         image.src = src;
         image.alt = '';
         image.loading = 'lazy';
+        image.draggable = false;
         tile.append(image);
-        tile.addEventListener('click', () => gfOpenArtSequence(sources, index));
+        tile.addEventListener('click', () => gfOpenArtSequence(sources, index, tile));
         return tile;
       });
       extrasArtwork.replaceChildren(...tiles);
@@ -229,6 +230,41 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   }
 
   extras.addEventListener('toggle', () => { if (extras.open) renderExtras(); });
+
+  let extrasDrag;
+  let ignoreExtrasClick = false;
+  extrasArtwork.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    ignoreExtrasClick = false;
+    if (!event.target.closest('.movie-extra-art') || extrasArtwork.scrollWidth <= extrasArtwork.clientWidth) return;
+    extrasDrag = {id: event.pointerId, start: event.clientX, left: extrasArtwork.scrollLeft, moving: false};
+  });
+  extrasArtwork.addEventListener('pointermove', event => {
+    if (extrasDrag?.id !== event.pointerId) return;
+    const offset = event.clientX - extrasDrag.start;
+    if (!extrasDrag.moving && Math.abs(offset) < 7) return;
+    if (!extrasDrag.moving) {
+      extrasDrag.moving = true;
+      ignoreExtrasClick = true;
+      extrasArtwork.setPointerCapture(event.pointerId);
+      extrasArtwork.setAttribute('data-dragging', '');
+    }
+    event.preventDefault();
+    extrasArtwork.scrollLeft = extrasDrag.left - offset;
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
+    extrasArtwork.addEventListener(type, event => {
+      if (extrasDrag?.id !== event.pointerId || (type === 'pointerleave' && extrasDrag.moving)) return;
+      extrasDrag = undefined;
+      extrasArtwork.removeAttribute('data-dragging');
+    });
+  }
+  extrasArtwork.addEventListener('click', event => {
+    if (!ignoreExtrasClick || event.detail === 0) return;
+    ignoreExtrasClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 
   function loadYouTubeAPI() {
     if (window.YT?.Player) return Promise.resolve(window.YT);

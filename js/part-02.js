@@ -5,6 +5,7 @@ const gfArtCount = document.getElementById('gfArtCount');
 const gfArtMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let gfArtSequence;
 let gfArtPointer;
+let gfArtBackdropPress;
 let gfArtTransition;
 let gfArtWheel = {time: 0, distance: 0, moved: false};
 
@@ -17,10 +18,11 @@ function gfOpenArt(src) {
   gfArtViewer.showModal();
 }
 
-function gfOpenArtSequence(sources, index) {
+function gfOpenArtSequence(sources, index, trigger) {
   if (!sources.length) return;
-  gfArtSequence = {sources,index};
+  gfArtSequence = {sources,index,trigger};
   gfArtPointer = undefined;
+  gfArtBackdropPress = undefined;
   gfArtWheel = {time: 0, distance: 0, moved: false};
   gfArtViewer.setAttribute('data-sequence', '');
   gfArtNavigation.hidden = sources.length < 2;
@@ -52,15 +54,34 @@ function gfStepArt(direction) {
 document.getElementById('gfCloseArt').addEventListener('click', () => gfArtViewer.close());
 document.getElementById('gfArtPrev').addEventListener('click', () => gfStepArt(-1));
 document.getElementById('gfArtNext').addEventListener('click', () => gfStepArt(1));
+function gfIsArtBackdrop(event) {
+  if (event.target !== gfArtViewer) return false;
+  const rect = gfArtViewer.getBoundingClientRect();
+  return event.clientX < rect.left || event.clientX >= rect.right ||
+    event.clientY < rect.top || event.clientY >= rect.bottom;
+}
+gfArtViewer.addEventListener('pointerdown', event => {
+  gfArtBackdropPress = gfArtSequence && gfIsArtBackdrop(event) ? event.pointerId : undefined;
+});
+gfArtViewer.addEventListener('pointerup', event => {
+  if (gfArtBackdropPress === event.pointerId && gfIsArtBackdrop(event)) {
+    event.preventDefault();
+    gfArtViewer.close();
+  }
+  gfArtBackdropPress = undefined;
+});
+gfArtViewer.addEventListener('pointercancel', () => { gfArtBackdropPress = undefined; });
 gfArtViewer.addEventListener('click', event => {
   if (!gfArtSequence && event.target === gfArtImage) gfArtViewer.close();
 });
 gfArtViewer.addEventListener('close', () => {
   if (gfArtViewer.open) return;
   gfArtTransition?.cancel();
+  const trigger = gfArtSequence?.trigger;
   gfArtSequence = gfArtPointer = undefined;
   gfArtViewer.removeAttribute('data-sequence');
   gfArtNavigation.hidden = true;
+  if (trigger?.isConnected) trigger.focus({preventScroll:true});
 });
 gfArtViewer.addEventListener('keydown', event => {
   if (!gfArtSequence || event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;

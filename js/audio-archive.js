@@ -34,6 +34,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   let frame = 0;
   let lastDraw = 0;
   let activeIndex = -1;
+  let trackAccent;
   let active = false;
   let softwareVolume;
   let live = false;
@@ -64,6 +65,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
+    if (track.accent) button.style.setProperty('--archive-file-accent', track.accent);
     const fileIcon = document.createElement('span');
     fileIcon.className = 'archive-file-icon';
     fileIcon.setAttribute('aria-hidden', 'true');
@@ -77,7 +79,15 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     const access = document.createElement('span');
     access.className = 'archive-file-access';
     access.textContent = 'ACCESS GRANTED';
-    name.append(label, access);
+    name.append(label);
+    if (track.artist) {
+      const artist = document.createElement('span');
+      artist.className = 'archive-file-artist';
+      artist.lang = 'ja';
+      artist.textContent = track.artist;
+      name.append(artist);
+    }
+    name.append(access);
     const open = document.createElement('span');
     open.className = 'archive-file-open';
     open.textContent = '// OPEN';
@@ -215,7 +225,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     if (!area) return;
     const { context, width, height } = area;
     const middle = height / 2;
-    context.fillStyle = '#bede9c55';
+    context.fillStyle = trackAccent ? trackAccent + '55' : '#bede9c55';
     context.fillRect(0, middle, width, 1);
     if (!hasSignal) return;
     if (waveMode === 'mirror') {
@@ -239,13 +249,13 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
-    context.strokeStyle = '#c4ff00';
+    context.strokeStyle = trackAccent || '#c4ff00';
     context.lineWidth = 2.5;
-    context.shadowColor = '#b4ec347a';
+    context.shadowColor = trackAccent ? trackAccent + '7a' : '#b4ec347a';
     context.shadowBlur = 7;
     context.stroke();
     context.shadowBlur = 0;
-    context.strokeStyle = '#f1ffd0';
+    context.strokeStyle = trackAccent ? '#fff8e6' : '#f1ffd0';
     context.lineWidth = .85;
     context.stroke();
   }
@@ -264,9 +274,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     const column = width / count;
     const middle = height / 2;
     const gradient = context.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#deff80');
-    gradient.addColorStop(.5, '#86c129a0');
-    gradient.addColorStop(1, '#deff80');
+    gradient.addColorStop(0, trackAccent || '#deff80');
+    gradient.addColorStop(.5, trackAccent ? trackAccent + 'a0' : '#86c129a0');
+    gradient.addColorStop(1, trackAccent || '#deff80');
     context.fillStyle = gradient;
     for (let index = 0; index < count; index++) {
       const half = Math.pow(frequencyPeak(index, count), 1.45) * middle * .92;
@@ -280,10 +290,10 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     if (!area) return;
     const { context, width, height } = area;
     const column = width / count;
-    context.fillStyle = '#779a2466';
+    context.fillStyle = trackAccent ? trackAccent + '66' : '#779a2466';
     context.fillRect(0, height - 1, width, 1);
     if (!live) return;
-    context.fillStyle = '#c4ff00';
+    context.fillStyle = trackAccent || '#c4ff00';
     for (let index = 0; index < count; index++) {
       const bar = frequencyPeak(index, count) * height * .94;
       context.fillRect(index * column, height - bar, Math.max(1, column - 2), bar);
@@ -356,6 +366,10 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   function select(index) {
     activeIndex = index;
     const track = tracks[index];
+    trackAccent = track.accent;
+    root.toggleAttribute('data-themed-track', Boolean(trackAccent));
+    if (trackAccent) root.style.setProperty('--media-accent', trackAccent);
+    else root.style.removeProperty('--media-accent');
     const hasLyricsView = typeof track.lyrics === 'string';
     if (!hasLyricsView && (views.contains(document.activeElement) || lyricsPanel.contains(document.activeElement))) {
       play.focus({ preventScroll: true });
@@ -416,7 +430,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
           stanza = true;
           continue;
         }
-        if (line && !stanza && track.lyricsLanguage === 'en' && /^（.*）$/.test(text)) {
+        if (line && !stanza && track.lyricsLanguage === 'en' && /^(?:（.*）|\(.*\))$/.test(text)) {
           const translation = document.createElement('span');
           translation.className = 'archive-lyric-translation';
           translation.lang = 'ja';
@@ -437,7 +451,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     } else if (track.lyricsLanguage === 'en') {
       const lines = track.lyrics.split('\n').flatMap((line, index) => {
         const prefix = index === 0 ? [] : ['\n'];
-        if (!/^（.*）$/.test(line)) return [...prefix, line];
+        if (!/^(?:（.*）|\(.*\))$/.test(line)) return [...prefix, line];
         const translation = document.createElement('span');
         translation.className = 'archive-lyric-translation';
         translation.lang = 'ja';
