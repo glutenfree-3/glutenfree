@@ -547,10 +547,8 @@ function route(){
   if(galleryRoute)activateCharacterDetailTab(characterGalleryTabIndex,false);
   else if(hash==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
 
-  let target=pageSections.find(section=>section.id===hash);
-  if(galleryRoute)target=pageSections[1];
-  if(removedChapter)target=pageSections[2];
-  if(hash==='music')target=pageSections[3];
+  const sectionId=galleryRoute?'characters':removedChapter?'world':hash==='music'?'media':hash;
+  let target=pageSections.find(section=>section.id===sectionId);
   if(hash==='movies')target=moviesArcade;
   if(hash.startsWith('world-') && !removedChapter){
     const chapter=document.getElementById(hash);
