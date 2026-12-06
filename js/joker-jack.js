@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let heroRotation;
+  let heroRotation, openingImage;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -119,6 +119,7 @@
     voice=new Audio(src);
     voice.volume=Math.min(.9,bgm.volume*3.4);
     voice.play().catch(()=>{});
+    return voice;
   }
   bgm.addEventListener('volumechange',()=>{
     if(effectAudio){
@@ -136,7 +137,7 @@
     if(!deadline||!mode)return;
     const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
     clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-    if(seconds===0)restoreImmediately(true,true);
+    if(seconds===0)restoreImmediately(true,true,true);
   }
   function startClock(){
     deadline=Date.now()+config.durationMs;
@@ -156,6 +157,8 @@
     phase=newPhase;
     overlay.dataset.phase=newPhase;
     overlay.setAttribute('aria-label',label);
+    skip.hidden=newPhase==='exit-screen';
+    exit.textContent=newPhase==='exit-screen'?'閉じる':'即時終了';
     logs.replaceChildren();
     quote.textContent='';
     artBox.replaceChildren();
@@ -183,6 +186,12 @@
     clearTimers(timers);
     showOverlay('enter-flip','翡彩のカード');
     cardFlip(src);
+    const first=config.heroSlides[0];
+    if(first){
+      openingImage=asset(first.src,'jack-hero-art',first.alt);
+      openingImage.fetchPriority='high';
+      openingImage.decode().catch(()=>{});
+    }
     skip.focus();
     later(beginTakeover,motion.matches?60:600);
   }
@@ -204,8 +213,8 @@
       headline.textContent='JOKER JACK!';
       kicker.textContent='NEW ADMIN：HIIRO';
       quote.textContent='翡彩「'+config.greeting+'」';
+      later(enableMode,short?80:170);
     },short?260:1020);
-    later(enableMode,short?1100:2950);
   }
 
   function swapLabel(el,text){
@@ -248,11 +257,12 @@
     let current=0;
     let rotating=!motion.matches;
     const shots=config.heroSlides.map(({src,alt},i)=>{
-      const image=asset(src,'jack-hero-art',alt);
+      const image=i===0&&openingImage?openingImage:asset(src,'jack-hero-art',alt);
       image.decoding='async';
       image.fetchPriority=i===0?'high':'low';
       return image;
     });
+    openingImage=null;
     const counter=node('span','jack-hero-counter');
     counter.setAttribute('aria-hidden','true');
     const back=button('‹',()=>move(-1));
@@ -402,31 +412,28 @@
     addLog('> REMOVING UNAUTHORIZED CAT…');
     artBox.append(asset(config.mascot,'jack-alert-cat'));
     playTone('recovery');
-    const step=motion.matches?590:940;
-    for(const [i,[name,line]] of config.dialogue.entries()){
-      later(()=>{
-        quote.textContent=name+'「'+line+'」';
-        say(config.voices.recovery[i]);
-        if(i>=2)overlay.dataset.phase='recovery-clean';
-      },i*step+130);
-    }
-    later(()=>{
-      headline.textContent='SYSTEM RESTORED';
-      quote.textContent='不正ユーザー（猫）の排除に成功しました。';
-      restoreImmediately(true);
-    },step*4+470);
+    later(()=>restoreImmediately(true,false,true),motion.matches?380:770);
     skip.focus();
   }
-  function skipTransition(){
-    if(phase.startsWith('enter')){
-      if(phase==='enter-flip'){
-        clearTimers(timers);
-        beginTakeover();
-        later(enableMode,motion.matches?0:120);
-      }else enableMode();
-    }else if(mode)restoreImmediately(true);
+  function showExitScreen(timedOut){
+    showOverlay('exit-screen','ジョーカータイム終了');
+    kicker.textContent=timedOut?'JOKER TIME 終了':'ADMIN ACCESS：MIDORI';
+    headline.textContent='SYSTEM RESTORED';
+    addLog('不正ユーザー（猫）の排除に成功しました。');
+    const cue=say(config.voices.exit);
+    if(cue){
+      cue.addEventListener('ended',()=>{
+        if(phase==='exit-screen')restoreImmediately(false);
+      },{once:true});
+    }
+    later(()=>restoreImmediately(false),cue?11500:1700);
+    exit.focus();
   }
-  function restoreImmediately(showMessage,timedOut=false){
+  function skipTransition(){
+    if(phase.startsWith('enter'))enableMode();
+    else if(mode)restoreImmediately(true);
+  }
+  function restoreImmediately(showMessage,timedOut=false,withExitScreen=false){
     const wasMode=mode;
     clearInterval(clockTimer);
     clearTimeout(limitTimer);
@@ -438,6 +445,7 @@
     effectAudio?.pause();
     effectAudio=null;
     mode=false;
+    openingImage=null;
     phase='idle';
     if(overlay.open)overlay.close();
     artBox.replaceChildren();
@@ -454,7 +462,9 @@
       audioArchive.setAccentOverride();
       endTemporaryBgm();
       navigate('#home');
-      if(showMessage){
+      if(withExitScreen&&!document.querySelector('dialog[open],#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])')){
+        showExitScreen(timedOut);
+      }else if(showMessage){
         result.textContent=timedOut?'JOKER TIME 終了 / SYSTEM RESTORED':'SYSTEM RESTORED / 不正ユーザー（猫）の排除に成功しました。';
         result.hidden=false;
         later(()=>{result.hidden=true;},4400);

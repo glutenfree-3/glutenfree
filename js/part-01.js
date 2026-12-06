@@ -584,7 +584,7 @@ function beginTemporaryBgm(theme){
     playing:movieAudioState?.resume ?? (!bgm.paused&&!bgm.ended)
   };
   bgm.pause();
-  bgm.loop=true;
+  bgm.loop=theme.loop??true;
   bgm.src=theme.src;
   bgm.load();
   trackTitle.textContent=theme.title;

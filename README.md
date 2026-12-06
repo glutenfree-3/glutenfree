@@ -19,4 +19,4 @@ Images and music are original supplied assets; do not redistribute without permi
 
 翡彩のカードは `js/joker-jack-data.js` の `cardSource` で既存の MOVIE EXTRAS の素材を指定します。並び順を変更しても、同じ画像が入口になります。カード裏面、トップのイラスト一覧（`heroSlides`）、ロゴ、肉球、ミニ化け猫、台詞、SEの設定も同じファイルから変更できます。
 
-未登録のボイスは文字で表示します。後から `voices.enter` と `voices.recovery` に台詞順の音声パスを追加できます。専用曲は `theme` に曲名と音源パスを指定します。通常の曲一覧には追加せず、`durationMs` で設定した時間が経つと専用曲を終了して元の再生状態に戻します。乗っ取り中の表示はリロードで解除し、初回達成記録だけ保存します。
+開始・終了画面のボイスは `voices.enter` と `voices.exit` の音声パスで差し替えられます。曲末尾の復旧ボイスは、専用曲のミックスに収録しています。専用曲は `theme` に曲名と音源パスを指定します。通常の曲一覧には追加せず、`durationMs` で設定した時間が経つと専用曲を終了して元の再生状態に戻します。乗っ取り中の表示はリロードで解除し、初回達成記録だけ保存します。
