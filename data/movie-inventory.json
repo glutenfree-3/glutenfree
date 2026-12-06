@@ -30,5 +30,21 @@
     "unlockCondition": null,
     "isNew": false,
     "sortOrder": 2
+  },
+  {
+    "id": "7394158c-345f-4f96-8521-183205160cae",
+    "title": "???",
+    "character": "",
+    "accentColor": "",
+    "youtubeId": "",
+    "thumbnail": "",
+    "icon": "",
+    "genre": "",
+    "description": "",
+    "creatorNote": "",
+    "locked": true,
+    "unlockCondition": null,
+    "isNew": false,
+    "sortOrder": 3
   }
 ]
