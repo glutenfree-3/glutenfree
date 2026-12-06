@@ -231,6 +231,11 @@
   color: var(--archive-dim);
 }
 
+.archive-lyric-translation {
+  color: #b8c6b3;
+  font-size: .85em;
+}
+
 .archive-wave-screen {
   position: relative;
   height: clamp(95px, 10.5vw, 156px);

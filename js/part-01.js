@@ -109,127 +109,219 @@ Dig it up, dig it up
   {
     src:'music/track-03.m4a',
     title:'Double Stack Attack!',
+    lyricsLanguage:'en',
     lyrics:`Welcome to the burger show!
+（バーガーショーへようこそ！）
 
 Yeah, yeah...
+（はいはい……）
 Make it double.
-
+（ダブルで頼む。）
 
 Neon lights and a checkered floor
+（ネオンの光にチェッカー柄の床）
 I walk in hungry, asking for more
+（腹を空かせて店に入り、もっとくれと注文する）
 One big burger, fries on the side
+（でっかいバーガーひとつ、ポテトも添えて）
 Got a little monster living inside
+（腹の中には小さな怪物が住んでいる）
 
 Pickles, onions, extra cheese
+（ピクルス、オニオン、チーズ増し）
 Stack it up as high as you please
+（好きなだけ高く積み上げてくれ）
 Don't need a smile, don't need a chat
+（笑顔も世間話もいらねぇ）
 Just put that burger where I'm at
+（そのバーガーを俺の目の前に置いてくれ）
 
 One, two, three, four!
+（1、2、3、4！）
 Keep 'em coming, give me more!
+（どんどん持ってこい、もっとくれ！）
 Five, six, seven, eight!
+（5、6、7、8！）
 Don't you dare touch my plate!
+（俺の皿に手ぇ出すんじゃねぇぞ！）
 
 Double stack attack!
+（ダブル・スタック・アタック！）
 Ain't no turning back!
+（もう後戻りはできねぇ！）
 Cheese dripping down
+（チーズがとろーり滴って）
 And I'm loving it like that!
+（これがたまんねぇんだ！）
 
 Big bite, all right!
+（ガブッとひと口、最高だ！）
 Gonna eat all night!
+（一晩中食い続けてやる！）
 Give me one more burger
+（バーガーをもうひとつくれ）
 And I'll call it a night!
+（そしたら今日はおしまいだ！）
 
 ...Nah, make it five.
-
+（……いや、5個にして。）
 
 Ketchup stains on my black hoodie
+（黒いパーカーにケチャップのシミ）
 Don't look at me, I'm feeling good
+（こっち見んなよ、いい気分なんだから）
 Milkshake cold and the grill's on fire
+（冷たいシェイクに、燃え盛るグリル）
 Another cheeseburger's my desire
+（チーズバーガーがもうひとつ欲しい）
 
 They say, "Hey man, you had enough!"
+（「おい、もう十分食っただろ！」って言われる）
 I say, "Shut up, bring the stuff."
+（俺は言う。「うるせぇ、さっさと持ってこい。」）
 No fancy dinner, no champagne
+（洒落たディナーもシャンパンもいらねぇ）
 Just beef and cheese inside my brain
+（頭の中は牛肉とチーズでいっぱいだ）
 
 Sir, that's your tenth burger.
+（お客様、そちらで10個目のバーガーです。）
 ...And?
+（……で？）
 Would you like a salad?
+（サラダはいかがですか？）
 ...Get out.
+（……失せろ。）
 
 Double stack attack!
+（ダブル・スタック・アタック！）
 Ain't no turning back!
+（もう後戻りはできねぇ！）
 Cheese dripping down
+（チーズがとろーり滴って）
 And I'm loving it like that!
+（これがたまんねぇんだ！）
 
 Big bite, all right!
+（ガブッとひと口、最高だ！）
 Gonna eat all night!
+（一晩中食い続けてやる！）
 Give me one more burger
+（バーガーをもうひとつくれ）
 And I'll call it a night!
+（そしたら今日はおしまいだ！）
 
 ...Nah, make it five.
-
+（……いや、5個にして。）
 
 Thank you for your order!
-...Same time tomorrow.`
+（ご注文ありがとうございました！）
+...Same time tomorrow.
+（……明日も同じ時間にな。）`
   },
   {
     src:'music/track-04.m4a',
     title:"418 I'm teapot",
-    lyrics:`Request received.
+    lyricsLanguage:'en',
+    lyrics:`i'm teapot
+（俺はティーポット）
+
+Request received.
+（リクエストを受信しました。）
 Processing...
+（処理中……）
 Coffee?
+（コーヒー？）
 ...Seriously?
+（……マジで？）
 
 Push the button, watch it blink
+（ボタンを押せばランプが点滅）
 One more second, let me think
+（もう1秒くれ、ちょっと考える）
 Wrong machine, wrong command
+（機械もコマンドも間違ってる）
 Got a teacup in my hand
+（俺の手にあるのはティーカップ）
 
 B-tss, ka-tss, b-b-bap!
+（ブッツ、カッツ、バババッ！）
 T-k-tk, pshh, ka-bap!
+（タカタカ、プシュー、カバッ！）
 
 Wrong request.
+（リクエストが違います。）
 Wrong address.
+（アドレスが違います。）
 Try again?
+（再試行しますか？）
 ...I guess.
+（……まあ、いいけど。）
 
 Four-one-eight!
+（4・1・8！）
 I'm a teapot, not your fate
+（俺はティーポット、お前の運命じゃねぇ）
 Four-one-eight!
+（4・1・8！）
 Wrong request, you're running late
+（リクエストが違うぞ、時間がなくなるぜ）
 
 Tip me over, watch me pour
+（俺を傾けりゃ、お茶が注がれる）
 Don't come knocking anymore
+（もうノックしてくんな）
 Four-one-eight!
+（4・1・8！）
 Can't make coffee. Close the door.
+（コーヒーは作れねぇ。ドア閉めろ。）
 
 Loading, loading, round we go
+（ロード中、ロード中、ぐるぐる回る）
 Steam is rising, nice and slow
+（湯気がゆっくり立ち上る）
 You want coffee? That's a shame
+（コーヒーが欲しい？ そりゃ残念だったな）
 Read the label, play the game
+（ラベルを読めよ、ルールくらい守れ）
 
 Access granted?
+（アクセス許可？）
 Nope.
+（却下。）
 System ready?
+（システム準備完了？）
 Nope.
+（まだ。）
 Coffee brewing?
+（コーヒー抽出中？）
 ...Nope.
+（……違ぇよ。）
 
 Four-one-eight!
+（4・1・8！）
 I'm a teapot, not your fate
+（俺はティーポット、お前の運命じゃねぇ）
 Four-one-eight!
+（4・1・8！）
 Wrong request, you're running late
+（リクエストが違うぞ、時間がなくなるぜ）
 
 Tip me over, watch me pour
+（俺を傾けりゃ、お茶が注がれる）
 Don't come knocking anymore
+（もうノックしてくんな）
 Four-one-eight!
+（4・1・8！）
 Can't make coffee. Close the door.
+（コーヒーは作れねぇ。ドア閉めろ。）
 
 Error four-one-eight.
+（エラー4・1・8。）
 I'm a teapot.
-...Deal with it.`
+（俺はティーポットだ。）
+...Deal with it.
+（……諦めろ。）`
   },
   {
     src:'music/track-05.m4a',
