@@ -535,7 +535,7 @@
   color: #e5ffa7;
 }
 
-#pagePanel .music-tracks button:has(.archive-file-artist) {
+#pagePanel .music-tracks button.archive-themed-file {
   border-inline-start: 2px solid var(--archive-file-accent);
   color: var(--archive-file-accent);
 }
@@ -547,11 +547,11 @@
   font: 600 clamp(.65rem, 1.05vw, .8rem)/1.25 system-ui, sans-serif;
 }
 
-.music-tracks button:has(.archive-file-artist) :is(.archive-file-number,.archive-file-open,.archive-file-icon) {
+.music-tracks button.archive-themed-file :is(.archive-file-number,.archive-file-open,.archive-file-icon) {
   color: var(--archive-file-accent);
 }
 
-#pagePanel .music-tracks button[aria-current=true]:has(.archive-file-artist) {
+#pagePanel .music-tracks button.archive-themed-file[aria-current=true] {
   box-shadow: inset 0 -1px color-mix(in srgb, var(--archive-file-accent) 50%, transparent);
   background: repeating-linear-gradient(130deg, transparent 0 8px, var(--archive-accent-wash) 8px 13px) 100% 0 / 30% 100% no-repeat,
     linear-gradient(100deg, color-mix(in srgb, var(--archive-file-accent) 22%, #0b0e0c), #10130f 75%);

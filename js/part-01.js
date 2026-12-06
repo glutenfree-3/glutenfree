@@ -1,11 +1,13 @@
 
 let homeVisuals = gfArtworkOrder.home;
 const artworkOrderRequest = gfArtworkOrder.load().catch(() => ({}));
+const midoriAccent = '#c8ff46';
 const kotobukiAccent = '#ffd365';
 const tracks = [
   {
     src:'music/ghost-protocol.m4a',
     title:'GHOST PROTOCOL',
+    accent:midoriAccent,
     lyricTiming:ghostProtocolTiming,
     lyrics:`……何探してんの？
 そこには何もねぇよ。
@@ -101,11 +103,12 @@ Dig it up, dig it up
 嫌いじゃねぇよ。
 そういう暇人。`
   },
-  {src:'music/track-01.m4a', title:'403 Forbidden'},
-  {src:'music/track-02.m4a', title:'404 Not Found'},
+  {src:'music/track-01.m4a', title:'403 Forbidden', accent:midoriAccent},
+  {src:'music/track-02.m4a', title:'404 Not Found', accent:midoriAccent},
   {
     src:'music/track-03.m4a',
     title:'Double Stack Attack!',
+    accent:midoriAccent,
     lyricTiming:doubleStackAttackTiming,
     lyricsLanguage:'en',
     lyrics:`Welcome to the burger show!
@@ -220,6 +223,7 @@ Thank you for your order!
   {
     src:'music/track-04.m4a',
     title:"418 I'm teapot",
+    accent:midoriAccent,
     lyricTiming:teapotTiming,
     lyricsLanguage:'en',
     lyrics:`i'm teapot
@@ -325,6 +329,7 @@ I'm a teapot.
   {
     src:'music/track-05.m4a',
     title:'WELCOME.exe',
+    accent:midoriAccent,
     lyricTiming:welcomeExeTiming,
     lyrics:`……あ、いらっしゃい。
 待ってねぇけど、待ってたよ。
@@ -1158,7 +1163,7 @@ const characterLine=document.querySelector('.character-connector span');
 const characterPoseToggle=document.getElementById('characterPoseToggle');
 const characterRoster=document.getElementById('roster');
 const characters=[
-  {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:'#c8ff46'},
+  {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:midoriAccent},
   {name:'Dai',quote:'「おっ、俺か？ よろしくな！がんばるぞ～！」',displayName:'火縅 橙',roman:'HIODOSHI DAI',profileId:'daiProfile',role:'異祓士・寿の第一弟子',weapon:'巨大な黒鉄の剣',color:'#ff9a57'},
   {name:'Kotobuki',quote:'「おや、私をお選びになるとは。物好きですねぇ。」',displayName:'寿 与司郎',roman:'KOTOBUKI YOSHIRO',profileId:'kotobukiProfile',role:'異祓士',weapon:'二丁の拳銃',color:kotobukiAccent},
   {name:'Sho',quote:'「やった～！うれし～♪見る目あるじゃん！」',displayName:'音花 菖',roman:'OTOHANA SHO',profileId:'shoProfile',role:'異祓士・寿の第三弟子',weapon:'ヌンチャク',color:'#c4a3ff'},
