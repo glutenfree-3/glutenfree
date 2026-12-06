@@ -683,7 +683,7 @@ function playRelativeTrack(offset,shuffle=false){
 }
 
 async function playTrack(){
-  if(movieAudioState)return;
+  if(movieAudioState || window.burgerBeat?.isOpen())return;
   if(activeSection==='music')audioArchive.enableAnalysis();
   try{
     await bgm.play();
@@ -722,6 +722,7 @@ musicBtn.addEventListener('click',()=>{
   }else{
     playInterfaceSound('off');
     bgm.pause();
+    document.dispatchEvent(new Event('site:manual-music-pause'));
   }
 });
 for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
