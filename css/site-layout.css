@@ -578,8 +578,48 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 760px) {
   body {
-    --header-height: 138px;
+    --header-height: 108px;
+    --tab-height: 32px;
   }
+
+  .site-header {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--tab-height);
+    align-items: center;
+    justify-content: stretch;
+    gap: 4px;
+    padding: 22px clamp(8px, 3vw, 18px) 4px;
+  }
+
+  .site-header .brand-cluster { gap: 8px; }
+  .site-header .mini-player { padding-block: 2px; position: relative; }
+  .site-header .mini-player-track { min-width: 0; align-items: center; font-size: .6875rem; }
+  .site-header #trackTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-header .mini-player-hint:not([hidden]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .character-color-boxes { inset-block-start: 1px; }
+  .character-color-box { block-size: 20px; }
+
+  .page-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .page-tabs a {
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: clamp(.65rem, 2.45vw, .78rem);
+  }
+
+  .page-tabs a span { line-height: 1; }
+  .page-tabs a::after { display: none; }
 }

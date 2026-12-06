@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=1">
-  <script src="gallery-admin.js?v=collections" defer></script>
+  <link rel="stylesheet" href="gallery-admin.css?v=paste">
+  <script src="gallery-admin.js?v=paste" defer></script>
 </head>
 <body>
 <main>
@@ -36,9 +36,11 @@
         </optgroup>
         <optgroup id="galleryMovieDestinations" label="MOVIE EXTRAS" hidden></optgroup>
       </select></label>
-      <div class="thumbnail-drop" id="galleryDrop">
+      <div class="thumbnail-drop gallery-drop" id="galleryDrop" tabindex="0" role="group" aria-label="画像を追加">
         <label for="galleryFile">画像をドロップ、またはファイルを選択</label>
         <input id="galleryFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="galleryHelp">
+        <button id="galleryPaste" class="secondary" type="button">クリップボードから貼り付け</button>
+        <p>コピーした画像はここで Ctrl+V または ⌘V でも貼り付けできます。</p>
         <p id="galleryHelp">JPG・PNG・WebP。20 MB・2,400万画素まで。画素からPNGを作り、EXIF・GPS・XMPなどのメタデータを除去します。</p>
       </div>
       <label>イラスト名<input id="galleryTitle" maxlength="48" placeholder="空欄なら元のファイル名を使用"></label>
