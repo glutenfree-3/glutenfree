@@ -202,19 +202,18 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     try {
       const artwork = await extrasRequest;
       if (!extras.open || items[selectedIndex] !== item) return;
-      const assets = artwork.filter(asset => asset.movie === item.id &&
-        typeof asset.name === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
-      const tiles = assets.map(({src, name}) => {
+      const assets = artwork.filter(asset => asset?.movie === item.id &&
+        typeof asset.src === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
+      const tiles = assets.map(({src}, index) => {
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'movie-extra-art';
+        tile.setAttribute('aria-label', '制作素材 ' + (index + 1) + ' を拡大');
         const image = document.createElement('img');
         image.src = src;
         image.alt = '';
         image.loading = 'lazy';
-        const caption = document.createElement('span');
-        caption.textContent = name;
-        tile.append(image, caption);
+        tile.append(image);
         tile.addEventListener('click', () => gfOpenArt(src));
         return tile;
       });
