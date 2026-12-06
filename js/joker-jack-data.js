@@ -4,7 +4,7 @@ const jokerJackData = {
   cardSource: 'images/movie-extras/click-click-bang--20261206053223864-9935426d--1 (7).png',
   front: null, // Defaults to the tile above. Optional replacement for the flip.
   back: 'images/joker-jack/card-back.svg',
-  hero: 'images/characters/gallery/hiiro.webp',
+  hero: 'images/joker-jack/home-art.webp',
   mascot: 'images/joker-jack/mascot.webp',
   paw: 'images/joker-jack/paw.svg',
   cursor: 'images/joker-jack/paw.svg',

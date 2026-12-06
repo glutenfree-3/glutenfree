@@ -126,15 +126,14 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 .jack-hero-art {
   position: absolute; z-index:-1;
-  width: min(77vw,1250px);
-  height: 91%;
-  inset: auto -9% -1% auto;
-  object-fit: contain; object-position: left bottom;
-  filter: drop-shadow(0 0 22px #35c9b55c);
+  inset: 0 0 0 auto;
+  width: 71%; height: 100%;
+  object-fit: cover; object-position: 25% center;
+  mask-image: linear-gradient(90deg,transparent,#000 23%);
 }
 .jack-hero-copy {
   width: fit-content;
-  max-width: min(39rem,58vw);
+  max-width: min(39rem,44vw);
   text-shadow: 0 2px 10px #050b09,0 4px 16px #03100c;
   align-self: center;
 }
@@ -159,8 +158,6 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   border-inline-start: 3px solid var(--jack-accent);
   font: 650 clamp(.84rem,1.35vw,1.15rem)/1.65 system-ui,sans-serif;
 }
-.jack-hero-paw { position:absolute; right:7%; top:8%; width: clamp(44px,8vw,110px); opacity:.72; rotate:18deg; }
-.jack-hero-snacks { position:absolute; right:9%; bottom:10%; width:clamp(74px,11vw,155px); rotate:-9deg; }
 .jack-hero-sticker {
   position:absolute; top:19%; right:14%; rotate:11deg;
   padding:.28em .65em; color:#122721; background:#f5d279; box-shadow:3px 4px #173e34;
@@ -265,14 +262,12 @@ body:has(.jack-transition:modal) { overflow:hidden; }
 @media (max-width: 680px) {
   [data-site-mode="joker"] .page-tabs a span { font-size:clamp(.57rem,2.5vw,.75rem); }
   .jack-hero { align-content:end; padding-block-end:max(135px,26dvh); }
-  .jack-hero-art { inset:0 -24% auto auto; width:109%; height:68%; object-position:center top; }
+  .jack-hero-art { inset:0 0 auto; width:100%; height:68%; object-position:19% 38%; mask-image:linear-gradient(#000 0 63%,transparent); }
   .jack-hero-copy { max-width:100%; }
   .jack-hero-copy h1 { font-size:clamp(2rem,9vw,3.35rem); }
   .jack-hero-kicker { font-size:.63rem; }
   .jack-hero-message { margin-top:.6rem; padding:.45rem .65rem; }
-  .jack-hero-sticker { top:14%; right:6%; }
-  .jack-hero-paw { right:15%;top:5%; }
-  .jack-hero-snacks { right:4%;bottom:14%; }
+  .jack-hero-sticker { top:7%; right:6%; }
   .jack-admin strong { font-size:.81rem; }
 }
 @media (prefers-reduced-motion: reduce) {

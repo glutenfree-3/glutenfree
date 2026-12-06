@@ -242,8 +242,7 @@
       node('p','jack-hero-message','「よう来たなぁ！ 美味いもん食うて、いっぱい遊んで、腹いっぱいになって帰りや〜！」'));
     const stamp=node('p','jack-hero-sticker','新・管理人');
     stamp.setAttribute('aria-hidden','true');
-    hero.replaceChildren(asset(config.hero,'jack-hero-art','笑顔で駆ける翡彩'),copy,
-      asset(config.paw,'jack-hero-paw'),asset(config.snacks,'jack-hero-snacks'),stamp);
+    hero.replaceChildren(asset(config.hero,'jack-hero-art','笑顔の翡彩と、周りで遊ぶ猫たち'),copy,stamp);
   }
   function enableMode(){
     if(!phase.startsWith('enter'))return;
