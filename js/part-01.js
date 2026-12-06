@@ -379,7 +379,6 @@ Round and round, one more time!
   {
     src:'music/click-click-bang.m4a',
     title:'Click, click, bang!',
-    artist:'寿 与司郎',
     accent:kotobukiAccent,
     lyricsLanguage:'en',
     lyricTiming:clickClickBangTiming,
