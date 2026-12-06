@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 350">
+<defs><pattern id="d" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M8.5 1 16 8.5 8.5 16 1 8.5Z" fill="none" stroke="#176e68" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="238" height="348" rx="15" fill="#f2e9cf"/>
+<rect x="11" y="11" width="218" height="328" rx="7" fill="#080e0d" stroke="#35c9b5" stroke-width="2"/>
+<rect x="20" y="20" width="200" height="310" fill="url(#d)" stroke="#35c9b5" stroke-width="1"/>
+<path d="M120 68 206 175 120 282 34 175Z" fill="#176e68" stroke="#8ce8da" stroke-width="3"/>
+<path d="M78 147l-4-28 29 20q16-5 33 0l28-20-4 28q22 42-4 51-37 16-72 0-25-9-6-51Z" fill="#080e0d"/>
+<path d="m93 164 18 5-16 4zm37 5 15-5-2 9z" fill="#a2ffea"/>
+<path d="M107 182q13 9 26 0-13 18-26 0" fill="#35c9b5"/>
+<text x="120" y="242" text-anchor="middle" fill="#f2e9cf" font-family="monospace" font-size="17" font-weight="bold">JOKER</text>
+</svg>

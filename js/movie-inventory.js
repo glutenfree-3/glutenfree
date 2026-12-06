@@ -107,6 +107,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   function setFeedback(message = '') {
     feedback.textContent = message;
+    feedback.toggleAttribute('data-jack-loading', message === '動画を読み込み中…');
     feedback.hidden = !message;
   }
 
@@ -191,6 +192,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     extrasArtwork.replaceChildren();
     extrasStatus.hidden = false;
     extrasStatus.textContent = '制作素材を読み込み中…';
+    extrasStatus.setAttribute('data-jack-loading','');
     extrasRequest ??= fetch('data/movie-extras.json', {cache: 'no-cache'})
       .then(response => {
         if (!response.ok) throw new Error('Movie extras unavailable');
@@ -217,14 +219,24 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         image.loading = 'lazy';
         image.draggable = false;
         tile.append(image);
-        tile.addEventListener('click', () => gfOpenArtSequence(sources, index, tile));
+        const joker = window.jokerJack?.matchesCard(src);
+        if (joker) {
+          tile.setAttribute('aria-label', '翡彩のカード');
+          tile.setAttribute('data-joker-card', '');
+        }
+        tile.addEventListener('click', () => {
+          if (joker) window.jokerJack.open(tile, src);
+          else gfOpenArtSequence(sources, index, tile);
+        });
         return tile;
       });
       extrasArtwork.replaceChildren(...tiles);
       extrasStatus.hidden = tiles.length > 0;
+      extrasStatus.removeAttribute('data-jack-loading');
       extrasStatus.textContent = tiles.length ? '' : 'この動画の制作素材は準備中です。';
     } catch {
       if (!extras.hidden && items[selectedIndex] === item) {
+        extrasStatus.removeAttribute('data-jack-loading');
         extrasStatus.textContent = '制作素材を読み込めませんでした。動画を選び直すか、ページを再読み込みしてください。';
       }
     }

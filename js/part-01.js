@@ -619,7 +619,7 @@ function unlock(event){
     if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal'))return;
+  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -1431,7 +1431,14 @@ function updateCharacterIntro(){
   const scan=document.createElement('span');
   scan.className='character-profile-scan';
   scan.setAttribute('aria-hidden','true');
-  text.replaceChildren(profile.content.cloneNode(true),scan);
+  const altered=window.jokerJack?.profile(name);
+  text.toggleAttribute('data-joker-featured',Boolean(altered&&name==='Hiiro'));
+  if(altered)text.replaceChildren(...altered.map(line=>{
+    const p=document.createElement('p');
+    p.textContent=line;
+    return p;
+  }),scan);
+  else text.replaceChildren(profile.content.cloneNode(true),scan);
   text.scrollTop=0;
 }
 

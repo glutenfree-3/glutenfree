@@ -1,0 +1,400 @@
+(() => {
+  const config=jokerJackData;
+  const root=document.body;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const storageKey='glutenfree:achievement:'+config.id;
+  let earned=false;
+  try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
+  const timers=new Set(), effectTimers=new Set(), restored=[];
+  let phase='idle', origin, mode=false, effects, voice, effectAudio, savedBgm, runNumber=0;
+  const node=(tag,className,text)=>{
+    const el=document.createElement(tag);
+    if(className)el.className=className;
+    if(text!==undefined)el.textContent=text;
+    return el;
+  };
+  function button(text,click,cls){
+    const b=node('button',cls,text);
+    b.type='button';
+    b.addEventListener('click',click);
+    return b;
+  }
+  function asset(src,className,alt=''){
+    const item=node('img',className);
+    item.src=src;
+    item.alt=alt;
+    item.draggable=false;
+    return item;
+  }
+  function setTimer(group,cb,delay){
+    const timer=setTimeout(()=>{group.delete(timer);cb();},delay);
+    group.add(timer);
+  }
+  function clearTimers(group){
+    for(const timer of group)clearTimeout(timer);
+    group.clear();
+  }
+  const later=(callback,delay)=>setTimer(timers,callback,delay);
+  const effectLater=(callback,delay)=>setTimer(effectTimers,callback,delay);
+  const hero=node('section','jack-hero');
+  hero.hidden=true;
+  const admin=node('button','jack-admin');
+  admin.type='button';
+  admin.hidden=true;
+  admin.append(node('strong','','管理人を呼ぶ'),node('small','','CALL ORIGINAL ADMIN'));
+  admin.addEventListener('click',requestRecovery);
+  document.querySelector('.site-header').append(admin);
+  document.getElementById('home').append(hero);
+  const layer=node('div','jack-effects');
+  layer.setAttribute('aria-hidden','true');
+  root.append(layer);
+  const result=node('p','jack-result');
+  result.setAttribute('role','status');
+  result.hidden=true;
+  root.append(result);
+  const overlay=node('dialog','jack-transition');
+  overlay.setAttribute('aria-label','JOKER JACK');
+  const panel=node('div','jack-transition-shell');
+  const artBox=node('div','jack-card-stage');
+  const logs=node('div','jack-log');
+  logs.setAttribute('role','log');
+  const kicker=node('p','jack-kicker');
+  const headline=node('h2','jack-transition-title');
+  const quote=node('p','jack-transition-quote');
+  const transitionControls=node('div','jack-transition-controls');
+  const skip=button('演出をスキップ',skipTransition,'jack-skip');
+  const exit=button('即時終了',()=>restoreImmediately(false),'jack-exit');
+  transitionControls.append(skip,exit);
+  panel.append(artBox,kicker,headline,logs,quote,transitionControls);
+  overlay.append(panel);
+  root.append(overlay);
+
+  function matchesCard(src){
+    try {return decodeURI(src)===decodeURI(config.cardSource);}
+    catch {return false;}
+  }
+  function unlock(){
+    if(earned)return;
+    earned=true;
+    try {localStorage.setItem(storageKey,'true');} catch {}
+    document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id:config.id}}));
+  }
+
+  function playTone(name){
+    if(!sfxEnabled || bgm.muted || !bgm.volume)return;
+    const sound=config.sounds[name];
+    if(!sound)return;
+    effectAudio?.pause();
+    if(sound.src){
+      effectAudio=new Audio(sound.src);
+      effectAudio.volume=bgm.volume;
+      effectAudio.play().catch(()=>{});
+      return;
+    }
+    if(!(window.AudioContext||window.webkitAudioContext))return;
+    const generation=runNumber;
+    try {
+      const context=AC();
+      const play=()=>{
+        if(generation!==runNumber||!phase.startsWith(name)||!sfxEnabled||bgm.muted||!bgm.volume)return;
+        playMenuTones(context,sound.notes,sound.spacing,sound.tail,sound.gain*bgm.volume,0,sound.waveform);
+      };
+      if(context.state==='running')play();
+      else context.resume().then(play).catch(()=>{});
+    } catch {}
+  }
+  function stopVoice(){
+    if(voice){
+      voice.pause();
+      voice=null;
+    }
+  }
+  function say(src){
+    stopVoice();
+    if(!src||!sfxEnabled||bgm.muted||!bgm.volume)return;
+    characterVoice.pause();
+    voice=new Audio(src);
+    voice.volume=Math.min(.9,bgm.volume*3.4);
+    voice.play().catch(()=>{});
+  }
+  bgm.addEventListener('volumechange',()=>{
+    if(effectAudio){
+      if(bgm.muted||!bgm.volume)effectAudio.pause();
+      else effectAudio.volume=bgm.volume;
+    }
+    if(!voice)return;
+    if(bgm.muted||!bgm.volume)stopVoice();
+    else voice.volume=Math.min(.9,bgm.volume*3.4);
+  });
+  document.getElementById('sfxToggle').addEventListener('click',()=>{if(!sfxEnabled){stopVoice();effectAudio?.pause();}});
+  characterVoice.addEventListener('play',stopVoice);
+  document.getElementById('midoriTerminal').addEventListener('click',stopVoice);
+  function optionallyStartBgm(){
+    if(!config.bgmTrack||movieAudioState)return;
+    const index=tracks.findIndex(t=>t.title===config.bgmTrack);
+    if(index<0||index===currentTrack)return;
+    savedBgm={index:currentTrack,time:bgm.currentTime,playing:!bgm.paused&&!bgm.ended};
+    loadTrack(index);
+    if(savedBgm.playing)playTrack();
+  }
+  function restoreOptionalBgm(){
+    if(!savedBgm)return;
+    const saved=savedBgm;
+    savedBgm=null;
+    loadTrack(saved.index);
+    if(bgm.currentTime!==saved.time)bgm.currentTime=saved.time;
+    if(saved.playing)playTrack();
+  }
+
+  function addLog(line){
+    const p=node('p','',line);
+    logs.append(p);
+    logs.scrollTop=logs.scrollHeight;
+  }
+  function showOverlay(newPhase,label){
+    phase=newPhase;
+    overlay.dataset.phase=newPhase;
+    overlay.setAttribute('aria-label',label);
+    logs.replaceChildren();
+    quote.textContent='';
+    artBox.replaceChildren();
+    kicker.textContent='';
+    headline.textContent='';
+    if(!overlay.open)overlay.showModal();
+  }
+  function cardFlip(src){
+    const card=node('div','jack-card');
+    const inner=node('div','jack-card-inner');
+    inner.append(asset(config.front||src,'jack-card-front'),asset(config.back,'jack-card-back'));
+    card.append(inner);
+    artBox.append(card);
+    if(!motion.matches)inner.animate([
+      {transform:'rotateY(0deg) rotate(-5deg)'},
+      {transform:'rotateY(180deg) rotate(2deg)'}
+    ],{duration:590,easing:'cubic-bezier(.33,.03,.3,1)',fill:'forwards'});
+    return card;
+  }
+  function startFromCard(button,src){
+    if(phase!=='idle'||mode||document.querySelector('dialog[open]'))return;
+    origin=button;
+    result.hidden=true;
+    runNumber++;
+    clearTimers(timers);
+    showOverlay('enter-flip','翡彩のカード');
+    cardFlip(src);
+    skip.focus();
+    later(beginTakeover,motion.matches?60:600);
+  }
+  function beginTakeover(){
+    if(!phase.startsWith('enter'))return;
+    clearTimers(timers);
+    unlock();
+    overlay.dataset.phase=phase='enter-signal';
+    overlay.setAttribute('aria-label','JOKER JACK');
+    artBox.replaceChildren(asset(config.paw,'jack-alert-paw'),asset(config.mascot,'jack-alert-cat'));
+    kicker.textContent='ADMIN / MIDORI';
+    headline.textContent='SYSTEM ERROR';
+    addLog('> UNKNOWN USER DETECTED');
+    playTone('enter');
+    const short=motion.matches;
+    later(()=>{kicker.textContent='ADMIN / MIDORI → HIIRO';addLog('> ADMIN OVERRIDDEN');},short?130:520);
+    later(()=>{
+      overlay.dataset.phase=phase='enter-joker';
+      headline.textContent='JOKER JACK!';
+      kicker.textContent='NEW ADMIN：HIIRO';
+      quote.textContent='翡彩「'+config.greeting+'」';
+      say(config.voices.enter);
+    },short?260:1020);
+    later(enableMode,short?1100:2950);
+  }
+
+  function swapLabel(el,text){
+    const orig=el.textContent,lang=el.getAttribute('lang');
+    const displayTitle=el.getAttribute('data-title');
+    restored.push(()=>{
+      el.textContent=orig;
+      if(lang===null)el.removeAttribute('lang');else el.setAttribute('lang',lang);
+      if(displayTitle!==null)el.setAttribute('data-title',displayTitle);
+    });
+    el.textContent=text;
+    el.lang=/[ぁ-龯]/u.test(text)?'ja':'en';
+    if(displayTitle!==null)el.setAttribute('data-title',text);
+  }
+  function swapBrand(){
+    for(const el of document.querySelectorAll('.site-brand .logo,.hero-wordmark')){
+      const mark=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.data.includes('gluten'));
+      if(!mark)continue;
+      const original=mark.data;
+      mark.data=original.replace('gluten',config.wordmark);
+      restored.push(()=>{mark.data=original;});
+      if(config.logoImage){
+        const logo=asset(config.logoImage,'jack-custom-logo','hiirofree_');
+        el.prepend(logo);
+        el.classList.add('jack-logo-image');
+        restored.push(()=>{logo.remove();el.classList.remove('jack-logo-image');});
+      }
+    }
+  }
+  function renderHero(){
+    const copy=node('div','jack-hero-copy');
+    copy.append(node('p','jack-hero-kicker','WELCOME TO MY WEBSITE!'),
+      node('h1','','翡彩の食い倒れ奇譚'),
+      node('p','jack-hero-message','「よう来たなぁ！ 美味いもん食うて、いっぱい遊んで、腹いっぱいになって帰りや〜！」'));
+    const stamp=node('p','jack-hero-sticker','新・管理人');
+    stamp.setAttribute('aria-hidden','true');
+    hero.replaceChildren(asset(config.hero,'jack-hero-art','笑顔で駆ける翡彩'),copy,
+      asset(config.paw,'jack-hero-paw'),asset(config.snacks,'jack-hero-snacks'),stamp);
+  }
+  function enableMode(){
+    if(!phase.startsWith('enter'))return;
+    clearTimers(timers);
+    unlock();
+    mode=true;
+    phase='active';
+    root.dataset.siteMode='joker';
+    root.style.setProperty('--jack-accent',config.palette);
+    root.style.setProperty('--jack-cursor','url("'+new URL(config.cursor,document.baseURI).href+'")');
+    root.style.setProperty('--jack-paw','url("'+new URL(config.paw,document.baseURI).href+'")');
+    swapBrand();
+    for(const [selector,text] of Object.entries(config.labels)){
+      for(const el of document.querySelectorAll(selector))swapLabel(el,text);
+    }
+    renderHero();
+    hero.hidden=false;
+    admin.hidden=false;
+    updateCharacterIntro();
+    audioArchive.setAccentOverride(config.palette);
+    optionallyStartBgm();
+    overlay.close();
+    artBox.replaceChildren();
+    navigate('#home');
+    startEffects();
+    admin.focus({preventScroll:true});
+  }
+
+  function startEffects(){
+    effects=new AbortController();
+    const {signal}=effects;
+    function scheduleQuip(){
+      effectLater(()=>{
+        if(!mode||signal.aborted)return;
+        if(!document.querySelector('dialog[open]')&&!document.hidden){
+          const quip=node('p','jack-quip','「'+config.quips[Math.floor(Math.random()*config.quips.length)]+'」');
+          layer.append(quip);
+          effectLater(()=>quip.remove(),4500);
+        }
+        scheduleQuip();
+      },11000+Math.random()*9500);
+    }
+    function scheduleCat(){
+      effectLater(()=>{
+        if(!mode||signal.aborted)return;
+        if(!motion.matches&&!document.querySelector('dialog[open]')&&!document.hidden){
+          const styles=['run','walk','peek'];
+          const type=styles[Math.floor(Math.random()*styles.length)];
+          const cat=asset(config.mascot,'jack-cat jack-cat--'+type);
+          layer.append(cat);
+          effectLater(()=>cat.remove(),type==='walk'?7000:3800);
+        }
+        scheduleCat();
+      },9000+Math.random()*11000);
+    }
+    document.addEventListener('pointerdown',event=>{
+      if(event.button!==0||document.querySelector('dialog[open]')||motion.matches)return;
+      if(layer.querySelectorAll('.jack-stamp').length>=8)return;
+      const stamp=asset(config.paw,'jack-stamp');
+      stamp.style.left=event.clientX+'px';
+      stamp.style.top=event.clientY+'px';
+      stamp.style.rotate=(Math.random()*46-23)+'deg';
+      layer.append(stamp);
+      effectLater(()=>stamp.remove(),520);
+    },{signal,passive:true});
+    scheduleQuip();
+    scheduleCat();
+  }
+
+  function stopEffects(){
+    effects?.abort();
+    effects=null;
+    clearTimers(effectTimers);
+    layer.replaceChildren();
+  }
+  function requestRecovery(){
+    if(phase!=='active'||!mode||document.querySelector('dialog[open]'))return;
+    runNumber++;
+    clearTimers(timers);
+    stopEffects();
+    stopVoice();
+    showOverlay('recovery','管理人による復旧');
+    kicker.textContent='ADMIN ACCESS：MIDORI';
+    headline.textContent='FORCED RECOVERY…';
+    addLog('> REMOVING UNAUTHORIZED CAT…');
+    artBox.append(asset(config.mascot,'jack-alert-cat'));
+    playTone('recovery');
+    const step=motion.matches?590:940;
+    for(const [i,[name,line]] of config.dialogue.entries()){
+      later(()=>{
+        quote.textContent=name+'「'+line+'」';
+        say(config.voices.recovery[i]);
+        if(i>=2)overlay.dataset.phase='recovery-clean';
+      },i*step+130);
+    }
+    later(()=>{
+      headline.textContent='SYSTEM RESTORED';
+      quote.textContent='不正ユーザー（猫）の排除に成功しました。';
+      restoreImmediately(true);
+    },step*4+470);
+    skip.focus();
+  }
+  function skipTransition(){
+    if(phase.startsWith('enter')){
+      if(phase==='enter-flip'){
+        clearTimers(timers);
+        beginTakeover();
+        later(enableMode,motion.matches?0:120);
+      }else enableMode();
+    }else if(mode)restoreImmediately(true);
+  }
+  function restoreImmediately(showMessage){
+    const wasMode=mode;
+    runNumber++;
+    clearTimers(timers);
+    stopEffects();
+    stopVoice();
+    effectAudio?.pause();
+    effectAudio=null;
+    mode=false;
+    phase='idle';
+    if(overlay.open)overlay.close();
+    artBox.replaceChildren();
+    if(wasMode){
+      delete root.dataset.siteMode;
+      for(const token of ['--jack-accent','--jack-cursor','--jack-paw'])root.style.removeProperty(token);
+      for(const reset of restored.splice(0).reverse())reset();
+      hero.hidden=true;
+      hero.replaceChildren();
+      admin.hidden=true;
+      updateCharacterIntro();
+      audioArchive.setAccentOverride();
+      restoreOptionalBgm();
+      navigate('#home');
+      if(showMessage){
+        result.textContent='SYSTEM RESTORED / 不正ユーザー（猫）の排除に成功しました。';
+        result.hidden=false;
+        later(()=>{result.hidden=true;},4400);
+      }
+    }else origin?.focus({preventScroll:true});
+    origin=null;
+  }
+  overlay.addEventListener('cancel',event=>{
+    event.preventDefault();
+    restoreImmediately(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented&&mode&&!document.querySelector('dialog[open]')){
+      event.preventDefault();
+      restoreImmediately(false);
+    }
+  });
+  window.jokerJack={matchesCard,open:startFromCard,profile:name=>mode&&config.profiles[name]};
+})();

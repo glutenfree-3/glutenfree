@@ -35,6 +35,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   let lastDraw = 0;
   let activeIndex = -1;
   let trackAccent;
+  let themedAccent;
   let active = false;
   let softwareVolume;
   let live = false;
@@ -372,7 +373,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   function setPlaying(playing) {
     root.dataset.playing = String(playing);
     play.setAttribute('aria-label', playing ? '一時停止' : '再生');
-    playback.textContent = audio.error ? 'ERROR' : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
+    playback.textContent = audio.error ? (themedAccent ? '知らんがな' : 'ERROR') : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
     const running = Boolean(playing && active && analyser?.context.state === 'running');
     signal.textContent = running ? 'LIVE INPUT' : audio.currentTime > 0 && !playing ? 'HOLD' : 'NO INPUT';
     if (running === live) return;
@@ -386,13 +387,22 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
     }
   }
 
-  function select(index) {
-    activeIndex = index;
-    const track = tracks[index];
-    trackAccent = track.accent;
+  function refreshAccent() {
+    trackAccent = themedAccent || tracks[activeIndex]?.accent;
     root.toggleAttribute('data-themed-track', Boolean(trackAccent));
     if (trackAccent) root.style.setProperty('--media-accent', trackAccent);
     else root.style.removeProperty('--media-accent');
+  }
+  function setAccentOverride(accent) {
+    themedAccent = accent;
+    refreshAccent();
+    setPlaying(!audio.paused && !audio.ended && !audio.error);
+    if (!live) drawIdleSignal();
+  }
+  function select(index) {
+    activeIndex = index;
+    const track = tracks[index];
+    refreshAccent();
     const hasLyricsView = typeof track.lyrics === 'string';
     if (!hasLyricsView && (views.contains(document.activeElement) || lyricsPanel.contains(document.activeElement))) {
       play.focus({ preventScroll: true });
@@ -506,5 +516,5 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
   updateVolume();
-  return { select, setPlaying, setActive, enableAnalysis, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }
