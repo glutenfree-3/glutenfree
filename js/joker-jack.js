@@ -203,7 +203,6 @@
       headline.textContent='JOKER JACK!';
       kicker.textContent='NEW ADMIN：HIIRO';
       quote.textContent='翡彩「'+config.greeting+'」';
-      say(config.voices.enter);
     },short?260:1020);
     later(enableMode,short?1100:2950);
   }
@@ -267,6 +266,7 @@
     artBox.replaceChildren();
     navigate('#home');
     beginTemporaryBgm(config.theme);
+    say(config.voices.enter);
     startClock();
     startEffects();
     admin.focus({preventScroll:true});

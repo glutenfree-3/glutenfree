@@ -14,7 +14,7 @@ const jokerJackData = {
   palette: '#35c9b5',
   durationMs: 120000,
   theme: {title:'わての天下', src:'audio/joker-jack/wate-no-tenka.m4a'},
-  voices: {enter: null, recovery: [null, null, null, null]},
+  voices: {enter: 'audio/joker-jack/joker-time.mp3', recovery: [null, null, null, null]},
   sounds: {
     enter: {src:null, notes:[196,233,180,392,523,784], spacing:.053, tail:.17, gain:.12, waveform:'square'},
     recovery: {src:null, notes:[880,587,392,262,392,523], spacing:.064, tail:.19, gain:.1, waveform:'triangle'}
