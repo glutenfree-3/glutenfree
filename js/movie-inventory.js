@@ -13,7 +13,9 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const collapse = field('movieCollapse');
   const expandedControls = field('movieExpandedControls');
   const source = field('movieSource');
-  const extrasLink = field('movieExtrasLink');
+  const extras = field('movieExtras');
+  const extrasStatus = field('movieExtrasStatus');
+  const extrasArtwork = field('movieExtrasArtwork');
   const feedback = field('movieFeedback');
   const note = field('movieCreatorNote');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,6 +25,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   let selectedIndex = 0;
   let playback = null;
   let youtubeAPI;
+  let extrasRequest;
   let expandedPosition;
   const backgroundElements = [];
 
@@ -158,18 +161,18 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     previewPlay.hidden = locked;
     use.disabled = locked;
     source.hidden = locked;
-    extrasLink.hidden = locked;
+    extras.hidden = locked;
+    if (locked) extras.open = false;
     if (locked) {
       cover.onerror = null;
       cover.hidden = true;
       cover.removeAttribute('src');
       source.removeAttribute('href');
-      extrasLink.removeAttribute('href');
     } else {
       setCover(cover, item, preview);
       source.href = externalURL(item);
-      extrasLink.href = 'movie-extras/?movie=' + encodeURIComponent(item.id);
     }
+    if (extras.open) renderExtras();
     buttons.forEach((button, buttonIndex) => {
       const selected = buttonIndex === index;
       button.setAttribute('aria-pressed', String(selected));
@@ -180,6 +183,52 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       animateSelection(locked);
     }
   }
+
+  async function renderExtras() {
+    const item = items[selectedIndex];
+    if (!item || isLocked(item) || !extras.open) return;
+    extrasArtwork.replaceChildren();
+    extrasStatus.hidden = false;
+    extrasStatus.textContent = '制作素材を読み込み中…';
+    extrasRequest ??= fetch('data/movie-extras.json', {cache: 'no-cache'})
+      .then(response => {
+        if (!response.ok) throw new Error('Movie extras unavailable');
+        return response.json();
+      })
+      .catch(error => {
+        extrasRequest = undefined;
+        throw error;
+      });
+    try {
+      const artwork = await extrasRequest;
+      if (!extras.open || items[selectedIndex] !== item) return;
+      const assets = artwork.filter(asset => asset.movie === item.id &&
+        typeof asset.name === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
+      const tiles = assets.map(({src, name}) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'movie-extra-art';
+        const image = document.createElement('img');
+        image.src = src;
+        image.alt = '';
+        image.loading = 'lazy';
+        const caption = document.createElement('span');
+        caption.textContent = name;
+        tile.append(image, caption);
+        tile.addEventListener('click', () => gfOpenArt(src));
+        return tile;
+      });
+      extrasArtwork.replaceChildren(...tiles);
+      extrasStatus.hidden = tiles.length > 0;
+      extrasStatus.textContent = tiles.length ? '' : 'この動画の制作素材は準備中です。';
+    } catch {
+      if (extras.open && items[selectedIndex] === item) {
+        extrasStatus.textContent = '制作素材を読み込めませんでした。閉じてから、もう一度開いてください。';
+      }
+    }
+  }
+
+  extras.addEventListener('toggle', () => { if (extras.open) renderExtras(); });
 
   function loadYouTubeAPI() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
