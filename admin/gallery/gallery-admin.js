@@ -13,6 +13,10 @@ const publish = field('galleryPublish');
 const formats = ['image/jpeg', 'image/png', 'image/webp'];
 let prepared = [];
 let selection = 0;
+let queuedFiles = [];
+let processing = false;
+let pastedCount = 0;
+const clearQueue = field('galleryClearQueue');
 let batchMode = false;
 let zipVersion = 0;
 let zipURL;
@@ -28,7 +32,7 @@ function cleanTitle(value) {
 }
 
 function artworkName(artwork) {
-  return cleanTitle(artwork.input?.value ?? title.value) || artwork.fallback;
+  return cleanTitle(artwork.label) || artwork.fallback;
 }
 
 function artworkFilename(artwork) {
@@ -112,26 +116,39 @@ function addBatchPreview(artwork) {
   label.textContent = 'イラスト名';
   artwork.input = document.createElement('input');
   artwork.input.maxLength = 48;
-  artwork.input.value = artwork.fallback;
-  artwork.input.addEventListener('input', updateTitle);
+  artwork.input.value = artwork.label || artwork.fallback;
+  artwork.input.addEventListener('input', () => {
+    artwork.label = artwork.input.value;
+    updateTitle();
+  });
   label.append(artwork.input);
   artwork.download = document.createElement('a');
   artwork.download.href = artwork.url;
   artwork.download.download = artworkFilename(artwork);
   artwork.download.textContent = 'PNGを保存';
-  row.append(image,label,artwork.download);
+  const actions = document.createElement('div');
+  actions.className = 'gallery-queue-actions';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.textContent = '一覧から外す';
+  remove.addEventListener('click', () => {
+    const index = prepared.indexOf(artwork);
+    if (index < 0) return;
+    prepared.splice(index, 1);
+    URL.revokeObjectURL(artwork.url);
+    renderPrepared();
+    if (!processing) showQueueStatus();
+    field('galleryQueueControls').hidden ? dropZone.focus() : clearQueue.focus();
+  });
+  actions.append(artwork.download,remove);
+  row.append(image,label,actions);
   batchList.append(row);
 }
 
-async function prepareArtworks(files) {
-  if (!files.length) return;
-  const current = ++selection;
-  for (const artwork of prepared) URL.revokeObjectURL(artwork.url);
-  prepared = [];
-  batchMode = files.length > 1;
-  discardZip();
-  publish.hidden = true;
-  preview.hidden = true;
+function renderPrepared() {
+  const first = prepared[0];
+  batchMode = prepared.length > 1;
   batchList.replaceChildren();
   batchList.hidden = !batchMode;
   field('galleryTitleField').hidden = batchMode;
@@ -139,43 +156,80 @@ async function prepareArtworks(files) {
   batchDownload.hidden = !batchMode;
   field('galleryPublishHelp').hidden = batchMode;
   field('galleryBatchHelp').hidden = !batchMode;
-  download.removeAttribute('href');
-  field('galleryImage').removeAttribute('src');
-
-  const failures = [];
-  for (const [index,file] of files.entries()) {
-    status.textContent = batchMode
-      ? `メタデータを除去しています… ${index + 1} / ${files.length}`
-      : '画素を読み込み、メタデータを除去しています…';
-    try {
-      const artwork = await prepareArtwork(file);
-      if (current !== selection) return;
-      artwork.url = URL.createObjectURL(artwork.blob);
-      prepared.push(artwork);
-      if (batchMode) addBatchPreview(artwork);
-    } catch (error) {
-      if (current !== selection) return;
-      const reason = error instanceof DOMException ? '画像を読み込めませんでした。' : error.message;
-      failures.push(batchMode ? file.name + ' — ' + reason : reason);
-    }
+  field('galleryQueueControls').hidden = !first && !processing;
+  field('galleryQueueCount').textContent = prepared.length + '枚 準備済み';
+  publish.hidden = !first || processing;
+  preview.hidden = !first || batchMode;
+  if(batchMode){
+    for(const artwork of prepared)addBatchPreview(artwork);
+    field('galleryImage').removeAttribute('src');
+  }else if(first){
+    title.value = first.label;
+    download.href = first.url;
+    field('galleryImage').src = first.url;
+  }else{
+    title.value = '';
+    download.removeAttribute('href');
+    field('galleryImage').removeAttribute('src');
   }
-  if (prepared.length) {
-    if (!batchMode) {
-      download.href = prepared[0].url;
-      field('galleryImage').src = prepared[0].url;
-      preview.hidden = false;
-    }
-    updateTitle();
-    publish.hidden = false;
-  }
-  const result = !prepared.length ? '' : batchMode
-    ? prepared.length + '枚の公開用PNGを作成しました。'
-    : '公開用PNGを作成しました。' + prepared[0].width + ' × ' + prepared[0].height + ' px';
-  status.textContent = [result,...failures].filter(Boolean).join('\n');
+  if(first)updateTitle();
+  else discardZip();
+}
+function showQueueStatus(failures = []) {
+  const ready = prepared.length ? `${prepared.length}枚の公開用PNGを準備しました。続けて貼り付けできます。` : '画像を選択してください。';
+  status.textContent = [ready,...failures].join('\n');
 }
 
+async function prepareArtworks(files) {
+  if (!files.length) return;
+  queuedFiles.push(...files);
+  if (processing) return;
+  processing = true;
+  field('galleryQueueControls').hidden = false;
+  publish.hidden = true;
+  discardZip();
+  let failures = [];
+  while (queuedFiles.length) {
+    const current = selection;
+    const file = queuedFiles.shift();
+    status.textContent = 'メタデータを除去しています… 準備待ち ' + (queuedFiles.length + 1) + '枚';
+    try {
+      const artwork = await prepareArtwork(file);
+      if (current !== selection) { failures = []; continue; }
+      artwork.url = URL.createObjectURL(artwork.blob);
+      artwork.label = '';
+      prepared.push(artwork);
+    } catch (error) {
+      if (current !== selection) { failures = []; continue; }
+      const reason = error instanceof DOMException ? '画像を読み込めませんでした。' : error.message;
+      failures.push(file.name + ' — ' + reason);
+    }
+  }
+  processing = false;
+  renderPrepared();
+  showQueueStatus(failures);
+}
+
+function renamePasted(file) {
+  const ext = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+  return new File([file], '貼り付けたイラスト ' + (++pastedCount) + '.' + ext, {type:file.type});
+}
+
+clearQueue.addEventListener('click', () => {
+  selection++;
+  queuedFiles = [];
+  for (const artwork of prepared) URL.revokeObjectURL(artwork.url);
+  prepared = [];
+  pastedCount = 0;
+  renderPrepared();
+  showQueueStatus();
+  dropZone.focus();
+});
 field('galleryUpload').addEventListener('submit', event => event.preventDefault());
-title.addEventListener('input', updateTitle);
+title.addEventListener('input', () => {
+  if(prepared[0] && !batchMode)prepared[0].label=title.value;
+  updateTitle();
+});
 destination.addEventListener('change', updateTitle);
 picker.addEventListener('change', () => {
   prepareArtworks(Array.from(picker.files));
@@ -186,9 +240,10 @@ document.addEventListener('paste', event => {
   const clipboardItems = Array.from(event.clipboardData?.items || []);
   const images = clipboardItems.filter(item => item.kind === 'file' && formats.includes(item.type))
     .map(item => item.getAsFile()).filter(Boolean);
+  if(!images.length) images.push(...Array.from(event.clipboardData?.files || []).filter(file=>formats.includes(file.type)));
   if (!images.length) return;
   event.preventDefault();
-  prepareArtworks(images);
+  prepareArtworks(images.map(renamePasted));
 });
 
 field('galleryPaste').addEventListener('click', async () => {
@@ -201,8 +256,7 @@ field('galleryPaste').addEventListener('click', async () => {
       if (!type) continue;
       const blob = await item.getType(type);
       if (current !== selection) return;
-      const extension = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
-      images.push(new File([blob], '貼り付けたイラスト' + (images.length ? ' ' + (images.length + 1) : '') + '.' + extension, {type}));
+      images.push(renamePasted(blob.type===type?blob:new Blob([blob],{type})));
     }
     if (images.length) {
       prepareArtworks(images);
@@ -600,7 +654,7 @@ async function makeGalleryZip(entries) {
 const zipButton = field('galleryMakeZip');
 const zipStatus = field('galleryZipStatus');
 zipButton.addEventListener('click', async () => {
-  if (!batchMode || !prepared.length || makingZip) return;
+  if (processing || !batchMode || !prepared.length || makingZip) return;
   discardZip();
   const version = zipVersion;
   makingZip = true;
