@@ -1255,7 +1255,6 @@ const characterHoldDelay=3000;
 
 const characterHoldVoices={
   Midori:{
-    version:'?v=louder',
     clips:['ima-nara-mada','nanimo-iwanee-to','itsumade-tsumanderu','tanoshii-ka','tsundere']
   },
   Dai:{
@@ -1518,9 +1517,9 @@ function playHoldVoice(drag){
      document.hidden || document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||
      characterSelected!==drag.voiceSelection)return;
   if(!drag.voiceSrc){
-    const {clips,version=''}=characterHoldVoices[drag.voiceCharacter];
+    const {clips}=characterHoldVoices[drag.voiceCharacter];
     const clip=clips[Math.floor(Math.random()*clips.length)];
-    drag.voiceSrc='audio/characters/'+drag.voiceCharacter.toLowerCase()+'-hold/'+clip+'.mp3'+version;
+    drag.voiceSrc='audio/characters/'+drag.voiceCharacter.toLowerCase()+'-hold/'+clip+'.mp3?v=quieter';
   }
   playCharacterClip(drag.voiceSrc).then(()=>{drag.voicePlayed=true;}).catch(()=>{});
 }
