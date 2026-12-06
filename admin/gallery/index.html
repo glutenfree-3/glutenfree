@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GALLERY・MOVIE EXTRAS 管理</title>
   <link rel="stylesheet" href="../movie-admin.css?v=gallery-admin">
-  <link rel="stylesheet" href="gallery-admin.css?v=batch-upload">
+  <link rel="stylesheet" href="gallery-admin.css?v=batch-guide">
   <script src="gallery-admin.js?v=separate-home-art" defer></script>
 </head>
 <body>
@@ -24,6 +24,17 @@
   <div class="gallery-admin">
     <form id="galleryUpload">
       <h2>イラストを追加</h2>
+      <details class="gallery-batch-guide">
+        <summary>複数枚をまとめて公開する手順</summary>
+        <ol>
+          <li>「掲載先」で、まとめて載せたいキャラや動画を選びます。掲載先が違う場合は、分けて作業してください。</li>
+          <li>画像をまとめてドロップするか、ファイル選択で複数枚を選びます。必要なら、画像ごとに「イラスト名」を変更します。</li>
+          <li><strong>「PNGをまとめてZIPにする」→「1. ZIPを保存」</strong>の順に押し、保存したZIPを解凍します。</li>
+          <li><strong>「2. GitHubのアップロード画面を開く」</strong>を押し、解凍したPNGをまとめてドラッグします。ファイル名は変更しないでください。</li>
+          <li>GitHubで <strong>Commit changes</strong> を押します。公開サイトに反映されるまで、少し時間がかかります。</li>
+        </ol>
+        <p><strong>アップロードするのは、ZIPではなく中のPNGです。</strong></p>
+      </details>
       <label>掲載先<select id="galleryDestination">
         <optgroup label="キャラクターのギャラリー">
           <option value="gallery:midori">雨水 翠</option>
