@@ -63,6 +63,7 @@
   const settings = new Map(data.settings.map(setting => [setting.id,setting.initial]));
   const windows = new Map();
   let timer, farewellTimer, stage, winArea, taskList, startButton, menu, badge, audioButton, toast, activeWin, voice, drag;
+  let siteBgm, voiceKey;
   let layer = 0;
   let firstAchievement = false;
   let osMuted = false;
@@ -85,7 +86,8 @@
     if (!src || osMuted || bgm.muted || !bgm.volume || !sfxEnabled) return;
     voice?.pause();
     voice=new Audio(src);
-    voice.volume=bgm.volume*.7;
+    voiceKey=key;
+    voice.volume=Math.min(1,bgm.volume*3.5);
     voice.play().catch(()=>{});
   }
 
@@ -95,12 +97,32 @@
     dialog.replaceChildren(...content);
   }
 
+  function pauseSiteBgm() {
+    siteBgm={
+      track:currentTrack,
+      time:bgm.currentTime,
+      playing:movieAudioState?.resume ?? (!bgm.paused && !bgm.ended)
+    };
+    bgm.pause();
+  }
+
+  function restoreSiteBgm() {
+    const saved=siteBgm;
+    siteBgm=undefined;
+    if(!saved)return;
+    bgm.pause();
+    if(currentTrack!==saved.track)loadTrack(saved.track);
+    if(bgm.currentTime!==saved.time)bgm.currentTime=saved.time;
+    if(saved.playing)playTrack();
+  }
+
   function close(shutdown=false) {
     const wasDesktop=dialog.dataset.phase==='desktop';
     clearTimeout(timer);
     if (wasDesktop) fx('shutdown');
     voice?.pause();
     dialog.close();
+    restoreSiteBgm();
     dialog.replaceChildren();
     delete dialog.dataset.phase;
     windows.clear();
@@ -398,6 +420,7 @@
   }
 
   function removeApp(state){
+    if(state.key==='private' && voiceKey==='private3')voice?.pause();
     if(activeWin===state)activeWin=null;
     windows.delete(state.key);
     state.panel.remove();
@@ -485,6 +508,7 @@
             preview.append(image(file));
             preview.setAttribute('aria-label','イラストを拡大');
             body.replaceChildren(preview,node('p','mos-kicker',file.name),status);
+            bgm.pause();
             speak('private3',status);
             preview.focus();
           },'mos-primary');
@@ -649,6 +673,7 @@
     farewell.hidden=true;
     voice?.pause();
     dialog.showModal();
+    pauseSiteBgm();
     terminal();
   });
 })();
