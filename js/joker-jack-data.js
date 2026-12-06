@@ -23,7 +23,8 @@ const jokerJackData = {
   theme: {title:'わての天下', src:'audio/joker-jack/wate-no-tenka-finale.m4a', loop:false},
   voices: {
     reveal:'audio/joker-jack/fanfare.mp3',
-    enter:'audio/joker-jack/joker-time.mp3'
+    enter:'audio/joker-jack/joker-time.mp3',
+    exit:'audio/joker-jack/exit.mp3'
   },
   sounds: {
     enter: {src:null, notes:[196,233,180,392,523,784], spacing:.053, tail:.17, gain:.12, waveform:'square'},
