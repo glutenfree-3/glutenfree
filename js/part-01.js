@@ -608,6 +608,8 @@ const galleryCaption=document.getElementById('galleryCaption');
 const galleryChannels=document.getElementById('galleryChannels');
 const galleryCharacter=document.getElementById('galleryCharacter');
 const galleryEmpty=document.getElementById('galleryEmpty');
+const characterGalleryIllustration=document.getElementById('characterGalleryIllustration');
+const characterGalleryImage=characterGalleryIllustration.querySelector('img');
 const galleryNeighbors=[
   [document.getElementById('galleryPrevious'),-1],
   [document.getElementById('galleryNext'),1]
@@ -651,6 +653,8 @@ function renderCharacterGallery(){
   galleryRenderedCharacter=key;
   clearTimeout(galleryCoastTimer);
   galleryCharacter.value=key;
+  const illustration='images/characters/action/'+key+'.webp';
+  if(characterGalleryImage.getAttribute('src')!==illustration)characterGalleryImage.src=illustration;
   galleryVisuals.length=0;
   galleryButtons.length=0;
   galleryChannels.replaceChildren();
@@ -1017,6 +1021,7 @@ function activateCharacterDetailTab(index,interactive=true){
   });
   const showGallery=index===characterGalleryTabIndex;
   characterWheel.hidden=showGallery;
+  characterGalleryIllustration.hidden=!showGallery;
   if(showGallery){
     renderCharacterGallery();
     loadGalleryUploads();
