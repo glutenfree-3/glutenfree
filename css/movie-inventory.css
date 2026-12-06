@@ -150,28 +150,46 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
   z-index: 10000;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
   aspect-ratio: auto;
   border: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  place-items: stretch;
 }
 
 .movie-preview[data-expanded] #movieFrame {
-  inset: 50% auto auto 50%;
-  width: min(100%, (100dvh - 100px) * 16 / 9);
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.movie-preview[data-expanded] #movieFrame iframe {
+  width: min(100%, calc(100cqh * 16 / 9));
   height: auto;
   aspect-ratio: 16 / 9;
-  translate: -50% -50%;
+}
+
+.movie-expanded-controls {
+  display: flex;
+  justify-content: flex-end;
+  z-index: 1;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: #0d1409;
+  border-bottom: 1px solid var(--inventory-line);
 }
 
 #pagePanel .movie-collapse {
-  position: absolute;
-  z-index: 1;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  min-height: 38px;
-  padding: 5px 12px;
-  color: #e9f3e3;
-  background: #11160e;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  color: #080e04;
+  background: var(--inventory);
   border: 1px solid var(--inventory);
   cursor: pointer;
 }
