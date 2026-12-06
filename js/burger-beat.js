@@ -110,7 +110,16 @@
   let source, output, cachedChart, cachedBuffer, chart, buffer, run;
   let segmentOffset=0, segmentStarted=0, countEnds=0, countValue, attempt=0, effectAudio;
   const effectClock=()=>performance.now();
-  const clock=()=>source?segmentOffset+Math.max(0,AC().currentTime-segmentStarted):segmentOffset;
+  function clock(at=effectClock()){
+    if(!source)return segmentOffset;
+    const context=AC();
+    const timestamp=context.getOutputTimestamp?.();
+    // Project the output-device clock onto the input event's time, when supported.
+    const audioTime=timestamp?.performanceTime>0
+      ?Math.min(context.currentTime,timestamp.contextTime+(at-timestamp.performanceTime)/1000)
+      :context.currentTime;
+    return segmentOffset+Math.max(0,audioTime-segmentStarted);
+  }
   const point=n=>Math.round(n).toString().padStart(6,'0');
   const flashUntil=[0,0,0,0];
   let resultAt=0;
@@ -426,11 +435,11 @@
     }
     syncHud(clock());
   }
-  function hit(lane){
+  function hit(lane,at){
     if(mode!=='playing')return;
     flashUntil[lane]=effectClock()+130;
     controls[lane].classList.add('bb-pressed');
-    const time=clock();
+    const time=clock(at);
     let chosen, best=.180001;
     for(const note of run.notes){
       if(note.judged||note.lane!==lane)continue;
@@ -446,7 +455,7 @@
     if(mode==='playing'&&Object.hasOwn(keyToLane,event.key)){
       event.preventDefault();
       event.stopImmediatePropagation();
-      if(!event.repeat)hit(keyToLane[event.key]);
+      if(!event.repeat)hit(keyToLane[event.key],event.timeStamp);
     }else if(event.key==='Escape'&&['playing','countdown','loading'].includes(mode)){
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -538,9 +547,9 @@
     pad.addEventListener('pointerdown',event=>{
       if(event.button!==0)return;
       event.preventDefault();
-      hit(i);
+      hit(i,event.timeStamp);
     });
-    pad.addEventListener('click',event=>{if(event.detail===0)hit(i);});
+    pad.addEventListener('click',event=>{if(event.detail===0)hit(i,event.timeStamp);});
   });
   dialog.addEventListener('click',event=>{
     const action=event.target.closest('[data-bb-action]')?.dataset.bbAction;

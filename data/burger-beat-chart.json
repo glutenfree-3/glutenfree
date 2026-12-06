@@ -4,233 +4,233 @@
   "approach": 1.16,
   "cues": [
     {
-      "time": 0.75,
+      "time": 0.682,
       "text": "DOUBLE STACK ATTACK!",
       "effect": "title"
     },
     {
-      "time": 2.25,
+      "time": 2.346,
       "text": "AIN’T NO TURNING BACK!",
       "effect": "title"
     },
     {
-      "time": 3.85,
+      "time": 4.01,
       "text": "CHEESE DRIPPING DOWN",
       "effect": "cheese"
     },
     {
-      "time": 7.17,
+      "time": 7.342,
       "text": "BIG BITE, ALL RIGHT!",
       "effect": "bite"
     },
     {
-      "time": 10.49,
+      "time": 10.678,
       "text": "GIVE ME ONE MORE BURGER",
       "effect": "bonus"
     },
     {
-      "time": 13.65,
+      "time": 13.79,
       "text": "…NAH, MAKE IT FIVE.",
       "effect": "five"
     }
   ],
   "notes": [
     {
-      "time": 0.75,
+      "time": 0.682,
       "lane": 0,
       "ingredient": "bunBottom"
     },
     {
-      "time": 1.15,
-      "lane": 2,
+      "time": 1.294,
+      "lane": 1,
       "ingredient": "patty"
     },
     {
-      "time": 1.55,
-      "lane": 1,
+      "time": 1.51,
+      "lane": 3,
       "ingredient": "cheese"
     },
     {
-      "time": 1.95,
-      "lane": 3,
+      "time": 1.718,
+      "lane": 2,
       "ingredient": "lettuce"
     },
     {
-      "time": 2.25,
-      "lane": 3,
+      "time": 1.93,
+      "lane": 0,
       "ingredient": "tomato"
     },
     {
-      "time": 2.65,
-      "lane": 1,
+      "time": 2.346,
+      "lane": 3,
+      "ingredient": "onion"
+    },
+    {
+      "time": 2.55,
+      "lane": 0,
       "ingredient": "patty"
     },
     {
-      "time": 3.05,
+      "time": 2.97,
+      "lane": 1,
+      "ingredient": "pickles"
+    },
+    {
+      "time": 3.39,
       "lane": 2,
       "ingredient": "onion"
     },
     {
-      "time": 3.45,
-      "lane": 0,
-      "ingredient": "pickles"
-    },
-    {
-      "time": 3.85,
-      "lane": 1,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 4.25,
+      "time": 3.598,
       "lane": 3,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 4.65,
-      "lane": 2,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 5.05,
-      "lane": 0,
-      "ingredient": "patty"
-    },
-    {
-      "time": 5.53,
-      "lane": 2,
       "ingredient": "lettuce"
     },
     {
-      "time": 5.93,
-      "lane": 0,
-      "ingredient": "tomato"
-    },
-    {
-      "time": 6.33,
-      "lane": 3,
-      "ingredient": "pickles"
-    },
-    {
-      "time": 6.73,
+      "time": 4.01,
       "lane": 1,
       "ingredient": "cheese"
     },
     {
-      "time": 6.73,
-      "lane": 3,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 7.17,
-      "lane": 0,
-      "ingredient": "bunTop"
-    },
-    {
-      "time": 7.57,
+      "time": 4.218,
       "lane": 2,
-      "ingredient": "bunBottom"
-    },
-    {
-      "time": 7.97,
-      "lane": 3,
       "ingredient": "patty"
     },
     {
-      "time": 8.37,
-      "lane": 1,
+      "time": 4.434,
+      "lane": 3,
       "ingredient": "cheese"
     },
     {
-      "time": 8.93,
-      "lane": 3,
+      "time": 4.846,
+      "lane": 0,
+      "ingredient": "cheese"
+    },
+    {
+      "time": 5.266,
+      "lane": 1,
       "ingredient": "tomato"
     },
     {
-      "time": 9.33,
-      "lane": 1,
-      "ingredient": "lettuce"
-    },
-    {
-      "time": 9.73,
-      "lane": 0,
+      "time": 5.678,
+      "lane": 3,
       "ingredient": "onion"
     },
     {
-      "time": 10.13,
+      "time": 6.098,
       "lane": 2,
       "ingredient": "patty"
     },
     {
-      "time": 10.49,
+      "time": 6.514,
       "lane": 0,
-      "ingredient": "burger",
-      "special": true
+      "ingredient": "bunBottom"
     },
     {
-      "time": 10.49,
-      "lane": 2,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 10.89,
-      "lane": 2,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 11.29,
+      "time": 6.722,
       "lane": 1,
-      "ingredient": "pickles"
-    },
-    {
-      "time": 11.69,
-      "lane": 3,
       "ingredient": "patty"
     },
     {
-      "time": 12.19,
+      "time": 6.93,
+      "lane": 3,
+      "ingredient": "cheese"
+    },
+    {
+      "time": 7.342,
       "lane": 2,
       "ingredient": "lettuce"
     },
     {
-      "time": 12.59,
-      "lane": 1,
-      "ingredient": "tomato"
-    },
-    {
-      "time": 12.99,
-      "lane": 3,
-      "ingredient": "cheese"
-    },
-    {
-      "time": 13.39,
+      "time": 7.55,
       "lane": 0,
       "ingredient": "bunTop"
     },
     {
-      "time": 13.65,
+      "time": 7.55,
       "lane": 3,
-      "ingredient": "bunBottom"
-    },
-    {
-      "time": 14.05,
-      "lane": 0,
       "ingredient": "patty"
     },
     {
-      "time": 14.45,
+      "time": 7.762,
+      "lane": 0,
+      "ingredient": "tomato"
+    },
+    {
+      "time": 8.178,
+      "lane": 1,
+      "ingredient": "cheese"
+    },
+    {
+      "time": 8.594,
+      "lane": 2,
+      "ingredient": "onion"
+    },
+    {
+      "time": 9.014,
+      "lane": 3,
+      "ingredient": "patty"
+    },
+    {
+      "time": 9.43,
+      "lane": 0,
+      "ingredient": "lettuce"
+    },
+    {
+      "time": 9.842,
+      "lane": 1,
+      "ingredient": "pickles"
+    },
+    {
+      "time": 10.266,
+      "lane": 3,
+      "ingredient": "tomato"
+    },
+    {
+      "time": 10.678,
+      "lane": 0,
+      "ingredient": "lettuce"
+    },
+    {
+      "time": 10.882,
       "lane": 2,
       "ingredient": "cheese"
     },
     {
-      "time": 14.85,
+      "time": 11.094,
       "lane": 1,
+      "ingredient": "cheese"
+    },
+    {
+      "time": 11.51,
+      "lane": 3,
+      "ingredient": "patty"
+    },
+    {
+      "time": 11.93,
+      "lane": 2,
       "ingredient": "burger",
       "special": true
     },
     {
-      "time": 14.85,
-      "lane": 3,
+      "time": 12.35,
+      "lane": 0,
+      "ingredient": "tomato"
+    },
+    {
+      "time": 12.758,
+      "lane": 1,
       "ingredient": "cheese"
+    },
+    {
+      "time": 13.598,
+      "lane": 2,
+      "ingredient": "bunTop"
+    },
+    {
+      "time": 15.05,
+      "lane": 3,
+      "ingredient": "burger",
+      "special": true
     }
   ]
 }

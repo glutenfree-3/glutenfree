@@ -2,7 +2,7 @@ const burgerBeatData = {
   id: 'burger-beat',
   ghostTrack: 'music/ghost-protocol.m4a',
   track: 'music/track-03.m4a',
-  chart: 'data/burger-beat-chart.json',
+  chart: 'data/burger-beat-chart.json?v=chorus-onsets',
   assets: 'images/burger-beat/',
   introVoice: null,
   introLine: '……へぇ、見つけたんだ。ちょうど腹減ってたんだよ。バーガー作ってみ？',
