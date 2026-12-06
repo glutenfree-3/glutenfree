@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>MOVIE INVENTORY 管理</title>
-  <link rel="stylesheet" href="movie-admin.css">
-  <script src="movie-admin.js" defer></script>
+  <link rel="stylesheet" href="movie-admin.css?v=github-editor">
+  <script src="movie-admin.js?v=github-editor" defer></script>
 </head>
 <body>
 <main>
@@ -47,10 +47,13 @@
   </div>
   <form id="publish" hidden>
     <h2>公開</h2>
-    <p>GitHubの書き込み権限があるアカウントで公開できます。このリポジトリだけを対象にした fine-grained token（Contents: Read and write）を入力してください。トークンはGitHubへの公開リクエストに使用し、ページには保存しません。</p>
-    <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHubでトークンを作成 ↗</a></p>
-    <label>GitHubトークン<input type="password" name="token" required pattern="github_pat_.+" autocomplete="off" spellcheck="false"></label>
-    <button type="submit" id="publishButton">GitHubに公開</button>
+    <p>いつものGitHubアカウントで公開できます。リポジトリの書き込み権限が必要です。</p>
+    <button type="submit" id="publishButton">1. 公開用データをコピー</button>
+    <div id="githubEdit" hidden>
+      <a class="publish-link" href="https://github.com/glutenfree-3/glutenfree/edit/main/data/movie-inventory.json" target="_blank" rel="noopener noreferrer">2. GitHubの編集画面を開く ↗</a>
+      <p>GitHubの編集欄の中身をすべて選択し、コピーした内容で置き換えて <strong>Commit changes</strong> を押してください。</p>
+    </div>
+    <label id="manualCopy" hidden>手動でコピーする公開用データ<textarea id="publishData" readonly rows="5" spellcheck="false"></textarea></label>
     <p id="publishStatus" role="status"></p>
   </form>
 </main>

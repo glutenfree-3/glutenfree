@@ -11,7 +11,7 @@ const thumbnailPreview = find('thumbnailPreview');
 let items = [];
 let baseline = '';
 let selected;
-let saving = false;
+let preparing = false;
 
 function videoId(value) {
   if (!value.trim()) return '';
@@ -112,16 +112,26 @@ function validationError(item) {
   return '';
 }
 
-function base64(bytes) {
-  return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+function resetPublishing() {
+  find('githubEdit').hidden = true;
+  find('manualCopy').hidden = true;
+  find('publishData').value = '';
+  find('publishStatus').textContent = '';
 }
 
-function decodeData(content) {
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), char => char.charCodeAt(0))));
+async function readGitHubInventory() {
+  const current = await fetch(repositoryFile + '?ref=main', {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!current.ok) throw new Error('GitHubから最新データを確認できませんでした。時間をおいてから再試行してください。');
+  const file = await current.json();
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content), char => char.charCodeAt(0))));
 }
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', () => {
+  resetPublishing();
   for (const name of editableNames) {
     selected[name] = name === 'sortOrder' ? fields[name].valueAsNumber : fields[name].value.trim();
   }
@@ -135,6 +145,7 @@ form.addEventListener('input', () => {
 
 thumbnailPreview.addEventListener('error', () => { thumbnailPreview.hidden = true; });
 find('add').addEventListener('click', () => {
+  resetPublishing();
   const sortOrder = Math.max(0, ...items.map(item => item.sortOrder || 0)) + 1;
   const item = {
     id: crypto.randomUUID(), title: '', character: '', accentColor: '', youtubeId: '', thumbnail: '',
@@ -148,13 +159,15 @@ find('add').addEventListener('click', () => {
 find('remove').addEventListener('click', () => {
   if (!window.confirm('選択した動画を一覧から削除しますか？変更は公開するまでサイトに反映されません。')) return;
   items = items.filter(item => item !== selected);
+  resetPublishing();
   select(items[0]);
   find('add').focus();
 });
 
 publish.addEventListener('submit', async event => {
   event.preventDefault();
-  if (saving) return;
+  if (preparing) return;
+  resetPublishing();
   const message = find('publishStatus');
   const invalid = items.find(item => validationError(item));
   if (invalid) {
@@ -168,45 +181,35 @@ publish.addEventListener('submit', async event => {
     message.textContent = '公開する変更はありません。';
     return;
   }
-  if (!window.confirm('現在の一覧を公開サイトに反映しますか？')) return;
 
-  const headers = {
-    Accept: 'application/vnd.github+json',
-    Authorization: 'Bearer ' + publish.elements.token.value,
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
-  publish.elements.token.value = '';
-  saving = true;
+  preparing = true;
   find('editor').inert = true;
   find('publishButton').disabled = true;
-  message.textContent = 'GitHubに公開中…';
+  message.textContent = 'GitHubの最新データを確認中…';
+  const output = JSON.stringify(data, null, 2) + '\n';
+  // Start the clipboard operation inside the user gesture for Safari.
+  const copied = navigator.clipboard?.writeText(output).then(() => true, () => false);
   try {
-    const current = await fetch(repositoryFile + '?ref=main', {headers, cache: 'no-store'});
-    if (!current.ok) throw new Error('GitHubの読み込みに失敗しました。トークンと対象リポジトリを確認してください。');
-    const file = await current.json();
-    if (JSON.stringify(decodeData(file.content)) !== baseline) {
-      throw new Error('GitHubに新しい変更があります。編集内容を控えてから、ページを再読み込みしてください。');
+    const current = await readGitHubInventory();
+    if (JSON.stringify(current) !== baseline) {
+      message.textContent = 'GitHubに新しい変更があります。編集内容を控えてから、ページを再読み込みしてください。';
+      return;
     }
-    const result = await fetch(repositoryFile, {
-      method: 'PUT',
-      headers: {...headers, 'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        branch: 'main', sha: file.sha, message: 'Update Movie Inventory',
-        content: base64(new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n'))
-      })
-    });
-    if (result.status === 409) throw new Error('同時に変更がありました。編集内容を控えてから、ページを再読み込みしてください。');
-    if (!result.ok) throw new Error('GitHubに保存できませんでした。Contentsの書き込み権限を確認してください。');
-    baseline = JSON.stringify(data);
-    const selectedId = selected?.id;
-    items = data;
-    select(items.find(item => item.id === selectedId) || items[0]);
-    message.textContent = 'GitHubに保存しました。GitHub Pagesの更新後にサイトへ反映されます。';
-  } catch (error) {
-    message.textContent = error.message || '公開に失敗しました。';
+    find('githubEdit').hidden = false;
+    if (await copied) {
+      message.textContent = 'コピーしました。続けてGitHubの編集画面を開いてください。';
+    } else {
+      const manual = find('publishData');
+      manual.value = output;
+      find('manualCopy').hidden = false;
+      manual.focus();
+      manual.select();
+      message.textContent = '公開用データをコピーしてから、GitHubの編集画面を開いてください。';
+    }
+  } catch {
+    message.textContent = 'GitHubから最新データを確認できませんでした。時間をおいてから再試行してください。';
   } finally {
-    delete headers.Authorization;
-    saving = false;
+    preparing = false;
     find('editor').inert = false;
     find('publishButton').disabled = false;
   }
@@ -216,10 +219,10 @@ window.addEventListener('beforeunload', event => {
   if (baseline && JSON.stringify(serialize()) !== baseline) event.preventDefault();
 });
 
-fetch('../data/movie-inventory.json', {cache: 'no-cache'}).then(response => {
+readGitHubInventory().catch(() => fetch('../data/movie-inventory.json', {cache: 'no-cache'}).then(response => {
   if (!response.ok) throw new Error();
   return response.json();
-}).then(data => {
+})).then(data => {
   baseline = JSON.stringify(data);
   items = data;
   select(items[0]);
