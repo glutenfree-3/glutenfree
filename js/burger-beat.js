@@ -8,6 +8,7 @@
   const recordsKey='glutenfree:burger-beat:records';
   const launch=document.getElementById('burgerBeatLaunch');
   const asset=name=>data.assets+name;
+  const characterPortrait=(id,expression='normal')=>asset(data.portraitFolder+id+'/'+expression+'.webp');
   const storage={
     get(key){try{return localStorage.getItem(key);}catch{return null;}},
     set(key,value){try{localStorage.setItem(key,value);}catch{}}
@@ -106,7 +107,7 @@
   $('.bb-logo').src=asset('logo.webp');
   const roster=characters.map(({name,displayName,color})=>{
     const id=name.toLowerCase();
-    return {id,displayName,color,portrait:'images/characters/'+id+'.png?v=standing-art'};
+    return {id,displayName,color};
   });
   for(const character of roster){
     const button=document.createElement('button');
@@ -117,7 +118,7 @@
     const portrait=new Image();
     portrait.alt='';
     portrait.loading='lazy';
-    portrait.src=character.portrait;
+    portrait.src=characterPortrait(character.id);
     const name=document.createElement('span');
     name.textContent=character.displayName;
     button.append(portrait,name);
@@ -201,7 +202,9 @@
     mode='selecting';
     dialog.dataset.chef=id;
     for(const button of dialog.querySelectorAll('.bb-character,[data-bb-action="how"]')){
-      button.classList.toggle('bb-selected',button.dataset.character===id);
+      const chosen=button.dataset.character===id;
+      button.classList.toggle('bb-selected',chosen);
+      if(chosen)button.querySelector('img').src=characterPortrait(id,'happy');
       button.disabled=true;
     }
     $('#bbSelectStatus').textContent=character.displayName+' / READY!';
@@ -255,7 +258,10 @@
     screen('title');
     for(const button of dialog.querySelectorAll('.bb-character,[data-bb-action="how"]')){
       button.disabled=false;
-      button.classList.remove('bb-selected');
+      if(button.classList.contains('bb-selected')){
+        button.querySelector('img').src=characterPortrait(button.dataset.character);
+        button.classList.remove('bb-selected');
+      }
     }
     $('#bbSelectStatus').textContent='キャラクターを選ぶとスタート';
     $('.bb-record strong').textContent=point(getRecords().score||0);
@@ -344,7 +350,7 @@
   function setFace(face,line){
     const image=$('#bbFace');
     const isMidori=selected.id==='midori';
-    const url=isMidori?asset(data.portraits[face]):selected.portrait;
+    const url=characterPortrait(selected.id,face);
     if(image.getAttribute('src')!==url)image.src=url;
     $('#bbReaction').textContent=isMidori?line:selected.displayName;
   }
@@ -496,7 +502,7 @@
       if(note||run.combo)cue(mark);
       run.combo=0;
       run.missStreak++;
-      setFace('miss',run.missStreak>=3?'お前、バーガー作ったことあんの？':'……食いもんで遊ぶなよ。');
+      setFace('worried',run.missStreak>=3?'お前、バーガー作ったことあんの？':'……食いもんで遊ぶなよ。');
       const pile=$('#bbStack');
       pile.style.setProperty('--stack-grow',1);
       if(!compactMotion.matches)for(const [i,layer] of [...pile.children].slice(-3).entries()){
@@ -614,7 +620,7 @@
     const isMidori=selected.id==='midori';
     $('#bbResultLine').textContent=isMidori?line:selected.displayName;
     $('#bbResultBurger').src=asset(burger+'.webp');
-    $('#bbResultFace').src=isMidori?asset(data.portraits[face]):selected.portrait;
+    $('#bbResultFace').src=characterPortrait(selected.id,face);
     const stats={SCORE:point(run.score),ACCURACY:(accuracy*100).toFixed(1)+'%','MAX COMBO':run.maxCombo,...run.counts,'HIGH SCORE':point(record.score)};
     const list=$('#bbResultStats');
     list.replaceChildren();
