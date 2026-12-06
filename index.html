@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=section-headings">
-<link rel="stylesheet" href="css/character-wheel.css?v=character-entity">
+<link rel="stylesheet" href="css/character-wheel.css?v=compact-joker">
 <link rel="stylesheet" href="css/world.css?v=the-unseen">
 <link rel="stylesheet" href="css/media-arcade.css?v=section-headings">
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
 <link rel="stylesheet" href="css/midori-os.css?v=mail-voice">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
-<link rel="stylesheet" href="css/joker-jack.css?v=dai-fit">
+<link rel="stylesheet" href="css/joker-jack.css?v=compact-joker">
 <link rel="stylesheet" href="css/ocean-archive.css?v=full-art">
 </head>
 <body>
@@ -80,6 +80,7 @@
 <section id="characters" class="page-section charpage" aria-labelledby="charactersHeading" tabindex="-1">
   <header class="section-heading">
     <h2 id="charactersHeading" class="section-display-title" lang="en" data-title="CHARACTERS">CHARACTERS</h2>
+    <button type="button" id="characterPoseToggle" aria-pressed="false" aria-controls="roster" lang="en">ACTION POSE</button>
   </header>
   <div id="character">
     <div class="character-connector" aria-hidden="true"><span></span></div>
@@ -172,7 +173,6 @@
     </section>
     <div class="character-wheel" id="characterWheel" role="group" aria-label="キャラクター選択。ドラッグ、スワイプ、または左右キーで切り替え">
       <div class="character-stage" aria-hidden="true"></div>
-      <button type="button" id="characterPoseToggle" aria-pressed="false" aria-controls="roster" lang="en">ACTION POSE</button>
       <div class="character-orbit" id="roster"></div>
     </div>
     <article class="jack-comment" id="jokerCharacterComment" aria-labelledby="jokerCharacterCommentName" lang="ja" hidden>
@@ -453,7 +453,7 @@
 <script src="js/artwork-order.js?v=2"></script>
 <script src="js/movie-inventory.js?v=joker-jack"></script>
 <script src="js/joker-jack-data.js?v=exit-voice"></script>
-<script src="js/part-01.js?v=uniform-comment"></script>
+<script src="js/part-01.js?v=compact-joker"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

@@ -1307,6 +1307,7 @@ function activateCharacterDetailTab(index,interactive=true){
   updateCharacterEntity();
   const showGallery=index===characterGalleryTabIndex;
   characterWheel.hidden=showGallery;
+  characterPoseToggle.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
   if(showGallery){
     renderCharacterGallery();

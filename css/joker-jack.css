@@ -68,12 +68,12 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   block-size: clamp(20rem, 56svh, 34rem);
   grid-column: 1 / -1;
   width: min(100%, 49rem);
-  margin: clamp(10px, 3vw, 34px) auto 18px;
-  padding: clamp(20px, 5vw, 48px);
+  margin: clamp(4px, 1vw, 14px) auto 18px;
+  padding: clamp(14px, 3vw, 32px);
   color: #d8f1ec;
   background: linear-gradient(135deg,#102522,#081310 70%);
   border-top: 2px solid var(--jack-accent);
-  font: 400 clamp(.94rem, .85rem + .35vw, 1.09rem)/1.9 system-ui,sans-serif;
+  font: 400 clamp(.94rem, .85rem + .35vw, 1.09rem)/1.65 system-ui,sans-serif;
   overflow-wrap: anywhere;
 }
 .jack-comment-byline {
@@ -85,7 +85,7 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 .jack-comment h3 {
   color: #ecfff9;
-  margin: .15em 0 .5em;
+  margin: .1em 0 .3em;
   font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem);
   line-height: 1.4;
 }
@@ -100,13 +100,13 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 .jack-comment-copy:focus-visible { outline: 1px solid var(--jack-accent); outline-offset: 3px; }
 .jack-comment-copy p { margin: 0; }
-.jack-comment-copy p + p { margin-block-start: 1em; }
+.jack-comment-copy p + p { margin-block-start: .35em; }
 .jack-comment[data-joker-featured] {
   background: radial-gradient(ellipse at top right,#236255,transparent 64%),#0b1e1a;
 }
 .jack-comment[data-joker-featured]::after {
   display: table;
-  margin: 1.2em 0 0 auto;
+  margin: .6em 0 0 auto;
   color: #86ebda;
   content: "★ HIIRO / NO. 1";
   font: 800 .85rem ui-monospace,monospace;
