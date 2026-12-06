@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/character-wheel.css?v=radar-only">
 <link rel="stylesheet" href="css/world.css?v=one-page">
 <link rel="stylesheet" href="css/media-arcade.css?v=movie-inventory">
-<link rel="stylesheet" href="css/movie-inventory.css?v=1">
+<link rel="stylesheet" href="css/movie-inventory.css?v=movie-admin">
 <link rel="stylesheet" href="css/audio-archive.css?v=bilingual-lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 <link rel="stylesheet" href="css/one-page.css?v=site-subtitle">
@@ -244,14 +244,18 @@
       <h2 id="moviesHeading" lang="en">MOVIE INVENTORY</h2>
       <output id="movieInventoryCount" lang="en" aria-label="解放済み動画数 / 登録動画数"></output>
     </header>
+    <p id="movieInventoryStatus" role="status">動画を読み込み中…</p>
     <div class="movie-inventory-layout">
       <div class="movie-slots" id="movieSlots" role="group" aria-label="動画アイテム"></div>
-      <section class="movie-detail" id="movieDetail" aria-labelledby="movieItemTitle">
-        <div class="movie-preview" id="moviePreview">
-          <img id="movieCover" alt="" loading="lazy">
-          <span class="movie-preview-lock" aria-hidden="true"></span>
-          <button class="movie-preview-play" id="moviePreviewPlay" type="button" aria-label="動画を再生"></button>
-          <div id="movieFrame"></div>
+      <section class="movie-detail" id="movieDetail" aria-labelledby="movieItemTitle" hidden>
+        <div class="movie-stage">
+          <div class="movie-preview" id="moviePreview">
+            <img id="movieCover" alt="" loading="lazy">
+            <span class="movie-preview-lock" aria-hidden="true"></span>
+            <button class="movie-preview-play" id="moviePreviewPlay" type="button" aria-label="動画を再生"></button>
+            <div id="movieFrame"></div>
+            <button class="movie-collapse" id="movieCollapse" type="button" hidden>× 拡大を閉じる</button>
+          </div>
         </div>
         <div class="movie-description">
           <div class="movie-item-heading">
@@ -271,6 +275,7 @@
           <div class="movie-actions">
             <button class="movie-use" id="movieUse" type="button" lang="en"><span aria-hidden="true"></span> USE / PLAY MOVIE</button>
             <button class="movie-close" id="movieClose" type="button" hidden>× 閉じる</button>
+            <button class="movie-close" id="movieExpand" type="button" aria-controls="moviePreview" hidden>⤢ 拡大</button>
             <a class="movie-source" id="movieSource" target="_blank" rel="noopener noreferrer">YouTubeで見る ↗</a>
           </div>
           <p class="movie-feedback" id="movieFeedback" role="status" hidden></p>
@@ -366,8 +371,8 @@
 </dialog>
 <script src="js/audio-archive.js?v=bilingual-lyrics"></script>
 <script src="js/character-status.js?v=radar-only"></script>
-<script src="js/movie-inventory.js?v=1"></script>
-<script src="js/part-01.js?v=movie-inventory"></script>
+<script src="js/movie-inventory.js?v=movie-admin"></script>
+<script src="js/part-01.js?v=movie-admin"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
 </body>
