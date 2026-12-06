@@ -1,5 +1,6 @@
 const midoriOsData = {
-  wallpaper: 'images/midori-os/wallpaper.svg',
+  wallpaper: 'images/midori-os/kit/wallpaper.webp',
+  artwork: 'images/midori-os/kit/',
   catCount: 418,
   cats: [{name: 'cat_絶対消すな.webp', src: 'images/midori-stage/cat.webp', alt: '猫の仮イラスト'}],
   privateArt: {name: '三人寄り添う温かな眠り.webp', src: 'images/midori-os/private-photo.webp', alt: 'ソファで寄り添って眠る橙、寿、菖の写真'},

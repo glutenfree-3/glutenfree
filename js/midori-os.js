@@ -47,6 +47,14 @@
     if (text !== undefined) el.textContent = text;
     return el;
   };
+  const kitIcon = key => {
+    const img=node('img','mos-kit-icon');
+    img.src=data.artwork+key+'.webp';
+    img.alt='';
+    img.draggable=false;
+    img.decoding='async';
+    return img;
+  };
   const btn = (label, action, className='') => {
     const el=node('button',className,label);
     el.type='button';
@@ -279,6 +287,7 @@
     const mini=node('div','mos-brand');
     mini.append(icon('cat'),node('span','','MIDORI_OS'),node('span','mos-version',version));
     const exit=btn('EXIT ×',()=>close(true),'mos-logout');
+    exit.prepend(kitIcon('exit'));
     exit.setAttribute('aria-label','OSを終了してサイトに戻る');
     rail.append(mini,exit);
     const desk=node('div','mos-shortcuts');
@@ -286,7 +295,8 @@
     desk.setAttribute('aria-label','アプリケーション');
     for(const [key,name] of Object.entries(appNames)){
       const shortcut=btn('',()=>openApp(key),'mos-shortcut');
-      shortcut.append(icon(key),node('span','',name));
+      shortcut.dataset.icon=key;
+      shortcut.append(kitIcon(key),node('span','',name));
       desk.append(shortcut);
     }
     winArea=node('div','mos-window-area');
@@ -328,11 +338,11 @@
       updateAudioButton();
       if(!osMuted)fx('open');
     },'mos-audio');
-    audioButton.append(icon('audio'));
+    audioButton.append(kitIcon('audio'));
     updateAudioButton();
     badge=node('span');
     const mail=btn('',()=>openApp('mail'),'mos-mail-tray');
-    mail.append(icon('mail'),badge);
+    mail.append(kitIcon('mail'),badge);
     updateBadge();
     tray.append(audioButton,mail,node('time','','04:18'));
     taskbar.append(startButton,taskList,tray);
