@@ -95,6 +95,7 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 [data-site-mode="joker"] .archive-strip .archive-label { letter-spacing: .12em; }
 [data-site-mode="joker"] .archive-wave-grid { border-color: var(--jack-deep); }
+[data-site-mode="joker"] .midori-os-entry { padding-inline-end: max(170px,15vw); }
 [data-site-mode="joker"] #midoriTerminal { color: #7cc8be; }
 [data-site-mode="joker"] #home .stage,
 [data-site-mode="joker"] #home .hero-wordmark,
@@ -178,6 +179,7 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   box-shadow: 2px 3px #080e0d;
   line-height:1.25;
 }
+.jack-clock { color:#9aebdc; font:700 .67rem/1.5 ui-monospace,monospace; font-variant-numeric:tabular-nums; }
 .jack-admin strong { font-size:.93rem;}
 .jack-admin small { font: .59rem Oxanium,system-ui,sans-serif; letter-spacing:.08em; }
 .jack-admin:hover,.jack-admin:focus-visible { background:#176e68;color:#fff; }

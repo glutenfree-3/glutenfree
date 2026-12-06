@@ -522,6 +522,7 @@ const lastTrackKey='glutenfree:last-bgm';
 let currentTrack;
 let activated=false;
 let movieAudioState;
+let temporaryBgm;
 let activeSection='home';
 let actx;
 bgm.volume=.2;
@@ -535,6 +536,7 @@ const audioArchive=createAudioArchive({
   getAudioContext:AC,
   playEffect:playInterfaceSound,
   openTrack(index){
+    if(temporaryBgm)return;
     playInterfaceSound('confirm');
     activated=true;
     if(currentTrack!==index)loadTrack(index);
@@ -559,6 +561,7 @@ function initialTrack(){
 }
 
 function loadTrack(idx){
+  if(temporaryBgm)return;
   currentTrack=idx;
   const track=tracks[idx];
   bgm.pause();
@@ -568,6 +571,43 @@ function loadTrack(idx){
   trackTitle.title=track.title;
   audioArchive.select(idx);
   try{sessionStorage.setItem(lastTrackKey,track.src);}catch{}
+}
+
+function setTemporaryTrackControls(locked){
+  for(const id of ['prevTrack','nextTrack'])document.getElementById(id).disabled=locked;
+}
+
+function beginTemporaryBgm(theme){
+  if(temporaryBgm||!theme?.src)return;
+  temporaryBgm={
+    index:currentTrack,time:bgm.currentTime,loop:bgm.loop,
+    playing:movieAudioState?.resume ?? (!bgm.paused&&!bgm.ended)
+  };
+  bgm.pause();
+  bgm.loop=true;
+  bgm.src=theme.src;
+  bgm.load();
+  trackTitle.textContent=theme.title;
+  trackTitle.title=theme.title;
+  audioArchive.setTemporaryTrack(theme);
+  setTemporaryTrackControls(true);
+  playTrack();
+}
+
+function endTemporaryBgm(){
+  const saved=temporaryBgm;
+  if(!saved)return;
+  temporaryBgm=null;
+  bgm.loop=saved.loop;
+  loadTrack(saved.index);
+  bgm.currentTime=saved.time;
+  audioArchive.setTemporaryTrack();
+  setTemporaryTrackControls(false);
+  // Give another open media surface the original soundtrack to restore.
+  if(movieAudioState)movieAudioState.resume=saved.playing;
+  else if(document.getElementById('midoriOs').open){
+    document.dispatchEvent(new CustomEvent('site:temporary-bgm-restored',{detail:saved}));
+  }else if(saved.playing&&!document.querySelector('#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])'))playTrack();
 }
 
 function randomOtherTrack(index){
@@ -581,11 +621,13 @@ function nextTrackIndex(offset,shuffle){
 }
 
 function advanceTrack(){
+  if(temporaryBgm)return;
   loadTrack(nextTrackIndex(1,audioArchive.shuffled()));
   playTrack();
 }
 
 function playRelativeTrack(offset,shuffle=false){
+  if(temporaryBgm)return;
   activated=true;
   loadTrack(nextTrackIndex(offset,shuffle));
   playTrack();
@@ -619,7 +661,7 @@ function unlock(event){
     if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
+  if(temporaryBgm || activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -1101,7 +1143,7 @@ function resetWelcome(){
 }
 
 function startWelcome(){
-  if(welcomeTrack<0 || activeSection!=='home' ||
+  if(temporaryBgm || welcomeTrack<0 || activeSection!=='home' ||
      transitioning || welcomeOverlays.some(overlay=>!overlay.hidden))return;
   resetWelcome();
   loadTrack(welcomeTrack);

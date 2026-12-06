@@ -523,6 +523,7 @@
       case 'music': {
         body.append(node('p','mos-kicker','LOCAL AUDIO / SHARED PLAYER'));
         files(body,data.music,file=>{
+          if(temporaryBgm)return;
           const index=tracks.findIndex(track=>track.title===file.track);
           if(index<0){speak('demo',status);return;}
           if(movieAudioState)movieInventory.close();
@@ -654,6 +655,12 @@
     }
   }
 
+  document.addEventListener('site:temporary-bgm-restored',event=>{
+    if(dialog.open){
+      const {index,time,playing}=event.detail;
+      siteBgm={track:index,time,playing};
+    }
+  });
   for(const event of ['play','pause','emptied','error'])bgm.addEventListener(event,()=>{
     const player=windows.get('music');
     if(player)player.sync?.();

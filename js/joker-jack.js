@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let phase='idle', origin, mode=false, effects, voice, effectAudio, savedBgm, runNumber=0;
+  let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
     if(className)el.className=className;
@@ -41,7 +41,9 @@
   const admin=node('button','jack-admin');
   admin.type='button';
   admin.hidden=true;
-  admin.append(node('strong','','管理人を呼ぶ'),node('small','','CALL ORIGINAL ADMIN'));
+  const clock=node('span','jack-clock');
+  clock.setAttribute('aria-hidden','true');
+  admin.append(node('strong','','管理人を呼ぶ'),node('small','','CALL ORIGINAL ADMIN'),clock);
   admin.addEventListener('click',requestRecovery);
   document.querySelector('.site-header').append(admin);
   document.getElementById('home').append(hero);
@@ -129,22 +131,20 @@
   document.getElementById('sfxToggle').addEventListener('click',()=>{if(!sfxEnabled){stopVoice();effectAudio?.pause();}});
   characterVoice.addEventListener('play',stopVoice);
   document.getElementById('midoriTerminal').addEventListener('click',stopVoice);
-  function optionallyStartBgm(){
-    if(!config.bgmTrack||movieAudioState)return;
-    const index=tracks.findIndex(t=>t.title===config.bgmTrack);
-    if(index<0||index===currentTrack)return;
-    savedBgm={index:currentTrack,time:bgm.currentTime,playing:!bgm.paused&&!bgm.ended};
-    loadTrack(index);
-    if(savedBgm.playing)playTrack();
+  function updateClock(){
+    if(!deadline||!mode)return;
+    const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    if(seconds===0)restoreImmediately(true,true);
   }
-  function restoreOptionalBgm(){
-    if(!savedBgm)return;
-    const saved=savedBgm;
-    savedBgm=null;
-    loadTrack(saved.index);
-    if(bgm.currentTime!==saved.time)bgm.currentTime=saved.time;
-    if(saved.playing)playTrack();
+  function startClock(){
+    deadline=Date.now()+config.durationMs;
+    updateClock();
+    clockTimer=setInterval(updateClock,250);
+    limitTimer=setTimeout(updateClock,config.durationMs);
   }
+  document.addEventListener('visibilitychange',updateClock);
+  window.addEventListener('focus',updateClock);
 
   function addLog(line){
     const p=node('p','',line);
@@ -264,10 +264,11 @@
     admin.hidden=false;
     updateCharacterIntro();
     audioArchive.setAccentOverride(config.palette);
-    optionallyStartBgm();
     overlay.close();
     artBox.replaceChildren();
     navigate('#home');
+    beginTemporaryBgm(config.theme);
+    startClock();
     startEffects();
     admin.focus({preventScroll:true});
   }
@@ -325,6 +326,7 @@
     clearTimers(timers);
     stopEffects();
     stopVoice();
+    if(temporaryBgm)bgm.pause();
     showOverlay('recovery','管理人による復旧');
     kicker.textContent='ADMIN ACCESS：MIDORI';
     headline.textContent='FORCED RECOVERY…';
@@ -355,8 +357,11 @@
       }else enableMode();
     }else if(mode)restoreImmediately(true);
   }
-  function restoreImmediately(showMessage){
+  function restoreImmediately(showMessage,timedOut=false){
     const wasMode=mode;
+    clearInterval(clockTimer);
+    clearTimeout(limitTimer);
+    deadline=0;
     runNumber++;
     clearTimers(timers);
     stopEffects();
@@ -376,10 +381,10 @@
       admin.hidden=true;
       updateCharacterIntro();
       audioArchive.setAccentOverride();
-      restoreOptionalBgm();
+      endTemporaryBgm();
       navigate('#home');
       if(showMessage){
-        result.textContent='SYSTEM RESTORED / 不正ユーザー（猫）の排除に成功しました。';
+        result.textContent=timedOut?'JOKER TIME 終了 / SYSTEM RESTORED':'SYSTEM RESTORED / 不正ユーザー（猫）の排除に成功しました。';
         result.hidden=false;
         later(()=>{result.hidden=true;},4400);
       }
