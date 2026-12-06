@@ -334,16 +334,26 @@
   function startEffects(){
     effects=new AbortController();
     const {signal}=effects;
-    function scheduleQuip(){
+    let quipSide=Math.random()<.5?'left':'right';
+    let lastQuip=-1;
+    function scheduleQuip(delay=7800+Math.random()*3400){
       effectLater(()=>{
         if(!mode||signal.aborted)return;
         if(!document.querySelector('dialog[open]')&&!document.hidden){
-          const quip=node('p','jack-quip','「'+config.quips[Math.floor(Math.random()*config.quips.length)]+'」');
+          const count=config.quips.length;
+          let index=Math.floor(Math.random()*(count-(lastQuip>=0?1:0)));
+          if(lastQuip>=0&&index>=lastQuip)index++;
+          lastQuip=index;
+          const quip=node('div','jack-quip');
+          quip.dataset.side=quipSide;
+          quip.style.setProperty('--quip-y',(31+Math.floor(Math.random()*27))+'%');
+          quip.append(node('span','jack-quip-name','翡彩'),node('p','','「'+config.quips[index]+'」'));
           layer.append(quip);
+          quipSide=quipSide==='left'?'right':'left';
           effectLater(()=>quip.remove(),4500);
         }
         scheduleQuip();
-      },11000+Math.random()*9500);
+      },delay);
     }
     function scheduleCat(){
       effectLater(()=>{
@@ -368,7 +378,7 @@
       layer.append(stamp);
       effectLater(()=>stamp.remove(),520);
     },{signal,passive:true});
-    scheduleQuip();
+    scheduleQuip(6900);
     scheduleCat();
   }
 
