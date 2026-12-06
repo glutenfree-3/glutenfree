@@ -611,6 +611,7 @@ let galleryCoastTimer;
 let suppressGalleryClick=false;
 const galleryVisuals=[];
 const galleryButtons=[];
+let galleryUploadRequest;
 
 function appendGalleryArtwork(artwork){
   const {src,name,code}=artwork;
@@ -632,10 +633,25 @@ function appendGalleryArtwork(artwork){
   });
   galleryChannels.append(button);
   galleryButtons.push(button);
-  if(galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
 }
 
 visuals.forEach(appendGalleryArtwork);
+
+function loadGalleryUploads(){
+  if(galleryUploadRequest)return;
+  galleryUploadRequest=fetch('data/gallery-artwork.json',{cache:'no-cache'}).then(response=>{
+    if(!response.ok)throw new Error('Gallery index unavailable');
+    return response.json();
+  }).then(artworks=>{
+    for(const {src,name} of artworks){
+      if(typeof name!=='string' || typeof src!=='string' || !/^images\/gallery-uploads\/[^/?#]+\.png$/.test(src))continue;
+      appendGalleryArtwork({src,name,code:String(galleryVisuals.length+1).padStart(2,'0')});
+    }
+    if(!galleryArcade.hidden)showGalleryArtwork(galleryIndex);
+  }).catch(()=>{
+    galleryUploadRequest=undefined;
+  });
+}
 
 function showGalleryArtwork(index){
   const count=galleryVisuals.length;
@@ -954,6 +970,7 @@ function activateCharacterDetailTab(index,interactive=true){
   });
   const showGallery=index===characterGalleryTabIndex;
   characterWheel.hidden=showGallery;
+  if(showGallery)loadGalleryUploads();
   if(showGallery && !galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
   if(!showGallery)clearTimeout(galleryCoastTimer);
   if(interactive){

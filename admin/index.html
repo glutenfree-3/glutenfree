@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https: blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>MOVIE INVENTORY 管理</title>
-  <link rel="stylesheet" href="movie-admin.css?v=thumbnail-drop">
+  <link rel="stylesheet" href="movie-admin.css?v=gallery-admin">
   <script src="movie-admin.js?v=thumbnail-drop" defer></script>
 </head>
 <body>
 <main>
   <header>
-    <a href="../#movies">← MOVIE INVENTORY に戻る</a>
+    <nav class="admin-links" aria-label="管理画面">
+      <a href="./" aria-current="page">MOVIE INVENTORY 管理</a>
+      <a href="gallery/">GALLERY 管理</a>
+      <a href="../#movies">公開 MOVIE INVENTORY ↗</a>
+    </nav>
     <h1>MOVIE INVENTORY <span>管理</span></h1>
     <p id="status" role="status">動画一覧を読み込み中…</p>
   </header>

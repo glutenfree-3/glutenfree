@@ -1,0 +1,17 @@
+---
+layout: null
+---
+[
+{%- assign separator = '' -%}
+{%- assign artworks = site.static_files | sort: 'name' -%}
+{%- for artwork in artworks -%}
+  {%- if artwork.extname == '.png' -%}
+    {%- assign folder = artwork.path | remove: artwork.name -%}
+    {%- if folder == '/images/gallery-uploads/' or folder == 'images/gallery-uploads/' -%}
+      {{ separator }}
+      {"src":{{ artwork.name | prepend: 'images/gallery-uploads/' | uri_escape | jsonify }},"name":{{ artwork.basename | split: '--' | last | jsonify }}}
+      {%- assign separator = ',' -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor %}
+]

@@ -4,6 +4,8 @@
 body { margin: 0; }
 main { max-width: 1100px; margin: auto; padding: clamp(16px, 4vw, 44px); }
 header { border-bottom: 1px solid var(--lime); margin-bottom: 22px; }
+.admin-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; }
+.admin-links [aria-current] { color: #e9f3e3; text-decoration: none; }
 h1 { font-size: clamp(1.8rem, 5vw, 3.6rem); font-style: italic; line-height: 1; margin: 24px 0 10px; color: var(--lime); }
 h1 span { font-size: .45em; color: #e9f3e3; font-style: normal; }
 h2 { font-size: 1.1rem; margin: 0; color: var(--lime); }
