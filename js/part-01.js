@@ -478,7 +478,7 @@ function playRelativeTrack(offset,shuffle=false){
 
 async function playTrack(){
   if(movieAudioState)return;
-  if(activeSection==='media')audioArchive.enableAnalysis();
+  if(activeSection==='music')audioArchive.enableAnalysis();
   try{
     await bgm.play();
     activated=true;
@@ -498,12 +498,12 @@ function updatePlayer(){
 }
 
 function unlock(event){
-  const openingMedia=event.target.closest('.page-tabs a[href="#media"]');
+  const openingMedia=event.target.closest('.page-tabs a:is([href="#music"],[href="#movies"])');
   if(openingMedia){
-    if(!bgm.paused)audioArchive.enableAnalysis();
+    if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(activeSection==='media' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack'))return;
+  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -599,7 +599,7 @@ const worldLinks=[...worldIndex.querySelectorAll('a')];
 const worldChapters=worldLinks.map(link=>document.getElementById(link.hash.slice(1)));
 const mobileWorldIndex=matchMedia('(max-width: 760px)');
 let worldJump;
-const moviesArcade=document.getElementById('moviesArcade');
+const moviesSection=document.getElementById('movies');
 const galleryArcade=document.getElementById('galleryArcade');
 const galleryReel=galleryArcade.querySelector('.gallery-reel');
 const galleryReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -850,9 +850,9 @@ function updateSection(){
       clearTimeout(galleryCoastTimer);
     }
     activeSection=section;
-    if(section!=='media' && movieAudioState)movieInventory.close();
-    audioArchive.setActive(section==='media');
-    document.title='glutenfree_ / '+section.toUpperCase();
+    if(section!=='movies' && movieAudioState)movieInventory.close();
+    audioArchive.setActive(section==='music');
+    document.title='glutenfree_ / '+(section==='movies'?'MOVIE':section.toUpperCase());
   }
   for(const link of pageTabs){
     if(link.hash==='#'+section)link.setAttribute('aria-current','location');
@@ -884,14 +884,14 @@ function route(){
   if(galleryRoute)activateCharacterDetailTab(characterGalleryTabIndex,false);
   else if(hash==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
 
-  const sectionId=galleryRoute?'characters':removedChapter?'world':hash==='music'?'media':hash;
+  const sectionId=galleryRoute?'characters':removedChapter?'world':hash==='media'?'music':hash;
   let target=pageSections.find(section=>section.id===sectionId);
-  if(hash==='movies')target=moviesArcade;
   if(hash.startsWith('world-') && !removedChapter){
     const chapter=document.getElementById(hash);
     if(chapter?.matches('.world-chapter'))target=chapter;
   }
   if(target){
+    if(sectionId!=='movies' && movieAudioState)movieInventory.close();
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start',behavior:'instant'});
     if(worldChapters.includes(target))worldJump={chapter:target,scroll:scrollY};
@@ -993,7 +993,7 @@ const characters=[
   {name:'Hiiro',quote:'「わてが君のヒーローになるで〜！」',displayName:'翡彩',roman:'HIIRO',profileId:'hiiroProfile',role:'化け猫',color:'#60ead5'},
   {name:'Gaku',quote:'「なんちゃあ心配いらん。わしに任せちょけ！」',displayName:'赫空',roman:'GAKU',profileId:'gakuProfile',role:'火を司る神',color:'#ff747c'}
 ];
-const movieInventory=createMovieInventory(moviesArcade,{
+const movieInventory=createMovieInventory(moviesSection,{
   characters,
   playEffect:retroClick,
   startMovieAudio(){
@@ -1284,7 +1284,7 @@ updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
 route();
-if(activeSection!=='media')playTrack();
+if(activeSection!=='music' && activeSection!=='movies')playTrack();
 window.addEventListener('keydown',event=>{
   if(activeSection!=='characters' || !galleryArcade.hidden ||
      document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||

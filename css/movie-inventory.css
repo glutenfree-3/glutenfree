@@ -2,7 +2,7 @@
   --inventory: #86d00d;
   --inventory-line: #314123;
   width: min(100%, 1480px);
-  margin: clamp(18px, 4vw, 54px) auto 0;
+  margin: 0 auto;
   padding: clamp(12px, 2.8vw, 34px);
   border-top: 1px solid #86d00d85;
   background: linear-gradient(140deg, #12180e, #080b07 34%, #000 85%);
@@ -12,26 +12,10 @@
 
 .movie-inventory [hidden] { display: none !important; }
 
-.movie-inventory-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: clamp(12px, 2.4vw, 26px);
-  padding-bottom: 11px;
-  border-bottom: 1px solid var(--inventory-line);
-}
-
-#moviesHeading {
-  margin: 0;
-  color: var(--inventory);
-  font: italic 800 clamp(1.35rem, 4.2vw, 3.6rem)/.98 Oxanium, system-ui, sans-serif;
-  letter-spacing: -.025em;
-}
-
 #movieInventoryCount {
-  flex: none;
-  padding-bottom: 1px;
+  position: relative;
+  z-index: 1;
+  justify-self: start;
   color: #c5d2bc;
   font: 700 clamp(.65rem, 1.45vw, .87rem)/1.1 ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
