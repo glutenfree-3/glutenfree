@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/media-arcade.css?v=section-headings">
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
 <link rel="stylesheet" href="css/audio-archive.css?v=track-accents">
-<link rel="stylesheet" href="css/secret-select.css?v=companion-run">
+<link rel="stylesheet" href="css/secret-select.css?v=two-rewards">
 <link rel="stylesheet" href="css/one-page.css?v=track-accents">
 </head>
 <body>
@@ -392,22 +392,30 @@
     <div class="secret-roster" id="secretRoster"></div>
     <button type="button" class="secret-skip" id="secretSkip" hidden>SKIP</button>
     <footer class="secret-controls">
-      <button type="button" class="secret-view" id="secretView">VIEW SECRET ART</button>
+      <button type="button" class="secret-view" id="secretView">SECRET ART 1</button>
+      <button type="button" class="secret-view secret-view-run" id="secretViewRun">SECRET ART 2</button>
       <button type="button" class="secret-back" data-secret-close>BACK TO CHARACTERS</button>
     </footer>
   </section>
   <section class="secret-art" id="secretArt" aria-label="SECRET ART" hidden>
-    <div class="secret-artwork" id="secretArtwork" role="img" aria-label="7人がそれぞれのミニ眷属と駆けるコラージュと THANK YOU! の文字">
+    <div class="secret-artwork" id="secretArtwork" role="img" aria-label="7人のキャラクターが並ぶステッカー風のイラストと THANK YOU! の文字">
       <div class="secret-art-details" aria-hidden="true">
-        <span>✦</span><span>✧</span><span>✦</span><span>✧</span>
+        <span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span>
       </div>
-      <div class="secret-art-message" lang="en">
-        <span aria-hidden="true">• &nbsp; SECRET ART &nbsp; •</span>
-        <p class="secret-thanks">THANK YOU!</p>
+      <p class="secret-thanks" lang="en">THANK YOU!</p>
+    </div>
+    <div class="secret-race" id="secretRace" hidden>
+      <header class="secret-race-title">
+        <span>SECRET ART 2</span>
+        <h2>THANK YOU!</h2>
+      </header>
+      <div class="secret-race-lane" tabindex="0" role="group" aria-label="キャラクターとミニ眷属の行進">
+        <ol class="secret-race-track" id="secretRaceTrack"></ol>
       </div>
     </div>
     <div class="secret-art-controls">
       <button type="button" class="secret-back" id="secretArtSkip" hidden>SKIP</button>
+      <button type="button" class="secret-back" id="secretRacePause" aria-label="走る動きを一時停止" hidden>Ⅱ</button>
       <button type="button" class="secret-back" id="secretZoomButton" aria-label="拡大">⤢</button>
       <button type="button" class="secret-back" id="secretArtBack" aria-label="SECRET SELECT に戻る">×</button>
     </div>
@@ -428,6 +436,6 @@
     <span id="gfArtCount" aria-live="polite" aria-atomic="true"></span>
   </div>
 </dialog><script src="js/part-02.js?v=extras-popup"></script>
-<script src="js/secret-select.js?v=companion-run"></script>
+<script src="js/secret-select.js?v=two-rewards"></script>
 </body>
 </html>
