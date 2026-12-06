@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
 <link rel="stylesheet" href="css/midori-os.css?v=mail-voice">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
-<link rel="stylesheet" href="css/joker-jack.css?v=cat-crossing">
+<link rel="stylesheet" href="css/joker-jack.css?v=joker-commentary">
 <link rel="stylesheet" href="css/ocean-archive.css?v=full-art">
 </head>
 <body>
@@ -175,6 +175,11 @@
       <button type="button" id="characterPoseToggle" aria-pressed="false" aria-controls="roster" lang="en">ACTION POSE</button>
       <div class="character-orbit" id="roster"></div>
     </div>
+    <article class="jack-comment" id="jokerCharacterComment" aria-labelledby="jokerCharacterCommentName" lang="ja" hidden>
+      <p class="jack-comment-byline">翡彩のコメント集</p>
+      <h3 id="jokerCharacterCommentName"></h3>
+      <div class="jack-comment-copy"></div>
+    </article>
     <section class="media-arcade gallery-arcade" id="galleryArcade" role="tabpanel" aria-labelledby="characterGalleryTab" tabindex="0" hidden>
       <header class="gallery-collection">
         <h3 lang="en">GALLERY</h3>
@@ -447,8 +452,8 @@
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/artwork-order.js?v=2"></script>
 <script src="js/movie-inventory.js?v=joker-jack"></script>
-<script src="js/joker-jack-data.js?v=full-profiles"></script>
-<script src="js/part-01.js?v=joker-finale"></script>
+<script src="js/joker-jack-data.js?v=joker-commentary"></script>
+<script src="js/part-01.js?v=joker-commentary"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
@@ -461,6 +466,6 @@
 <script src="js/secret-select.js?v=interface-sfx"></script>
 <script src="js/midori-os-data.js?v=mail-bdf71b357b"></script>
 <script src="js/midori-os.js?v=joker-bgm-restore"></script>
-<script src="js/joker-jack.js?v=roaming-cat"></script>
+<script src="js/joker-jack.js?v=joker-commentary"></script>
 </body>
 </html>

@@ -594,13 +594,61 @@ function beginTemporaryBgm(theme){
   playTrack();
 }
 
+// Use a second media element for the overlap without changing the user's volume.
+function updateTemporaryBgmReturn(progress){
+  const saved=temporaryBgm;
+  if(!saved?.playing)return;
+  if(bgm.paused || movieAudioState || document.getElementById('midoriOs').open ||
+    document.querySelector('#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])')){
+    saved.returnAudio?.pause();
+    return;
+  }
+  if(!saved.returnAudio){
+    const audio=new Audio(tracks[saved.index].src);
+    audio.loop=saved.loop;
+    audio.currentTime=saved.time;
+    saved.returnAudio=audio;
+    try{
+      const context=AC();
+      if(context.state==='running'){
+        const gain=context.createGain();
+        gain.gain.value=0;
+        saved.returnSource=context.createMediaElementSource(audio);
+        saved.returnSource.connect(gain).connect(context.destination);
+        saved.returnGain=gain;
+      }
+    }catch{
+      // Fall back to native element volume if the audio graph is unavailable.
+    }
+  }
+  const audio=saved.returnAudio;
+  const volume=bgm.muted?0:Number(document.getElementById('archiveVolume').value)/100;
+  if(saved.returnGain)saved.returnGain.gain.setTargetAtTime(volume*progress,actx.currentTime,.045);
+  else{
+    audio.volume=volume*progress;
+    audio.muted=!volume;
+  }
+  if(audio.paused&&!audio.ended&&!saved.returnPending&&!saved.returnFailed){
+    saved.returnPending=true;
+    audio.play().catch(error=>{if(error.name!=='AbortError')saved.returnFailed=true;})
+      .finally(()=>{saved.returnPending=false;});
+  }
+}
+
+bgm.addEventListener('pause',()=>temporaryBgm?.returnAudio?.pause());
+
 function endTemporaryBgm(){
   const saved=temporaryBgm;
   if(!saved)return;
   temporaryBgm=null;
+  const position=saved.returnAudio?.currentTime;
+  const resumeAt=position>0 && !saved.returnAudio.ended ? position : saved.time;
+  saved.returnAudio?.pause();
+  saved.returnSource?.disconnect();
+  saved.returnGain?.disconnect();
   bgm.loop=saved.loop;
   loadTrack(saved.index);
-  bgm.currentTime=saved.time;
+  bgm.currentTime=resumeAt;
   audioArchive.setTemporaryTrack();
   setTemporaryTrackControls(false);
   // Give another open media surface the original soundtrack to restore.
@@ -1100,7 +1148,7 @@ function route(){
   const removedChapter=hash==='world-divinity' || hash==='world-their-days';
   if(hash==='gallery')history.replaceState(history.state,'','#characters-gallery');
   if(removedChapter)history.replaceState(history.state,'','#world');
-  if(galleryRoute)activateCharacterDetailTab(characterGalleryTabIndex,false);
+  if(galleryRoute && document.body.dataset.siteMode!=='joker')activateCharacterDetailTab(characterGalleryTabIndex,false);
   else if(hash==='characters' && !galleryArcade.hidden)activateCharacterDetailTab(0,false);
 
   const sectionId=galleryRoute?'characters':removedChapter?'world':hash==='media'?'music':hash;
@@ -1477,13 +1525,16 @@ function updateCharacterIntro(){
   scan.className='character-profile-scan';
   scan.setAttribute('aria-hidden','true');
   const altered=window.jokerJack?.profile(name);
-  text.toggleAttribute('data-joker-featured',Boolean(altered&&name==='Hiiro'));
-  if(altered)text.replaceChildren(...altered.map(line=>{
+  const comment=document.getElementById('jokerCharacterComment');
+  comment.hidden=!altered;
+  comment.toggleAttribute('data-joker-featured',Boolean(altered&&name==='Hiiro'));
+  comment.querySelector('h3').textContent=displayName??name;
+  comment.querySelector('.jack-comment-copy').replaceChildren(...(altered??[]).map(line=>{
     const p=document.createElement('p');
     p.textContent=line;
     return p;
-  }),scan);
-  else text.replaceChildren(profile.content.cloneNode(true),scan);
+  }));
+  text.replaceChildren(profile.content.cloneNode(true),scan);
   text.scrollTop=0;
 }
 
