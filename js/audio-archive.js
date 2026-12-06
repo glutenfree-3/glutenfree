@@ -1,4 +1,4 @@
-function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext }) {
+function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, playEffect = () => {} }) {
   const element = id => document.getElementById(id);
   const title = element('soundTestTitle');
   const play = element('soundTestPlay');
@@ -54,6 +54,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   waveModes.addEventListener('change', event => {
     if (!waveInputs.includes(event.target)) return;
     waveMode = event.target.value;
+    playEffect('click');
     drawWave(live);
     try { localStorage.setItem(waveModeKey, waveMode); } catch {}
   });
@@ -146,6 +147,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   });
   lyricsFollow.addEventListener('click', () => {
     followLyrics = true;
+    playEffect('confirm');
     updateLyrics(true);
   });
 
@@ -153,6 +155,10 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     if (time.disabled) return;
     audio.currentTime = Number(time.value);
     updateTime();
+  });
+
+  time.addEventListener('change', () => {
+    if (!time.disabled) playEffect('seek');
   });
 
   function updateVolume() {
@@ -171,13 +177,20 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     updateVolume();
   });
 
-  mute.addEventListener('click', () => { audio.muted = !audio.muted; });
+  volume.addEventListener('change', () => playEffect('seek'));
+  mute.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    playEffect(audio.muted ? 'off' : 'on');
+  });
   repeat.addEventListener('click', () => {
     audio.loop = !audio.loop;
     repeat.setAttribute('aria-pressed', String(audio.loop));
+    playEffect(audio.loop ? 'on' : 'off');
   });
   shuffle.addEventListener('click', () => {
-    shuffle.setAttribute('aria-pressed', String(shuffle.getAttribute('aria-pressed') !== 'true'));
+    const enabled = shuffle.getAttribute('aria-pressed') !== 'true';
+    shuffle.setAttribute('aria-pressed', String(enabled));
+    playEffect(enabled ? 'on' : 'off');
   });
 
   // Connect the shared media element once, after audio can run in this browser.
@@ -334,14 +347,21 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   }
 
   for (const tab of [signalTab, lyricsTab]) {
-    tab.addEventListener('click', () => showView(tab));
+    tab.addEventListener('click', () => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      showView(tab);
+      playEffect('click');
+    });
     tab.addEventListener('keydown', event => {
       const next = event.key === 'Home' ? signalTab : event.key === 'End' ? lyricsTab
         : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? (tab === signalTab ? lyricsTab : signalTab)
         : null;
       if (!next) return;
       event.preventDefault();
-      showView(next);
+      if (next !== tab) {
+        showView(next);
+        playEffect(next === signalTab ? 'previous' : 'next');
+      }
       next.focus();
     });
   }
