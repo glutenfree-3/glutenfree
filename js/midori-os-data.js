@@ -2,7 +2,7 @@ const midoriOsData = {
   wallpaper: 'images/midori-os/wallpaper.svg',
   catCount: 418,
   cats: [{name: 'cat_絶対消すな.webp', src: 'images/midori-stage/cat.webp', alt: '猫の仮イラスト'}],
-  privateArt: {name: 'PRIVATE_PREVIEW', src: 'images/midori-os/wallpaper.svg', alt: 'シークレットイラストの仮画像'},
+  privateArt: {name: '三人寄り添う温かな眠り.webp', src: 'images/midori-os/private-photo.webp', alt: 'ソファで寄り添って眠る橙、寿、菖の写真'},
   voices: {}, // Optional local audio paths keyed by the speaker message identifier.
   games: [
     ['PLAYER', 'MIDORI'], ['MAIN GENRE', 'FPS'], ['RANK', 'MASTER'],
