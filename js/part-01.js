@@ -1007,6 +1007,7 @@ const movieInventory=createMovieInventory(moviesSection,{
   }
 });
 const characterScreen=document.getElementById('character');
+const characterSection=document.getElementById('characters');
 const characterStatus=createCharacterStatus(document.getElementById('characterStatus'));
 const characterDetailTabs=[...characterScreen.querySelectorAll('[role="tab"]')];
 const characterDetailPanels=characterDetailTabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
@@ -1264,7 +1265,7 @@ function stepCharacter(offset){
 
 function updateCharacterTheme(){
   const {color}=characters[characterSelected];
-  characterScreen.style.setProperty('--character-accent',color);
+  characterSection.style.setProperty('--character-accent',color);
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');

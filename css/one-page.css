@@ -149,7 +149,7 @@ main {
 .section-heading::before {
   inset: 4px auto 10px 0;
   width: 5px;
-  background: linear-gradient(var(--heading-accent) 42%, transparent 42% 52%, #779a24 52%);
+  background: linear-gradient(var(--heading-accent) 42%, transparent 42% 52%, var(--heading-muted, #779a24) 52%);
 }
 
 .section-heading::after {
@@ -157,7 +157,7 @@ main {
   inset: auto 0 0 auto;
   width: min(34%, 345px);
   height: clamp(10px, 2.5vw, 30px);
-  background: repeating-linear-gradient(128deg, #c4ff0052 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(128deg, var(--heading-stripe, #c4ff0052) 0 6px, transparent 6px 12px);
   mask-image: linear-gradient(90deg, transparent, #000 70%);
 }
 
@@ -182,6 +182,33 @@ main {
   transform: translateX(2px);
   clip-path: polygon(0 25%, 100% 25%, 100% 28%, 0 28%, 0 60%, 100% 60%, 100% 63%, 0 63%);
   pointer-events: none;
+}
+
+#characters::before {
+  background: linear-gradient(90deg,
+    var(--character-accent) 0 clamp(30px, 6vw, 96px),
+    color-mix(in srgb, var(--character-accent) 48%, #171a19) 0 19%,
+    color-mix(in srgb, var(--character-accent) 22%, #171a19) 19%);
+}
+
+#characters > .section-heading {
+  --heading-accent: var(--character-accent);
+  --heading-muted: color-mix(in srgb, var(--heading-accent) 56%, #161a18);
+  --heading-stripe: color-mix(in srgb, var(--heading-accent) 34%, transparent);
+  border-bottom-color: var(--heading-stripe);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--heading-accent) 7%, #0c0e0d), transparent 73%);
+}
+
+#characters.character-ui-inverted > .section-heading {
+  background-color: #0c0e0d;
+}
+
+#pagePanel #characters #charactersHeading {
+  color: color-mix(in srgb, var(--heading-accent) 65%, #edf2e9);
+}
+
+#charactersHeading::after {
+  color: color-mix(in srgb, var(--heading-accent) 11%, #080a09);
 }
 
 @media (max-width: 540px) {
