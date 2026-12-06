@@ -44,6 +44,13 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 [data-site-mode="joker"] .section-display-title::after { color: #091c19; }
 [data-site-mode="joker"] #characters:not(.character-ui-inverted) { --character-accent: var(--jack-accent) !important; }
+[data-site-mode="joker"] #character .character-slot[aria-current]:not(.action-pose) { width: 64%; }
+[data-site-mode="joker"] #character .character-slot:not(.action-pose) img {
+  width: 100%;
+  height: 100%;
+  scale: none;
+  translate: none;
+}
 [data-site-mode="joker"] #characters:not(.character-ui-inverted) #characterIntroText[data-joker-featured] {
   background: radial-gradient(circle at 86% 10%,#35c9b54f,transparent 46%), repeating-linear-gradient(-45deg,#35c9b513 0 2px,transparent 2px 9px), #071813;
   outline: 1px dashed #35c9b5a1;

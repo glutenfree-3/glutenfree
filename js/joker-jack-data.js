@@ -4,6 +4,7 @@ const jokerJackData = {
   cardSource: 'images/movie-extras/click-click-bang--20261206053223864-9935426d--1 (7).png',
   front: null, // Defaults to the tile above. Optional replacement for the flip.
   back: 'images/joker-jack/card-back.svg',
+  characterPoses: 'images/joker-jack/characters/',
   heroSlides: [
     {src:'images/joker-jack/hero/hiiro-01.webp', alt:'紙吹雪の中で両腕を広げて笑う翡彩'},
     {src:'images/joker-jack/hero/hiiro-02.webp', alt:'猫たちに囲まれ、腰に手を当てて笑う翡彩'},
