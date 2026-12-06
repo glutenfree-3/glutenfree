@@ -38,7 +38,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   let softwareVolume;
   let live = false;
   const waveModeKey = 'glutenfree:archive-wave-mode';
-  const ribbonEnvelope = new Float32Array(48);
   const waveInputs = [...waveModes.querySelectorAll('input')];
   let waveMode = 'line';
   try {
@@ -54,7 +53,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   waveModes.addEventListener('change', event => {
     if (!waveInputs.includes(event.target)) return;
     waveMode = event.target.value;
-    ribbonEnvelope.fill(0);
     drawWave(live);
     try { localStorage.setItem(waveModeKey, waveMode); } catch {}
   });
@@ -219,14 +217,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     const middle = height / 2;
     context.fillStyle = '#bede9c55';
     context.fillRect(0, middle, width, 1);
-    if (!hasSignal) {
-      ribbonEnvelope.fill(0);
-      return;
-    }
+    if (!hasSignal) return;
     if (waveMode === 'mirror') {
       drawMirror(area);
-    } else if (waveMode === 'ribbon') {
-      drawRibbon(area);
     } else {
       drawLine(area);
     }
@@ -280,46 +273,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       if (half < 1) continue;
       context.fillRect(index * column + 1, middle - half, Math.max(1, column - 2), half * 2);
     }
-  }
-
-  function drawRibbon({context, width, height}) {
-    const middle = height / 2;
-    const step = width / (ribbonEnvelope.length - 1);
-    for (let index = 0; index < ribbonEnvelope.length; index++) {
-      const start = Math.floor(index * samples.length / ribbonEnvelope.length);
-      const end = Math.floor((index + 1) * samples.length / ribbonEnvelope.length);
-      let power = 0;
-      for (let sample = start; sample < end; sample++) power += samples[sample] ** 2;
-      const rms = Math.sqrt(power / (end - start));
-      const level = (1 - Math.exp(-7 * rms)) * middle * .91;
-      ribbonEnvelope[index] += (level - ribbonEnvelope[index]) * .3;
-    }
-
-    context.beginPath();
-    context.moveTo(0, middle - ribbonEnvelope[0]);
-    for (let index = 1; index < ribbonEnvelope.length; index++) {
-      const previous = ribbonEnvelope[index - 1];
-      const next = ribbonEnvelope[index];
-      context.quadraticCurveTo((index - 1) * step, middle - previous, (index - .5) * step, middle - (previous + next) / 2);
-    }
-    context.lineTo(width, middle - ribbonEnvelope.at(-1));
-    context.lineTo(width, middle + ribbonEnvelope.at(-1));
-    for (let index = ribbonEnvelope.length - 1; index > 0; index--) {
-      const previous = ribbonEnvelope[index - 1];
-      const next = ribbonEnvelope[index];
-      context.quadraticCurveTo(index * step, middle + next, (index - .5) * step, middle + (previous + next) / 2);
-    }
-    context.lineTo(0, middle + ribbonEnvelope[0]);
-    context.closePath();
-    const gradient = context.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#75bc31cc');
-    gradient.addColorStop(.5, '#c4ff0044');
-    gradient.addColorStop(1, '#75bc31cc');
-    context.fillStyle = gradient;
-    context.fill();
-    context.strokeStyle = '#c4ff00c0';
-    context.lineWidth = 1.1;
-    context.stroke();
   }
 
   function drawSpectrum(canvas, count) {
