@@ -1,0 +1,561 @@
+(() => {
+  'use strict';
+  const data=burgerBeatData;
+  const directions=['←','↓','↑','→'];
+  const keyToLane={ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+  const judgements={PERFECT:1000,GREAT:700,GOOD:300,MISS:0};
+  const achievementKey='glutenfree:achievement:'+data.id;
+  const recordsKey='glutenfree:burger-beat:records';
+  const launch=document.getElementById('burgerBeatLaunch');
+  const asset=name=>data.assets+name;
+  const storage={
+    get(key){try{return localStorage.getItem(key);}catch{return null;}},
+    set(key,value){try{localStorage.setItem(key,value);}catch{}}
+  };
+  function getRecords(){
+    try{ return JSON.parse(storage.get(recordsKey))||{}; }catch{return {};}
+  }
+  let discovered=storage.get(achievementKey)==='true';
+  launch.hidden=!discovered;
+  const dialog=document.createElement('dialog');
+  dialog.id='burgerBeat';
+  dialog.setAttribute('aria-label','Double Stack Attack! — Burger Beat');
+  dialog.innerHTML=`
+    <div class="bb-shell">
+      <header class="bb-mast"><span class="bb-system-title">GLUTENFREE_ <b>//</b> SECRET GAME 07</span><span class="bb-game-title">DOUBLE STACK ATTACK! <b>//</b> BURGER BEAT</span><button type="button" data-bb-action="exit" aria-label="ゲームを終了">× <span>EXIT</span></button></header>
+      <section class="bb-screen bb-boot" data-bb-screen="boot" hidden>
+        <span>♪ SIGNAL / 00:07</span>
+        <h2>UNKNOWN SIGNAL DETECTED</h2>
+        <p>SECRET GAME UNLOCKED</p>
+        <button type="button" data-bb-action="title">CONTINUE →</button>
+      </section>
+      <section class="bb-screen bb-title" data-bb-screen="title" hidden>
+        <div class="bb-title-main">
+          <p class="bb-kicker">NOW SERVING <b>//</b> 4-LANE RHYTHM</p>
+          <h2><img class="bb-logo" alt="Double Stack Attack! — Burger Beat"></h2>
+          <blockquote class="bb-speech"></blockquote>
+        </div>
+        <aside class="bb-title-side">
+          <img class="bb-title-face" alt="">
+          <div class="bb-menu">
+            <button type="button" class="bb-primary" data-bb-action="how">▶ START GAME</button>
+            <button type="button" data-bb-action="how">HOW TO PLAY</button>
+          </div>
+          <p class="bb-record">HIGH SCORE <strong>000000</strong></p>
+        </aside>
+      </section>
+      <section class="bb-screen bb-how" data-bb-screen="how" hidden>
+        <p class="bb-kicker">01 <b>//</b> KITCHEN TRAINING</p>
+        <h2>HOW TO PLAY</h2>
+        <div class="bb-demo" aria-hidden="true">${directions.map(d=>'<kbd>'+d+'</kbd>').join('')}</div>
+        <p>具材がラインに重なった瞬間に、同じ方向のキーを押すか、画面下のボタンをタップ。</p>
+        <p>同時に落ちてくる具材は同時押し。失敗しても最後まで遊べます。</p>
+        <div class="bb-menu"><button type="button" class="bb-primary" data-bb-action="start">▶ PLAY</button><button type="button" data-bb-action="title">BACK</button></div>
+      </section>
+      <section class="bb-screen bb-game" data-bb-screen="game" hidden>
+        <div class="bb-scoreboard">
+          <div><span>SCORE</span><strong id="bbScore">000000</strong></div>
+          <div><span>COMBO</span><strong id="bbCombo">×0</strong></div>
+          <button type="button" data-bb-action="pause" aria-label="一時停止">Ⅱ</button>
+          <progress id="bbProgress" value="0" max="1" aria-label="曲の進行"></progress>
+        </div>
+        <div class="bb-play-grid">
+          <div class="bb-play-left">
+            <div id="bbField" aria-hidden="true">
+              <div class="bb-lane-grid"><i></i><i></i><i></i><i></i></div>
+              <div id="bbNoteLayer"></div><div class="bb-target"></div>
+              <div id="bbJudgement"></div>
+            </div>
+            <div class="bb-pads">${directions.map((d,i)=>'<button type="button" data-lane="'+i+'" aria-label="'+['左','下','上','右'][i]+'">'+d+'</button>').join('')}</div>
+          </div>
+          <aside class="bb-game-side" aria-hidden="true">
+            <div class="bb-order"><span>ORDER / LIVE</span><strong id="bbMilestone">STACK IT UP!</strong></div>
+            <div class="bb-plate"><div id="bbStack"></div><div id="bbFive" hidden></div></div>
+            <div class="bb-chef"><img id="bbFace" alt=""><span id="bbReaction"></span></div>
+            <span id="bbCue"></span>
+          </aside>
+        </div>
+        <div id="bbCurtain" class="bb-curtain" hidden>
+          <p id="bbStatus" role="status"></p>
+          <button type="button" class="bb-primary" data-bb-action="resume">▶ RESUME</button>
+          <button type="button" data-bb-action="title">BACK TO TITLE</button>
+        </div>
+      </section>
+      <section class="bb-screen bb-results" data-bb-screen="results" hidden>
+        <div class="bb-results-art"><img id="bbResultBurger" alt="完成したバーガー"><img id="bbResultFace" alt=""></div>
+        <div>
+          <p class="bb-kicker">ORDER COMPLETE!</p>
+          <h2><span id="bbRank"></span> <span id="bbResultTitle"></span></h2>
+          <p class="bb-speech" id="bbResultLine"></p>
+          <dl id="bbResultStats"></dl>
+          <div class="bb-menu">
+            <button type="button" class="bb-primary" data-bb-action="start">↻ RETRY</button>
+            <button type="button" data-bb-action="title">BACK TO TITLE</button>
+            <button type="button" data-bb-action="exit">EXIT</button>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  document.body.append(dialog);
+  const $=selector=>dialog.querySelector(selector);
+  const compactMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const controls=[...dialog.querySelectorAll('[data-lane]')];
+  const trackVolume=document.getElementById('archiveVolume');
+  const absTrack=new URL(data.ghostTrack,document.baseURI).href;
+  $('.bb-logo').src=asset('logo.webp');
+  $('.bb-title-face').src=asset(data.portraits.normal);
+  $('.bb-speech').textContent=data.introLine;
+  const musicGain=()=>bgm.muted?0:Number(trackVolume.value)/100;
+  let mode='idle', session, saved, bootTimer, frame, previousFocus;
+  let source, output, cachedChart, cachedBuffer, chart, buffer, run;
+  let segmentOffset=0, segmentStarted=0, countEnds=0, countValue, attempt=0, effectAudio;
+  const effectClock=()=>performance.now();
+  const clock=()=>source?segmentOffset+Math.max(0,AC().currentTime-segmentStarted):segmentOffset;
+  const point=n=>Math.round(n).toString().padStart(6,'0');
+  const flashUntil=[0,0,0,0];
+  let resultAt=0;
+  function cue(name,override){
+    const sound=override??data.sounds[name];
+    const volume=musicGain();
+    if(!sfxEnabled||!volume||!sound)return;
+    try{
+      if(typeof sound==='string'){
+        effectAudio?.pause();
+        effectAudio=new Audio(sound);
+        effectAudio.volume=Math.min(1,volume*2);
+        effectAudio.play().catch(()=>{});
+      }else{
+        const ac=AC();
+        if(ac.state==='running')playMenuTones(ac,sound[0],sound[1],sound[2],Math.max(.0002,sound[3]*volume),0,'triangle');
+      }
+    }catch{}
+  }
+  function screen(name){
+    for(const element of dialog.querySelectorAll('[data-bb-screen]'))element.hidden=element.dataset.bbScreen!==name;
+    dialog.dataset.screen=name;
+  }
+  function hideCurtain(){
+    $('#bbCurtain').hidden=true;
+  }
+  function showCurtain(text,kind){
+    $('#bbCurtain').hidden=false;
+    $('#bbCurtain').dataset.kind=kind;
+    $('#bbStatus').textContent=text;
+    const resume=$('[data-bb-action="resume"]');
+    resume.hidden=kind!=='paused';
+    $('#bbCurtain [data-bb-action="title"]').hidden=kind==='countdown'||kind==='loading';
+    if(kind==='paused')resume.focus();
+  }
+  function stopSource(){
+    if(!source)return;
+    const ended=source;
+    source=null;
+    ended.onended=null;
+    try{ended.stop();}catch{}
+    ended.disconnect();
+  }
+  function resetPlayback(){
+    attempt++;
+    clearTimeout(bootTimer);
+    cancelAnimationFrame(frame);
+    stopSource();
+    segmentOffset=0;
+    resultAt=0;
+    frame=0;
+    hideCurtain();
+    effectAudio?.pause();
+    effectAudio=null;
+  }
+  function title(){
+    resetPlayback();
+    mode='title';
+    screen('title');
+    $('.bb-record strong').textContent=point(getRecords().score||0);
+    $('.bb-title [data-bb-action="how"]').focus();
+  }
+  function open(unlocking){
+    if(dialog.open||document.querySelector('dialog[open]')||temporaryBgm||movieAudioState||activeSection!=='music')return;
+    if(document.querySelector('#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])'))return;
+    previousFocus=document.activeElement;
+    saved={index:currentTrack,time:bgm.currentTime,playing:!bgm.paused&&!bgm.ended};
+    bgm.pause();
+    characterVoice.pause();
+    session=new AbortController();
+    const {signal}=session;
+    document.addEventListener('keydown',handleKey,{capture:true,signal});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden&&['playing','countdown','loading','finish'].includes(mode))pause();
+    },{signal});
+    window.addEventListener('hashchange',()=>{if(location.hash!=='#music')exit(false);},{signal});
+    window.addEventListener('pagehide',()=>exit(false),{signal});
+    try{AC().resume().catch(()=>{});}catch{}
+    dialog.showModal();
+    document.body.classList.add('bb-open');
+    if(unlocking&&!discovered){
+      discovered=true;
+      storage.set(achievementKey,'true');
+      launch.hidden=false;
+      document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id:data.id}}));
+      screen('boot');
+      mode='boot';
+      cue('boot');
+      $('.bb-boot button').focus();
+      bootTimer=setTimeout(()=>{
+        if(mode!=='boot')return;
+        title();
+        if(data.introVoice)cue(null,data.introVoice);
+      },compactMotion.matches?800:1450);
+    }else title();
+  }
+  function exit(keepLocation=true){
+    if(!saved)return;
+    const snapshot=saved;
+    saved=null;
+    session?.abort();
+    resetPlayback();
+    output?.disconnect();
+    output=null;
+    mode='idle';
+    if(dialog.open)dialog.close();
+    document.body.classList.remove('bb-open');
+    if(currentTrack!==snapshot.index)loadTrack(snapshot.index);
+    if(Math.abs(bgm.currentTime-snapshot.time)>.01)bgm.currentTime=snapshot.time;
+    if(snapshot.playing)playTrack();
+    if(keepLocation&&location.hash!=='#music')navigate('#music');
+    if(keepLocation)(previousFocus?.isConnected?previousFocus:launch).focus({preventScroll:true});
+  }
+  async function getChart(){
+    if(!cachedChart){
+      cachedChart=fetch(data.chart).then(r=>{
+        if(!r.ok)throw new Error('chart');
+        return r.json();
+      }).then(spec=>{
+        const length=spec.end-spec.start;
+        if(!(spec.start>=0&&length>0&&spec.approach>0)||!Array.isArray(spec.notes)||!spec.notes.length)throw new Error('chart');
+        const notes=spec.notes.map(n=>{
+          if(!(Number.isFinite(n.time)&&n.time>=0&&n.time+.18<length&&Number.isInteger(n.lane)&&n.lane>=0&&n.lane<=3&&Object.hasOwn(data.ingredients,n.ingredient)))throw new Error('note');
+          return n;
+        }).sort((a,b)=>a.time-b.time);
+        return {...spec,length,notes,cues:[...(spec.cues||[])].sort((a,b)=>a.time-b.time)};
+      }).catch(err=>{cachedChart=null;throw err;});
+    }
+    return cachedChart;
+  }
+  async function getBuffer(){
+    if(!cachedBuffer){
+      cachedBuffer=fetch(data.track).then(r=>{
+        if(!r.ok)throw new Error('audio');
+        return r.arrayBuffer();
+      }).then(bytes=>AC().decodeAudioData(bytes)).catch(err=>{cachedBuffer=null;throw err;});
+    }
+    return cachedBuffer;
+  }
+  function setFace(face,line){
+    const image=$('#bbFace');
+    const url=asset(data.portraits[face]);
+    if(image.getAttribute('src')!==url)image.src=url;
+    $('#bbReaction').textContent=line;
+  }
+  function buildRun(){
+    run={score:0,combo:0,maxCombo:0,missStreak:0,cueIndex:0,counts:{PERFECT:0,GREAT:0,GOOD:0,MISS:0},notes:[],layers:1};
+    flashUntil.fill(0);
+    $('#bbNoteLayer').replaceChildren();
+    for(const n of chart.notes){
+      const element=document.createElement('div');
+      element.className='bb-note';
+      element.hidden=true;
+      element.style.setProperty('--lane',n.lane);
+      if(n.special)element.classList.add('bb-special');
+      const image=new Image();
+      image.src=asset(data.ingredients[n.ingredient]);
+      image.alt='';
+      const arrow=document.createElement('span');
+      arrow.textContent=directions[n.lane];
+      element.append(image,arrow);
+      $('#bbNoteLayer').append(element);
+      run.notes.push({...n,element,judged:false});
+    }
+    const base=new Image();
+    base.alt='';
+    base.src=asset(data.ingredients.bunBottom);
+    $('#bbStack').replaceChildren(base);
+    $('#bbStack').style.setProperty('--stack-grow',1);
+    $('#bbFive').hidden=true;
+    $('#bbFive').replaceChildren();
+    setFace('normal','ほら、ちゃんと積めよ。');
+    $('#bbCue').textContent='';
+    $('#bbJudgement').textContent='';
+    $('#bbMilestone').textContent='STACK IT UP!';
+    $('#bbField').dataset.effect='';
+    syncHud(0);
+  }
+  async function start(){
+    resetPlayback();
+    run=null;
+    const token=attempt;
+    mode='loading';
+    screen('game');
+    showCurtain('LOADING THE GRILL…','loading');
+    try{
+      const ready=AC().resume();
+      [chart,buffer]=await Promise.all([getChart(),getBuffer(),ready]);
+      if(token!==attempt||!dialog.open||mode!=='loading')return;
+      if(chart.end>buffer.duration)throw new Error('clip');
+      buildRun();
+      if(document.hidden){mode='paused';showCurtain('PAUSED','paused');}
+      else countdown(3);
+    }catch{
+      if(token===attempt&&dialog.open){
+        mode='error';
+        showCurtain('音源を読み込めませんでした。タイトルからもう一度お試しください。','error');
+      }
+    }
+  }
+  function countdown(seconds){
+    if(!buffer||!run){start();return;}
+    mode='countdown';
+    countEnds=effectClock()+seconds*1000;
+    countValue=undefined;
+    showCurtain(String(seconds),'countdown');
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(paint);
+  }
+  function play(){
+    try{
+      const ac=AC();
+      if(ac.state!=='running'){pause();return;}
+      if(!output){output=ac.createGain();output.connect(ac.destination);}
+      output.gain.value=musicGain();
+      source=ac.createBufferSource();
+      source.buffer=buffer;
+      source.connect(output);
+      segmentStarted=ac.currentTime;
+      source.start(segmentStarted,chart.start+segmentOffset,chart.length-segmentOffset);
+      source.onended=()=>{
+        if(mode!=='playing')return;
+        stopSource();
+        segmentOffset=chart.length;
+        finish();
+      };
+      mode='playing';
+      hideCurtain();
+      dialog.focus({preventScroll:true});
+      $('#bbJudgement').textContent='START!';
+      $('#bbJudgement').dataset.mark='';
+      run.judgementEnd=effectClock()+360;
+      cue('start');
+    }catch{
+      mode='error';
+      stopSource();
+      showCurtain('音源を再生できませんでした。','error');
+    }
+  }
+  function pause(){
+    if(!['countdown','playing','loading','finish'].includes(mode))return;
+    if(mode==='playing')segmentOffset=Math.min(clock(),chart.length);
+    if(mode==='finish'){results();return;}
+    mode='paused';
+    cancelAnimationFrame(frame);
+    stopSource();
+    showCurtain('PAUSED','paused');
+  }
+  async function resume(){
+    if(mode!=='paused')return;
+    const token=attempt;
+    if(!run||!buffer||segmentOffset>=chart?.length){start();return;}
+    try{
+      await AC().resume();
+      if(token===attempt&&mode==='paused'&&!document.hidden)countdown(2);
+    }catch{}
+  }
+  function syncHud(t){
+    $('#bbScore').textContent=point(run.score);
+    $('#bbCombo').textContent='×'+run.combo;
+    $('#bbProgress').value=Math.min(1,t/chart.length);
+  }
+  function stack(note){
+    const container=$('#bbStack');
+    if(container.childElementCount>11)container.children[1].remove();
+    const layer=new Image();
+    layer.src=asset(data.ingredients[note.ingredient]);
+    layer.alt='';
+    layer.className='bb-layer';
+    container.append(layer);
+    container.style.setProperty('--stack-grow',1+Math.min(run.combo,36)*.012);
+    if(!compactMotion.matches){
+      const origin=note.element.getBoundingClientRect();
+      const finish=layer.getBoundingClientRect();
+      if(origin.width&&finish.width){
+        layer.animate([{translate:`${origin.left-finish.left}px ${origin.top-finish.top}px`,scale:.54,opacity:.45},
+          {translate:'0 0',scale:1,opacity:1}],{duration:280,easing:'ease-out'});
+      }
+    }
+  }
+  function judge(note,mark){
+    if(note?.judged)return;
+    if(mark!=='MISS'&&note)stack(note);
+    if(note){note.judged=true;note.element.hidden=true;}
+    if(note)run.counts[mark]++;
+    $('#bbJudgement').textContent=mark;
+    $('#bbJudgement').dataset.mark=mark;
+    run.judgementEnd=effectClock()+460;
+    if(mark==='MISS'){
+      if(note||run.combo)cue(mark);
+      run.combo=0;
+      run.missStreak++;
+      setFace('miss',run.missStreak>=3?'お前、バーガー作ったことあんの？':'……食いもんで遊ぶなよ。');
+      const pile=$('#bbStack');
+      pile.style.setProperty('--stack-grow',1);
+      if(!compactMotion.matches)for(const [i,layer] of [...pile.children].slice(-3).entries()){
+        layer.animate([{translate:'0 0'},{translate:`${(i-1)*18}px -12px`,opacity:.4},{translate:'0 0',opacity:1}],{duration:260});
+      }
+    }else{
+      run.score+=judgements[mark];
+      run.combo++;
+      run.maxCombo=Math.max(run.maxCombo,run.combo);
+      run.missStreak=0;
+      if(data.milestones[run.combo]){
+        const milestone=$('#bbMilestone');
+        milestone.textContent=data.milestones[run.combo]+'!';
+        if(!compactMotion.matches)milestone.animate([{scale:1.18,color:'#fff4ac'},{scale:1}],{duration:360});
+        cue('combo');
+      }else cue(mark);
+      if(run.combo>=10)setFace('excited','その調子。肉多めで頼むわ。');
+      else if(run.combo>=3)setFace('happy','お、いいじゃん。');
+      else setFace('normal','ほら、ちゃんと積めよ。');
+    }
+    syncHud(clock());
+  }
+  function hit(lane){
+    if(mode!=='playing')return;
+    flashUntil[lane]=effectClock()+130;
+    controls[lane].classList.add('bb-pressed');
+    const time=clock();
+    let chosen, best=.180001;
+    for(const note of run.notes){
+      if(note.judged||note.lane!==lane)continue;
+      const error=Math.abs(note.time-time);
+      if(error<best){best=error;chosen=note;}
+    }
+    const mark=best<=.060001?'PERFECT':best<=.120001?'GREAT':'GOOD';
+    if(chosen)judge(chosen,mark);
+    else if(run.combo)judge(null,'MISS');
+  }
+  function handleKey(event){
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    if(mode==='playing'&&Object.hasOwn(keyToLane,event.key)){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if(!event.repeat)hit(keyToLane[event.key]);
+    }else if(event.key==='Escape'&&['playing','countdown','loading'].includes(mode)){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      pause();
+    }
+  }
+  function showFive(){
+    const five=$('#bbFive');
+    if(!five.hidden)return;
+    five.hidden=false;
+    five.replaceChildren(...Array.from({length:5},()=>{
+      const image=new Image();
+      image.alt='';
+      image.src=asset('single.webp');
+      return image;
+    }));
+  }
+  function paint(now){
+    if(mode==='countdown'){
+      const step=Math.ceil((countEnds-now)/1000);
+      if(step>0){
+        if(step!==countValue){countValue=step;$('#bbStatus').textContent=String(step);cue('tick');}
+      }else play();
+    }
+    if(mode==='playing'){
+      const t=clock();
+      if(t>=chart.length){finish();return;}
+      for(const note of run.notes){
+        if(note.judged)continue;
+        const delta=note.time-t;
+        if(delta<-.180001){judge(note,'MISS');continue;}
+        const show=delta<=chart.approach;
+        note.element.hidden=!show;
+        if(show)note.element.style.setProperty('--note-y',Math.min(91,82-82*delta/chart.approach)+'%');
+      }
+      while(run.cueIndex<chart.cues.length&&t>=chart.cues[run.cueIndex].time){
+        const lyric=chart.cues[run.cueIndex++];
+        $('#bbCue').textContent=lyric.text;
+        $('#bbField').dataset.effect=lyric.effect;
+        if(lyric.effect==='bite')setFace('excited','お、いいじゃん。');
+        if(lyric.effect==='five')showFive();
+      }
+      if(run.judgementEnd<=now)$('#bbJudgement').textContent='';
+      controls.forEach((pad,i)=>pad.classList.toggle('bb-pressed',flashUntil[i]>now));
+      syncHud(t);
+    }
+    if(mode==='finish'&&now>=resultAt){results();return;}
+    if(['playing','countdown','finish'].includes(mode))frame=requestAnimationFrame(paint);
+  }
+  function finish(){
+    if(mode!=='playing')return;
+    stopSource();
+    for(const note of run.notes)if(!note.judged)judge(note,'MISS');
+    syncHud(chart.length);
+    showFive();
+    mode='finish';
+    resultAt=effectClock()+(compactMotion.matches?300:750);
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(paint);
+  }
+  function results(){
+    const accuracy=run.score/(run.notes.length*1000);
+    const ranks=['D','C','B','A','S'];
+    const rank=accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.70?'B':accuracy>=.50?'C':'D';
+    const old=getRecords();
+    const record={score:Math.max(run.score,old.score||0),combo:Math.max(run.maxCombo,old.combo||0),
+      rank:ranks.indexOf(old.rank)>ranks.indexOf(rank)?old.rank:rank};
+    storage.set(recordsKey,JSON.stringify(record));
+    const [label,line,face,burger]=data.results[rank];
+    $('#bbRank').textContent=rank;
+    $('#bbResultTitle').textContent=label;
+    $('#bbResultLine').textContent=line;
+    $('#bbResultBurger').src=asset(burger+'.webp');
+    $('#bbResultFace').src=asset(data.portraits[face]);
+    const stats={SCORE:point(run.score),ACCURACY:(accuracy*100).toFixed(1)+'%','MAX COMBO':run.maxCombo,...run.counts,'HIGH SCORE':point(record.score)};
+    const list=$('#bbResultStats');
+    list.replaceChildren();
+    for(const [name,value] of Object.entries(stats)){
+      const row=document.createElement('div'), key=document.createElement('dt'), amount=document.createElement('dd');
+      key.textContent=name;amount.textContent=value;
+      row.append(key,amount);list.append(row);
+    }
+    mode='results';
+    screen('results');
+    cue('results');
+    $('.bb-results [data-bb-action="start"]').focus();
+  }
+  controls.forEach((pad,i)=>{
+    pad.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      event.preventDefault();
+      hit(i);
+    });
+    pad.addEventListener('click',event=>{if(event.detail===0)hit(i);});
+  });
+  dialog.addEventListener('click',event=>{
+    const action=event.target.closest('[data-bb-action]')?.dataset.bbAction;
+    if(!action)return;
+    if(action==='how'){mode='how';screen('how');$('.bb-how .bb-primary').focus();}
+    else ({title,start,pause,resume,exit:()=>exit()})[action]?.();
+  });
+  dialog.addEventListener('cancel',event=>{event.preventDefault();exit();});
+  dialog.addEventListener('close',()=>{if(saved&&!dialog.open)exit();});
+  const syncVolume=()=>{if(output)output.gain.value=musicGain();};
+  trackVolume.addEventListener('input',syncVolume);
+  bgm.addEventListener('volumechange',syncVolume);
+  launch.addEventListener('click',()=>open(false));
+  document.addEventListener('site:manual-music-pause',()=>{
+    if(!temporaryBgm && activeSection==='music' && bgm.currentSrc===absTrack && bgm.currentTime>=6.5&&bgm.currentTime<=7.5)open(true);
+  });
+  window.burgerBeat={isOpen:()=>Boolean(saved)};
+})();
