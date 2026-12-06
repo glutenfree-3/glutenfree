@@ -106,9 +106,179 @@ Dig it up, dig it up
   },
   {src:'music/track-01.m4a', title:'403 Forbidden'},
   {src:'music/track-02.m4a', title:'404 Not Found'},
-  {src:'music/track-03.m4a', title:'Double Stack Attack!', lyrics:''},
-  {src:'music/track-04.m4a', title:"418 I'm teapot", lyrics:''},
-  {src:'music/track-05.m4a', title:'WELCOME.exe', lyrics:''}
+  {
+    src:'music/track-03.m4a',
+    title:'Double Stack Attack!',
+    lyrics:`Welcome to the burger show!
+
+Yeah, yeah...
+Make it double.
+
+
+Neon lights and a checkered floor
+I walk in hungry, asking for more
+One big burger, fries on the side
+Got a little monster living inside
+
+Pickles, onions, extra cheese
+Stack it up as high as you please
+Don't need a smile, don't need a chat
+Just put that burger where I'm at
+
+One, two, three, four!
+Keep 'em coming, give me more!
+Five, six, seven, eight!
+Don't you dare touch my plate!
+
+Double stack attack!
+Ain't no turning back!
+Cheese dripping down
+And I'm loving it like that!
+
+Big bite, all right!
+Gonna eat all night!
+Give me one more burger
+And I'll call it a night!
+
+...Nah, make it five.
+
+
+Ketchup stains on my black hoodie
+Don't look at me, I'm feeling good
+Milkshake cold and the grill's on fire
+Another cheeseburger's my desire
+
+They say, "Hey man, you had enough!"
+I say, "Shut up, bring the stuff."
+No fancy dinner, no champagne
+Just beef and cheese inside my brain
+
+Sir, that's your tenth burger.
+...And?
+Would you like a salad?
+...Get out.
+
+Double stack attack!
+Ain't no turning back!
+Cheese dripping down
+And I'm loving it like that!
+
+Big bite, all right!
+Gonna eat all night!
+Give me one more burger
+And I'll call it a night!
+
+...Nah, make it five.
+
+
+Thank you for your order!
+...Same time tomorrow.`
+  },
+  {
+    src:'music/track-04.m4a',
+    title:"418 I'm teapot",
+    lyrics:`Request received.
+Processing...
+Coffee?
+...Seriously?
+
+Push the button, watch it blink
+One more second, let me think
+Wrong machine, wrong command
+Got a teacup in my hand
+
+B-tss, ka-tss, b-b-bap!
+T-k-tk, pshh, ka-bap!
+
+Wrong request.
+Wrong address.
+Try again?
+...I guess.
+
+Four-one-eight!
+I'm a teapot, not your fate
+Four-one-eight!
+Wrong request, you're running late
+
+Tip me over, watch me pour
+Don't come knocking anymore
+Four-one-eight!
+Can't make coffee. Close the door.
+
+Loading, loading, round we go
+Steam is rising, nice and slow
+You want coffee? That's a shame
+Read the label, play the game
+
+Access granted?
+Nope.
+System ready?
+Nope.
+Coffee brewing?
+...Nope.
+
+Four-one-eight!
+I'm a teapot, not your fate
+Four-one-eight!
+Wrong request, you're running late
+
+Tip me over, watch me pour
+Don't come knocking anymore
+Four-one-eight!
+Can't make coffee. Close the door.
+
+Error four-one-eight.
+I'm a teapot.
+...Deal with it.`
+  },
+  {
+    src:'music/track-05.m4a',
+    title:'WELCOME.exe',
+    lyrics:`……あ、いらっしゃい。
+待ってねぇけど、待ってたよ。
+まあ、好きに遊んでけ。
+
+
+ピカピカ光る　怪しい入口
+ピコピコ騒ぐ　愉快な電子音
+コイン一枚　放り込んで
+退屈なんかは置いていけ
+
+右　左　上　下
+好きなボタンを押してみな
+何が起きるか知らねぇけど
+……たぶん大丈夫。
+
+Welcome! Welcome!
+イカれた遊び場へようこそ
+Ding Dong! Tick Tack!
+まともな時間は忘れちまえ
+Round and round, one more time!
+飽きるまで遊んでけ
+……ああ、歓迎してるって。
+
+
+残機ゼロでも　ご愛嬌
+バグも仕様ってことにしよう
+あと一回？　はいはいどうぞ
+懲りねぇ奴は嫌いじゃねぇよ
+
+あ、そこ押すな。
+……遅ぇよ。
+
+
+Welcome! Welcome!
+デタラメ仕掛けの遊び場へ
+Ding Dong! Tick Tack!
+時計の針も狂い出す
+Round and round, one more time!
+帰る時間はお好きにどうぞ
+……もう一回やってく？
+
+
+んじゃ、ごゆっくり。
+……楽しんでけよ。`
+  }
 ];
 const stage = document.getElementById('stage');
 visuals.forEach(v=>{
