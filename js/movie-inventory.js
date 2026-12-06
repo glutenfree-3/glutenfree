@@ -204,7 +204,8 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       if (!extras.open || items[selectedIndex] !== item) return;
       const assets = artwork.filter(asset => asset?.movie === item.id &&
         typeof asset.src === 'string' && /^images\/movie-extras\/[^/?#]+\.png$/.test(asset.src));
-      const tiles = assets.map(({src}, index) => {
+      const sources = assets.map(({src}) => src);
+      const tiles = sources.map((src, index) => {
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'movie-extra-art';
@@ -214,7 +215,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         image.alt = '';
         image.loading = 'lazy';
         tile.append(image);
-        tile.addEventListener('click', () => gfOpenArt(src));
+        tile.addEventListener('click', () => gfOpenArtSequence(sources, index));
         return tile;
       });
       extrasArtwork.replaceChildren(...tiles);
