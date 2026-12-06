@@ -57,6 +57,14 @@ main {
   color: #c8ff46;
 }
 
+.hero-wordmark .brand-subtitle {
+  margin-block-start: clamp(8px, 1.5vw, 18px);
+  color: #c9d9c1;
+  font-size: clamp(.75rem, 1.45vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
 @media (max-width: 700px) {
   .hero-wordmark {
     font-size: clamp(38px, 11vw, 74px);
