@@ -150,7 +150,7 @@
   content: none;
 }
 
-#worldArchive .world-title h3:not(.world-subtitle) {
+#worldArchive .world-title h3 {
   margin: 0 0 8px;
   color: var(--chapter-accent);
   font: italic 900 clamp(2.2rem, 5.5vw, 6rem)/.98 Oxanium, system-ui, sans-serif;
@@ -166,9 +166,10 @@
   text-shadow: 0 2px 9px #060a06;
 }
 
-#worldArchive .world-title h3.world-subtitle {
-  color: var(--chapter-accent);
-  font-size: clamp(1.4rem, 3.4vw, 3.5rem);
+#worldArchive #world-heading-world {
+  font-size: clamp(1.75rem, 3.9vw, 4.25rem);
+  overflow-wrap: normal;
+  text-wrap: balance;
 }
 
 .world-log {
