@@ -123,14 +123,6 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
     repeating-linear-gradient(-34deg,transparent 0 54px,#35c9b50e 54px 66px),
     radial-gradient(ellipse at 70% 32%,#1e544b,#080e0d 60%);
 }
-.jack-hero::after {
-  content:"";
-  position:absolute; z-index:-1;
-  inset:-40% -14% -23% 35%;
-  background:repeating-conic-gradient(from 5deg at 45% 55%,transparent 0 13deg,#35c9b51a 13deg 14deg);
-  mask-image: radial-gradient(ellipse,#000 28%,transparent 72%);
-  pointer-events:none;
-}
 .jack-hero-art {
   position: absolute; z-index:-1;
   inset: 0 0 0 auto;

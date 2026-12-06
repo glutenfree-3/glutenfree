@@ -112,13 +112,13 @@
       voice=null;
     }
   }
-  function say(src){
+  function say(src,onPlayFailure){
     stopVoice();
     if(!src||!sfxEnabled||bgm.muted||!bgm.volume)return;
     characterVoice.pause();
     voice=new Audio(src);
     voice.volume=Math.min(.9,bgm.volume*3.4);
-    voice.play().catch(()=>{});
+    voice.play().catch(()=>onPlayFailure?.());
     return voice;
   }
   bgm.addEventListener('volumechange',()=>{
@@ -212,8 +212,16 @@
       overlay.dataset.phase=phase='enter-joker';
       headline.textContent='JOKER JACK!';
       kicker.textContent='NEW ADMIN：HIIRO';
-      quote.textContent='翡彩「'+config.greeting+'」';
-      later(enableMode,short?80:170);
+      quote.textContent='翡彩「'+config.revealLine+'」';
+      const finishReveal=()=>{
+        if(phase==='enter-joker')enableMode();
+      };
+      const cue=say(config.voices.reveal,()=>{
+        if(voice===cue)later(finishReveal,short?80:170);
+      });
+      cue?.addEventListener('ended',finishReveal,{once:true});
+      // Keep moving if the clip is muted, fails to load, or stops mid-play.
+      later(finishReveal,cue?2800:short?80:170);
     },short?260:1020);
   }
 

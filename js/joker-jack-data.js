@@ -21,7 +21,11 @@ const jokerJackData = {
   palette: '#35c9b5',
   durationMs: 120000,
   theme: {title:'わての天下', src:'audio/joker-jack/wate-no-tenka-finale.m4a', loop:false},
-  voices: {enter:'audio/joker-jack/fanfare.mp3', exit:'audio/joker-jack/exit.mp3'},
+  voices: {
+    reveal:'audio/joker-jack/fanfare.mp3',
+    enter:'audio/joker-jack/joker-time.mp3',
+    exit:'audio/joker-jack/exit.mp3'
+  },
   sounds: {
     enter: {src:null, notes:[196,233,180,392,523,784], spacing:.053, tail:.17, gain:.12, waveform:'square'},
     recovery: {src:null, notes:[880,587,392,262,392,523], spacing:.064, tail:.19, gain:.1, waveform:'triangle'}
@@ -55,5 +59,5 @@ const jokerJackData = {
     Gaku:['声でかい。身体でかい。火ぃ出せる。肉焼いてもろたら絶対美味いやろな。']
   },
   quips: ['腹減ってへん？','わてのサイト、なかなかええやろ？','ちょいと茶ぁしばいていかへん？','翠には内緒やで！','なんや、まだ見とるんかいな！','管理人っちゅうんも案外おもろいなぁ。','美味いもんの差し入れ、待っとるで〜！'],
-  greeting: 'ぱんぱかぱーん！'
+  revealLine: 'ぱんぱかぱーん！'
 };
