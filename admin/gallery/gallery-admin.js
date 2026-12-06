@@ -104,6 +104,36 @@ picker.addEventListener('change', () => {
   prepareArtwork(picker.files[0]);
   picker.value = '';
 });
+document.addEventListener('paste', event => {
+  if (event.target.closest?.('input:not([type="file"]), textarea, [contenteditable]')) return;
+  const clipboardItems = Array.from(event.clipboardData?.items || []);
+  const image = clipboardItems.find(item => item.kind === 'file' && formats.includes(item.type))?.getAsFile();
+  if (!image) return;
+  event.preventDefault();
+  prepareArtwork(image);
+});
+
+field('galleryPaste').addEventListener('click', async () => {
+  const current = selection;
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const type = formats.find(format => item.types.includes(format));
+      if (!type) continue;
+      const blob = await item.getType(type);
+      if (current !== selection) return;
+      const extension = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
+      prepareArtwork(new File([blob], '貼り付けたイラスト.' + extension, {type}));
+      return;
+    }
+    if (current === selection) status.textContent = 'コピーした画像が見つかりませんでした。';
+  } catch {
+    if (current !== selection) return;
+    dropZone.focus();
+    status.textContent = '画像をコピーし、この欄で Ctrl+V または ⌘V を使ってください。';
+  }
+});
+
 for (const type of ['dragenter', 'dragover', 'dragleave', 'drop']) {
   dropZone.addEventListener(type, event => {
     if (!event.dataTransfer.types.includes('Files')) return;

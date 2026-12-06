@@ -191,30 +191,27 @@
 
 @media (max-width: 760px) {
   #worldArchive {
-    --world-index-height: 62px;
+    --world-index-height: 52px;
     display: block;
   }
 
   .world-index {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
     position: sticky;
     top: var(--header-height);
     z-index: 3;
     height: var(--world-index-height);
-    padding: 6px 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #779443 #10170e;
+    padding: 4px 0;
     background: #0b110df5;
     border-block-end: 1px solid #405431;
   }
 
   .world-index a {
-    flex: 0 0 clamp(8rem, 36vw, 11rem);
-    padding-inline: 12px;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 4px;
     justify-content: center;
     white-space: nowrap;
   }

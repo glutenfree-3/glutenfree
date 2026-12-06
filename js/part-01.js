@@ -503,7 +503,7 @@ function unlock(event){
     if(!bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(activeSection==='media' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#welcomeButton'))return;
+  if(activeSection==='media' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }
@@ -867,11 +867,6 @@ function updateWorldIndex(headerLine){
   if(link.getAttribute('aria-current')==='location')return;
   worldIndex.querySelector('[aria-current]')?.removeAttribute('aria-current');
   link.setAttribute('aria-current','location');
-  if(!mobileWorldIndex.matches)return;
-  const bounds=worldIndex.getBoundingClientRect();
-  const selected=link.getBoundingClientRect();
-  if(selected.left<bounds.left)worldIndex.scrollLeft+=selected.left-bounds.left;
-  else if(selected.right>bounds.right)worldIndex.scrollLeft+=selected.right-bounds.right;
 }
 
 function route(){
@@ -934,7 +929,6 @@ function startWelcome(){
   welcomeTimer=setTimeout(resetWelcome,8000);
 }
 
-document.getElementById('welcomeButton').addEventListener('click',startWelcome);
 
 window.addEventListener('keydown',event=>{
   if(event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey)return;
