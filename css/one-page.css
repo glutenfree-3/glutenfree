@@ -38,6 +38,30 @@ main {
   justify-content: flex-end;
 }
 
+.hero-wordmark {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: clamp(18px, 5vw, 100px);
+  inset-block-end: clamp(68px, 14svh, 165px);
+  color: #edf5e8;
+  font: 900 clamp(46px, 8vw, 150px)/.94 Arial, Helvetica, sans-serif;
+  letter-spacing: -.095em;
+  white-space: nowrap;
+  text-shadow: 0 3px 8px #070b08ec, 0 10px 36px #070b08d9;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-wordmark span {
+  color: #c8ff46;
+}
+
+@media (max-width: 700px) {
+  .hero-wordmark {
+    font-size: clamp(38px, 11vw, 74px);
+  }
+}
+
 .hero-scroll {
   position: absolute;
   z-index: 4;

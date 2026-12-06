@@ -282,6 +282,19 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     }
     lyricsText.classList.toggle('archive-lyrics-empty', !track.lyrics);
     lyricsText.textContent = track.lyrics || '歌詞は準備中です。';
+    lyricsText.lang = track.lyricsLanguage || 'ja';
+    if (track.lyricsLanguage === 'en') {
+      const lines = track.lyrics.split('\n').flatMap((line, index) => {
+        const prefix = index === 0 ? [] : ['\n'];
+        if (!/^（.*）$/.test(line)) return [...prefix, line];
+        const translation = document.createElement('span');
+        translation.className = 'archive-lyric-translation';
+        translation.lang = 'ja';
+        translation.textContent = line;
+        return [...prefix, translation];
+      });
+      lyricsText.replaceChildren(...lines);
+    }
     lyricsPanel.scrollTop = 0;
     const id = 'TRK_' + String(index + 1).padStart(3, '0');
     root.querySelectorAll('.archive-track-id').forEach(node => { node.textContent = id; });
