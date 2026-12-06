@@ -368,14 +368,27 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 
 .movie-extras-panel .movie-feedback { padding: 0 0 10px; }
 .movie-extras-artwork {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(104px, 19vw, 150px)), 1fr));
+  display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #647a42 transparent;
 }
 
+.movie-extras-artwork:not(:empty) {
+  padding: 4px;
+  scroll-padding-inline: 4px;
+}
 
 #pagePanel .movie-extra-art {
+  flex: 0 0 clamp(104px, 19vw, 150px);
   min-width: 0;
+  scroll-snap-align: start;
   margin: 0;
   padding: 0;
   border: 0;
