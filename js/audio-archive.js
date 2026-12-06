@@ -19,6 +19,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   const signalPanel = element('archiveSignalPanel');
   const lyricsPanel = element('archiveLyricsPanel');
   const lyricsText = element('archiveLyricsText');
+  const lyricsScroll = element('archiveLyricsScroll');
+  const lyricsTools = element('archiveLyricsTools');
+  const lyricsFollow = element('archiveLyricsFollow');
   const fileSpectrum = document.createElement('canvas');
   fileSpectrum.id = 'archiveFileSpectrum';
   fileSpectrum.setAttribute('aria-hidden', 'true');
@@ -33,6 +36,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
   let active = false;
   let softwareVolume;
   let live = false;
+  let lyricCues = [];
+  let currentLyric = null;
+  let followLyrics = true;
 
   const rows = tracks.map((track, index) => {
     const li = document.createElement('li');
@@ -76,7 +82,42 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     elapsed.textContent = formatTime(audio.currentTime);
     duration.textContent = ready ? formatTime(audio.duration) : '–:––';
     time.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + duration.textContent);
+    updateLyrics();
   }
+
+  function updateLyrics(recenter = false) {
+    if (!lyricCues.length || lyricsPanel.hidden) return;
+    const seconds = audio.currentTime;
+    const latest = lyricCues.findLast(({start}) => start <= seconds);
+    const cue = !audio.ended && latest && seconds < latest.end ? latest.line : null;
+    if (cue === currentLyric && !recenter) return;
+    currentLyric?.removeAttribute('aria-current');
+    currentLyric = cue;
+    cue?.setAttribute('aria-current', 'true');
+    if (!followLyrics) return;
+    const bounds = lyricsScroll.getBoundingClientRect();
+    const line = (cue || latest?.line)?.getBoundingClientRect();
+    const top = line ? lyricsScroll.scrollTop + line.top - bounds.top - (bounds.height - line.height) / 2 : 0;
+    lyricsScroll.scrollTo({top, behavior: recenter || audio.seeking || reducedMotion.matches ? 'instant' : 'smooth'});
+  }
+
+  function browseLyrics() {
+    followLyrics = false;
+  }
+
+  lyricsScroll.addEventListener('wheel', browseLyrics, {passive: true});
+  lyricsScroll.addEventListener('touchmove', browseLyrics, {passive: true});
+  lyricsScroll.addEventListener('pointerdown', event => {
+    const scrollbarEdge = lyricsScroll.getBoundingClientRect().left + lyricsScroll.clientWidth;
+    if (event.clientX >= scrollbarEdge) browseLyrics();
+  });
+  lyricsScroll.addEventListener('keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) browseLyrics();
+  });
+  lyricsFollow.addEventListener('click', () => {
+    followLyrics = true;
+    updateLyrics(true);
+  });
 
   time.addEventListener('input', () => {
     if (time.disabled) return;
@@ -230,6 +271,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     lyricsTab.tabIndex = showLyrics ? 0 : -1;
     signalPanel.hidden = showLyrics;
     lyricsPanel.hidden = !showLyrics;
+    if (showLyrics) updateLyrics(true);
     if (!showLyrics && !live) drawIdleSignal();
   }
 
@@ -270,6 +312,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     if (!hasLyricsView && (views.contains(document.activeElement) || lyricsPanel.contains(document.activeElement))) {
       play.focus({ preventScroll: true });
     }
+    if (!track.lyricTiming && document.activeElement === lyricsFollow) lyricsTab.focus({preventScroll: true});
     views.hidden = !hasLyricsView;
     if (hasLyricsView) {
       signalPanel.setAttribute('role', 'tabpanel');
@@ -280,22 +323,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
       signalPanel.removeAttribute('aria-labelledby');
       signalPanel.removeAttribute('tabindex');
     }
-    lyricsText.classList.toggle('archive-lyrics-empty', !track.lyrics);
-    lyricsText.textContent = track.lyrics || '歌詞は準備中です。';
-    lyricsText.lang = track.lyricsLanguage || 'ja';
-    if (track.lyricsLanguage === 'en') {
-      const lines = track.lyrics.split('\n').flatMap((line, index) => {
-        const prefix = index === 0 ? [] : ['\n'];
-        if (!/^（.*）$/.test(line)) return [...prefix, line];
-        const translation = document.createElement('span');
-        translation.className = 'archive-lyric-translation';
-        translation.lang = 'ja';
-        translation.textContent = line;
-        return [...prefix, translation];
-      });
-      lyricsText.replaceChildren(...lines);
-    }
-    lyricsPanel.scrollTop = 0;
+    setLyrics(track);
     const id = 'TRK_' + String(index + 1).padStart(3, '0');
     root.querySelectorAll('.archive-track-id').forEach(node => { node.textContent = id; });
     const parts = track.title.match(/^(\d{3})\s+(.+)$/);
@@ -324,6 +352,56 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     updateTime();
   }
 
+  function setLyrics(track) {
+    lyricCues = [];
+    currentLyric = null;
+    followLyrics = true;
+    lyricsText.classList.toggle('archive-lyrics-empty', !track.lyrics);
+    lyricsText.textContent = track.lyrics || '歌詞は準備中です。';
+    lyricsText.lang = track.lyricsLanguage || 'ja';
+    if (track.lyricTiming) {
+      const fragment = document.createDocumentFragment();
+      let line;
+      let stanza = false;
+      for (const text of track.lyrics.split('\n')) {
+        if (!text.trim()) {
+          stanza = true;
+          continue;
+        }
+        if (line && !stanza && track.lyricsLanguage === 'en' && /^（.*）$/.test(text)) {
+          const translation = document.createElement('span');
+          translation.className = 'archive-lyric-translation';
+          translation.lang = 'ja';
+          translation.textContent = text;
+          line.append(translation);
+          continue;
+        }
+        const [start, end] = track.lyricTiming[lyricCues.length] ?? [];
+        line = document.createElement('span');
+        line.className = 'archive-lyric-line';
+        line.textContent = text;
+        line.toggleAttribute('data-stanza', stanza);
+        stanza = false;
+        lyricCues.push({start, end, line});
+        fragment.append(line);
+      }
+      lyricsText.replaceChildren(fragment);
+    } else if (track.lyricsLanguage === 'en') {
+      const lines = track.lyrics.split('\n').flatMap((line, index) => {
+        const prefix = index === 0 ? [] : ['\n'];
+        if (!/^（.*）$/.test(line)) return [...prefix, line];
+        const translation = document.createElement('span');
+        translation.className = 'archive-lyric-translation';
+        translation.lang = 'ja';
+        translation.textContent = line;
+        return [...prefix, translation];
+      });
+      lyricsText.replaceChildren(...lines);
+    }
+    lyricsTools.hidden = !lyricCues.length;
+    lyricsScroll.scrollTop = 0;
+  }
+
   function setActive(visible) {
     if (visible === active) return;
     active = visible;
@@ -340,7 +418,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext })
     window.addEventListener('resize', () => { if (!live) drawIdleSignal(); });
   }
 
-  for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeked']) audio.addEventListener(event, updateTime);
+  for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
   updateVolume();
   return { select, setPlaying, setActive, enableAnalysis, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };

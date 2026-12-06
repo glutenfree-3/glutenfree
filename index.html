@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/world.css?v=one-page">
 <link rel="stylesheet" href="css/media-arcade.css?v=movie-inventory">
 <link rel="stylesheet" href="css/movie-inventory.css?v=movie-collapse">
-<link rel="stylesheet" href="css/audio-archive.css?v=bilingual-lyrics">
+<link rel="stylesheet" href="css/audio-archive.css?v=synced-lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 <link rel="stylesheet" href="css/one-page.css?v=site-subtitle">
 </head>
@@ -213,8 +213,13 @@
             <span class="archive-barcode" aria-hidden="true"></span>
           </section>
         </div>
-        <div class="archive-lyrics-panel" id="archiveLyricsPanel" role="tabpanel" aria-labelledby="archiveLyricsTab" tabindex="0" hidden>
-          <p id="archiveLyricsText"></p>
+        <div class="archive-lyrics-panel" id="archiveLyricsPanel" role="tabpanel" aria-labelledby="archiveLyricsTab" hidden>
+          <div class="archive-lyrics-tools" id="archiveLyricsTools" hidden>
+            <button id="archiveLyricsFollow" type="button">再生位置に戻る</button>
+          </div>
+          <div class="archive-lyrics-scroll" id="archiveLyricsScroll" tabindex="0" aria-label="歌詞">
+            <p id="archiveLyricsText"></p>
+          </div>
         </div>
         <div class="archive-timeline">
           <span id="soundTestElapsed" aria-hidden="true">0:00</span>
@@ -373,10 +378,11 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=bilingual-lyrics"></script>
+<script src="js/audio-archive.js?v=synced-lyrics"></script>
+<script src="js/ghost-protocol-timing.js?v=1"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/movie-inventory.js?v=movie-collapse"></script>
-<script src="js/part-01.js?v=movie-admin"></script>
+<script src="js/part-01.js?v=synced-lyrics"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
 </body>
