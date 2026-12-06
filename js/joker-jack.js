@@ -135,9 +135,11 @@
   document.getElementById('midoriTerminal').addEventListener('click',stopVoice);
   function updateClock(){
     if(!deadline||!mode)return;
-    const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const remaining=deadline-Date.now();
+    const seconds=Math.max(0,Math.ceil(remaining/1000));
     clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
     if(seconds===0)restoreImmediately(true,true,true);
+    else if(phase==='active' && remaining<=5000)updateTemporaryBgmReturn(1-remaining/5000);
   }
   function startClock(){
     deadline=Date.now()+config.durationMs;
@@ -320,7 +322,10 @@
     unlock();
     mode=true;
     phase='active';
+    const previousTab=characterDetailTabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true');
     root.dataset.siteMode='joker';
+    activateCharacterDetailTab(0,false);
+    restored.push(()=>activateCharacterDetailTab(Math.max(previousTab,0),false));
     characterColorInputs='';
     if(characterSection.classList.contains('character-ui-inverted')){
       characterSection.classList.remove('character-ui-inverted');
@@ -417,13 +422,7 @@
     kicker.textContent=timedOut?'JOKER TIME 終了':'ADMIN ACCESS：MIDORI';
     headline.textContent='SYSTEM RESTORED';
     addLog('不正ユーザー（猫）の排除に成功しました。');
-    const cue=say(config.voices.exit);
-    if(cue){
-      cue.addEventListener('ended',()=>{
-        if(phase==='exit-screen')restoreImmediately(false);
-      },{once:true});
-    }
-    later(()=>restoreImmediately(false),cue?11500:1700);
+    later(()=>restoreImmediately(false),1700);
     exit.focus();
   }
   function skipTransition(){
@@ -479,5 +478,5 @@
       restoreImmediately(false);
     }
   });
-  window.jokerJack={matchesCard,open:startFromCard,profile:name=>mode&&config.profiles[name]};
+  window.jokerJack={matchesCard,open:startFromCard,profile:name=>mode?config.profiles[name]:undefined};
 })();
