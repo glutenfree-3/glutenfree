@@ -3,7 +3,8 @@ const midoriOsData = {
   catCount: 418,
   cats: [{name: 'cat_絶対消すな.webp', src: 'images/midori-stage/cat.webp', alt: '猫の仮イラスト'}],
   privateArt: {name: '三人寄り添う温かな眠り.webp', src: 'images/midori-os/private-photo.webp', alt: 'ソファで寄り添って眠る橙、寿、菖の写真'},
-  voices: {}, // Optional local audio paths keyed by the speaker message identifier.
+  // Optional local audio paths keyed by the speaker message identifier.
+  voices: {private3: 'audio/midori-os/nakayoshi-koyoshi.mp3'},
   games: [
     ['PLAYER', 'MIDORI'], ['MAIN GENRE', 'FPS'], ['RANK', 'MASTER'],
     ['TOTAL PLAY TIME', '測定不能'], ['LAST LOGIN', '04:18 AM'], ['WIN RATE', '86.4%']
