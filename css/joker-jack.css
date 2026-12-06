@@ -1,0 +1,287 @@
+/* This layer is opt-in. No normal palette or artwork is changed. */
+.jack-hero[hidden], .jack-admin[hidden], .jack-result[hidden] { display: none !important; }
+body[data-site-mode="joker"] {
+  --jack-accent: #35c9b5;
+  --jack-deep: #176e68;
+  --jack-ink: #080e0d;
+  background: var(--jack-ink);
+  color: #fff;
+  cursor: var(--jack-cursor) 19 17, auto;
+  scrollbar-color: var(--jack-deep) var(--jack-ink);
+}
+body[data-site-mode="joker"] :is(button,a,select,summary,[role="button"]):not(:disabled) {
+  cursor: var(--jack-cursor) 19 17, pointer;
+}
+body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color: var(--jack-accent); }
+[data-site-mode="joker"] .site-header { border-color: #35c9b579; background: #080e0dec; }
+[data-site-mode="joker"] .site-brand .logo .g,
+[data-site-mode="joker"] .site-brand .brand-subtitle,
+[data-site-mode="joker"] .mini-player-note,
+[data-site-mode="joker"] .page-tabs a:is([aria-current="location"],:hover,:focus-visible),
+[data-site-mode="joker"] .hero-scroll span { color: var(--jack-accent); }
+[data-site-mode="joker"] .page-tabs a :is(span), [data-site-mode="joker"] .mini-player { font-family: Oxanium,system-ui,sans-serif; }
+[data-site-mode="joker"] .page-tabs a[aria-current="location"] { box-shadow: inset 0 -2px var(--jack-accent); }
+[data-site-mode="joker"] .page-tabs a::after { background: linear-gradient(90deg,transparent,#35c9b582,transparent); }
+[data-site-mode="joker"] .mini-player, [data-site-mode="joker"] .hero-scroll { border-color: #35c9b581; }
+[data-site-mode="joker"] #pagePanel:not([hidden]),
+[data-site-mode="joker"] :is(.music-page,.movie-page,.world-page) { background-color: var(--jack-ink); }
+[data-site-mode="joker"] .page-section::before {
+  background: linear-gradient(90deg,var(--jack-accent) 0 clamp(30px,6vw,96px),var(--jack-deep) 0 19%,#193b37 19%);
+}
+[data-site-mode="joker"] .section-heading,
+[data-site-mode="joker"] #characters > .section-heading {
+  --heading-accent: var(--jack-accent);
+  --heading-muted: var(--jack-deep);
+  --heading-stripe: #35c9b555;
+  border-color: #35c9b54f;
+  background: linear-gradient(100deg,#132824,transparent 76%);
+}
+[data-site-mode="joker"] #pagePanel .page-section .section-display-title { color:#e9fbf6; }
+[data-site-mode="joker"] #pagePanel .page-section .section-display-title[lang="ja"] {
+  font-family: system-ui,sans-serif;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+[data-site-mode="joker"] .section-display-title::after { color: #091c19; }
+[data-site-mode="joker"] #characters:not(.character-ui-inverted) { --character-accent: var(--jack-accent) !important; }
+[data-site-mode="joker"] #characters:not(.character-ui-inverted) #characterIntroText[data-joker-featured] {
+  background: radial-gradient(circle at 86% 10%,#35c9b54f,transparent 46%), repeating-linear-gradient(-45deg,#35c9b513 0 2px,transparent 2px 9px), #071813;
+  outline: 1px dashed #35c9b5a1;
+  outline-offset: -4px;
+  color: #d8fff8;
+}
+[data-site-mode="joker"] #characters:not(.character-ui-inverted) #characterIntroText[data-joker-featured]::after {
+  position: absolute; inset: auto 18px 14px auto;
+  content: "★ HIIRO / NO. 1"; color: #35c9b5a9;
+  font: 800 .85rem ui-monospace,monospace;
+  rotate: -9deg; pointer-events:none;
+}
+[data-site-mode="joker"] #moviesArcade {
+  --inventory: var(--jack-accent);
+  --inventory-line: #244e49;
+  border-top-color: var(--jack-deep);
+  background: linear-gradient(140deg,#122823,#080e0d 65%,#000);
+}
+[data-site-mode="joker"] .movie-slots { scrollbar-color: var(--jack-deep) var(--jack-ink); }
+[data-site-mode="joker"] #worldArchive .world-index a[aria-current] {
+  color: #9eefe5;
+  background: linear-gradient(90deg,#1f4b44,#122421);
+  border-inline-start-color: var(--jack-accent);
+}
+[data-site-mode="joker"] .world-chapter,
+[data-site-mode="joker"] .world-chapter::after { border-color: #35c9b57a; }
+[data-site-mode="joker"] .world-title :is(h3,.world-subtitle) { color: #a4ebde; }
+[data-site-mode="joker"] #musicArcade[data-themed-track] .archive-themed-file {
+  --archive-file-accent: var(--jack-accent) !important;
+}
+[data-site-mode="joker"] #musicArcade .music-tracks button[aria-current="true"] .archive-file-icon {
+  width: 16px;
+  height: 17px;
+  clip-path: none;
+  mask: var(--jack-paw) center / contain no-repeat;
+  background: var(--jack-accent);
+}
+[data-site-mode="joker"] #musicArcade .archive-visualizer { position: relative; }
+[data-site-mode="joker"] #musicArcade .archive-visualizer::after {
+  position: absolute;
+  inset: auto 11px 10px auto;
+  width: 44px;
+  aspect-ratio: 1;
+  content: "";
+  opacity: .31;
+  pointer-events: none;
+  background: var(--jack-paw) center / contain no-repeat;
+  rotate: -18deg;
+}
+[data-site-mode="joker"] .archive-strip .archive-label { letter-spacing: .12em; }
+[data-site-mode="joker"] .archive-wave-grid { border-color: var(--jack-deep); }
+[data-site-mode="joker"] #midoriTerminal { color: #7cc8be; }
+[data-site-mode="joker"] #home .stage,
+[data-site-mode="joker"] #home .hero-wordmark,
+[data-site-mode="joker"] #home .ui,
+[data-site-mode="joker"] #home .scan { visibility: hidden; }
+
+.jack-custom-logo { display:block; width:min(13rem,42vw); height:auto; }
+.jack-logo-image { font-size: 0 !important; }
+.jack-hero {
+  position: absolute; inset: 0;
+  isolation: isolate;
+  display: grid; align-content: center;
+  overflow: hidden;
+  padding: clamp(22px,6vw,98px);
+  color: #e9fffa;
+  background:
+    radial-gradient(circle,#8ac9bf37 1px,transparent 1.5px) center / 8px 8px,
+    repeating-linear-gradient(-34deg,transparent 0 54px,#35c9b50e 54px 66px),
+    radial-gradient(ellipse at 70% 32%,#1e544b,#080e0d 60%);
+}
+.jack-hero::after {
+  content:"";
+  position:absolute; z-index:-1;
+  inset:-40% -14% -23% 35%;
+  background:repeating-conic-gradient(from 5deg at 45% 55%,transparent 0 13deg,#35c9b51a 13deg 14deg);
+  mask-image: radial-gradient(ellipse,#000 28%,transparent 72%);
+  pointer-events:none;
+}
+.jack-hero-art {
+  position: absolute; z-index:-1;
+  width: min(77vw,1250px);
+  height: 91%;
+  inset: auto -9% -1% auto;
+  object-fit: contain; object-position: left bottom;
+  filter: drop-shadow(0 0 22px #35c9b55c);
+}
+.jack-hero-copy {
+  width: fit-content;
+  max-width: min(39rem,58vw);
+  text-shadow: 0 2px 10px #050b09,0 4px 16px #03100c;
+  align-self: center;
+}
+.jack-hero-copy h1 {
+  margin: .2em 0;
+  color: #e4fff8;
+  font: 900 clamp(2.4rem,5.6vw,6.4rem)/1.05 system-ui,sans-serif;
+  letter-spacing: -.08em;
+  text-wrap: balance;
+}
+.jack-hero-kicker {
+  margin: 0; color: #8eefe0;
+  font: 800 clamp(.72rem,1.3vw,1rem)/1.25 Oxanium,system-ui,sans-serif;
+  letter-spacing: .18em;
+}
+.jack-hero-message {
+  max-width: 29em;
+  margin: 1.15rem 0 0;
+  padding: .65rem .9rem;
+  color: #e5fffb;
+  background: #082520df;
+  border-inline-start: 3px solid var(--jack-accent);
+  font: 650 clamp(.84rem,1.35vw,1.15rem)/1.65 system-ui,sans-serif;
+}
+.jack-hero-paw { position:absolute; right:7%; top:8%; width: clamp(44px,8vw,110px); opacity:.72; rotate:18deg; }
+.jack-hero-snacks { position:absolute; right:9%; bottom:10%; width:clamp(74px,11vw,155px); rotate:-9deg; }
+.jack-hero-sticker {
+  position:absolute; top:19%; right:14%; rotate:11deg;
+  padding:.28em .65em; color:#122721; background:#f5d279; box-shadow:3px 4px #173e34;
+  font:900 clamp(.85rem,2vw,1.65rem)/1.3 system-ui,sans-serif;
+  outline:1px dashed #25372c; outline-offset:-4px;
+}
+.jack-admin {
+  position: fixed; z-index: 115;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: grid; place-items: center;
+  padding: .45rem .75rem;
+  color: #c9fff5;
+  background: #102722ed;
+  border: 1px solid #65d6c7;
+  box-shadow: 2px 3px #080e0d;
+  line-height:1.25;
+}
+.jack-admin strong { font-size:.93rem;}
+.jack-admin small { font: .59rem Oxanium,system-ui,sans-serif; letter-spacing:.08em; }
+.jack-admin:hover,.jack-admin:focus-visible { background:#176e68;color:#fff; }
+[data-site-mode="joker"] .hero-scroll { bottom: max(71px,calc(env(safe-area-inset-bottom) + 58px)); }
+.jack-effects { position: fixed; z-index: 111; inset:0; overflow:clip; pointer-events:none; }
+.jack-stamp { position:absolute; width:35px; height:35px; transform:translate(-50%,-50%); animation: jack-stamp .52s ease-out both; }
+.jack-cat {
+  position:absolute; bottom: max(11px,env(safe-area-inset-bottom));
+  width:clamp(49px,8vw,104px); filter:drop-shadow(0 0 6px #35c9b5a0);
+}
+.jack-cat--run { animation:jack-run 3.8s linear both; }
+.jack-cat--walk { animation:jack-run 7s linear both; }
+.jack-cat--peek { right:0; animation:jack-peek 3.8s ease-out both; }
+.jack-quip,.jack-result {
+  position:fixed; left:clamp(9px,3vw,45px); bottom:max(56px,env(safe-area-inset-bottom));
+  max-width: min(400px,calc(100% - 25px)); margin:0; padding:.55rem .8rem;
+  color:#ebfff7; background:#09241fea; border:1px solid #35c9b5;
+  font:650 .85rem/1.5 system-ui,sans-serif; pointer-events:none;
+}
+.jack-quip { border-radius:0 10px 10px 10px; }
+.jack-result { z-index:114; border-color:#c8ff46; background:#112009eb; }
+@keyframes jack-stamp { 0%{opacity:.88;scale:.7} 36%{opacity:.82;scale:1.03} 100%{opacity:0;scale:1.18} }
+@keyframes jack-run { from{left:100%; translate:0 0} 25%,75%{translate:0 -6px} 50%{translate:0 0} to{left:-115px;translate:0 0} }
+@keyframes jack-peek { 0%,100%{transform:translateX(105%)} 18%,77%{transform:translateX(8%)} }
+
+body:has(.jack-transition:modal) { overflow:hidden; }
+.jack-transition {
+  --jack-accent:#35c9b5;
+  width:min(100%,100vw);
+  height:min(100%,100dvh);
+  max-width:none; max-height:none; margin:auto; padding:0;
+  color:#eafff8; border:0; background:#080e0d;
+  overflow:auto;
+}
+.jack-transition::backdrop { background:#060c0bd8; }
+.jack-transition-shell {
+  position:relative; isolation:isolate; min-height:100%;
+  display:grid; align-content:center; justify-items:center;
+  padding:clamp(16px,4vw,50px); text-align:center;
+  background: repeating-linear-gradient(0deg,transparent 0 3px,#86f3df10 3px 4px), radial-gradient(ellipse,#16362f,transparent 72%);
+}
+.jack-transition[data-phase="enter-flip"] .jack-transition-shell { background:radial-gradient(ellipse,#182626,#090e0c 70%); }
+.jack-card-stage { position:relative; min-height:66px; display:grid; place-items:center; }
+.jack-transition[data-phase="enter-flip"] .jack-card-stage { margin-block:15px; }
+.jack-card { width:clamp(120px,25vw,220px); aspect-ratio: .69; perspective:900px; }
+.jack-card-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(180deg); }
+.jack-card-front,.jack-card-back {
+  display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  backface-visibility:hidden; border:2px solid #ddeddb; border-radius:9px;
+}
+.jack-card-back { transform:rotateY(180deg); }
+.jack-alert-paw { width:clamp(44px,8vw,88px); rotate:21deg; }
+.jack-alert-cat { width:clamp(50px,9vw,96px); filter:drop-shadow(0 0 12px #35c9b59e); }
+.jack-alert-paw + .jack-alert-cat { position:absolute; left:80%; top:36%; }
+.jack-kicker { margin:.6rem 0; color:#b1f5e6; font:800 clamp(.68rem,1.4vw,.93rem)/1.35 ui-monospace,monospace; letter-spacing:.19em; }
+.jack-transition-title {
+  max-width:100%; margin:.05em 0 .2em;
+  color:#b8fff0; font:900 italic clamp(2rem,9.5vw,7.8rem)/.94 Oxanium,system-ui,sans-serif;
+  letter-spacing:-.045em; text-shadow:3px 4px #176e68; overflow-wrap:anywhere;
+}
+.jack-transition :is(.jack-kicker,.jack-transition-title,.jack-transition-quote,.jack-log):empty { display:none; }
+.jack-log {
+  min-width: min(320px,85vw); max-height:82px; overflow:auto;
+  padding:.35rem .85rem; border-inline-start:2px solid #35c9b58a;
+  color:#aeeade; text-align:left; font: .74rem/1.45 ui-monospace,monospace; background:#071511cc;
+}
+.jack-log p { margin:.18em 0; }
+.jack-transition-quote { max-width:39em; padding:0 .5rem; font:650 clamp(.88rem,2vw,1.2rem)/1.65 system-ui,sans-serif; }
+.jack-transition-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1rem; }
+.jack-transition-controls button {
+  min-height:38px; padding:.3rem .85rem; color:#d6fff5; background:#12342a; border:1px solid #35c9b58a; font:.83rem/1.4 system-ui,sans-serif;
+}
+.jack-transition-controls button:hover { color:#072318; background:#6ae6d8; }
+.jack-transition-controls button:focus-visible { outline:2px solid #b8fff0; outline-offset:2px; }
+.jack-transition[data-phase="enter-signal"] .jack-transition-shell { animation:jack-glitch .45s steps(4,end); }
+.jack-transition[data-phase^="recovery"] .jack-transition-shell {
+  background: repeating-linear-gradient(0deg,transparent 0 3px,#c8ff4625 3px 4px),linear-gradient(112deg,#176e68 0%,#0b1410 48%,#315821);
+}
+.jack-transition[data-phase="recovery"] .jack-transition-shell { animation:jack-glitch .32s steps(3,end); }
+.jack-transition[data-phase="recovery-clean"] :is(.jack-alert-cat,.jack-alert-paw) { opacity:.22; transform:scale(.62); }
+.jack-transition[data-phase^="recovery"] .jack-transition-title { color:#d9ffb5; text-shadow:3px 4px #315821; }
+@keyframes jack-glitch { 0%,100% {transform:none} 35%{transform:translateX(-6px);filter:hue-rotate(20deg)} 63%{transform:translateX(4px);filter:contrast(1.5)} }
+@media (max-width: 680px) {
+  [data-site-mode="joker"] .page-tabs a span { font-size:clamp(.57rem,2.5vw,.75rem); }
+  .jack-hero { align-content:end; padding-block-end:max(135px,26dvh); }
+  .jack-hero-art { inset:0 -24% auto auto; width:109%; height:68%; object-position:center top; }
+  .jack-hero-copy { max-width:100%; }
+  .jack-hero-copy h1 { font-size:clamp(2rem,9vw,3.35rem); }
+  .jack-hero-kicker { font-size:.63rem; }
+  .jack-hero-message { margin-top:.6rem; padding:.45rem .65rem; }
+  .jack-hero-sticker { top:14%; right:6%; }
+  .jack-hero-paw { right:15%;top:5%; }
+  .jack-hero-snacks { right:4%;bottom:14%; }
+  .jack-admin strong { font-size:.81rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jack-transition-shell,.jack-stamp,.jack-cat { animation:none !important; }
+}
+
+[data-site-mode="joker"] :is(#movieExtrasStatus,#movieFeedback)[data-jack-loading] {
+  font-size:0;
+}
+[data-site-mode="joker"] :is(#movieExtrasStatus,#movieFeedback)[data-jack-loading]::after {
+  content:"ちょい待ちや";
+  color:#bceee5;
+  font:650 .9rem/1.4 system-ui,sans-serif;
+}
