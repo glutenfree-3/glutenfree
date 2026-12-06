@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https: blob: data:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>MOVIE INVENTORY 管理</title>
-  <link rel="stylesheet" href="movie-admin.css?v=github-editor">
-  <script src="movie-admin.js?v=github-editor" defer></script>
+  <link rel="stylesheet" href="movie-admin.css?v=thumbnail-drop">
+  <script src="movie-admin.js?v=thumbnail-drop" defer></script>
 </head>
 <body>
 <main>
@@ -31,7 +31,17 @@
         <label>ジャンル<input name="genre"></label>
         <label>表示順<input name="sortOrder" type="number" min="1" required></label>
         <label class="wide">YouTube URL<input name="youtube" type="url" placeholder="https://youtu.be/…"></label>
-        <label class="wide">サムネイルのURLまたは画像パス<input name="thumbnail" placeholder="未入力ならYouTubeのサムネイルを使用"></label>
+        <fieldset class="wide thumbnail-inputs">
+          <legend>サムネイル</legend>
+          <div class="thumbnail-drop" id="thumbnailDrop">
+            <label for="thumbnailFile">画像をドロップ、またはファイルを選択</label>
+            <input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="thumbnailHelp">
+            <p id="thumbnailHelp">JPG・PNG・WebP / 12 MBまで。公開用に自動で縮小します。</p>
+          </div>
+          <label>サムネイルのURLまたは画像パス<input name="thumbnail" placeholder="未設定ならYouTubeのサムネイルを使用"></label>
+          <button class="secondary" type="button" id="clearThumbnail" hidden>サムネイルを解除</button>
+          <p id="thumbnailStatus" role="status"></p>
+        </fieldset>
         <label class="wide">説明<textarea name="description" rows="3"></textarea></label>
         <label class="wide">CREATOR'S NOTE<textarea name="creatorNote" rows="5"></textarea></label>
         <label class="check"><input name="locked" type="checkbox"> 未解放</label>

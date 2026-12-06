@@ -23,6 +23,15 @@ label { display: grid; gap: 5px; font-size: .87rem; }
 input, select, textarea { min-width: 0; width: 100%; font: inherit; padding: 8px; background: #080a09; color: inherit; border: 1px solid var(--line); border-radius: 0; }
 textarea { resize: vertical; }
 .wide { grid-column: 1 / -1; }
+.thumbnail-inputs { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); }
+.thumbnail-inputs legend { padding-inline: 5px; }
+.thumbnail-drop { display: grid; gap: 6px; padding: 12px; margin-bottom: 10px; border: 1px dashed #647850; background: #0a0f08; }
+.thumbnail-drop[data-drag] { border-color: var(--lime); background: #1b2b0c; }
+.thumbnail-drop label { color: var(--lime); font-weight: 700; cursor: pointer; }
+.thumbnail-drop input { padding: 4px; border: 0; background: transparent; }
+.thumbnail-drop input::file-selector-button { margin-right: 8px; padding: 5px 8px; color: inherit; background: #151b12; border: 1px solid var(--line); cursor: pointer; }
+.thumbnail-inputs p { margin: 0; color: #b8c7af; font-size: .82rem; }
+.thumbnail-inputs button, #thumbnailStatus:not(:empty) { margin-top: 8px; }
 .check { display: flex; align-items: center; }
 .check input { width: auto; accent-color: var(--lime); }
 .preview { margin: 18px 0; border-left: 2px solid var(--lime); background: #080a09; padding: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
