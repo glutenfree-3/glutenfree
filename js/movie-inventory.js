@@ -11,6 +11,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const closeButton = field('movieClose');
   const expand = field('movieExpand');
   const collapse = field('movieCollapse');
+  const expandedControls = field('movieExpandedControls');
   const source = field('movieSource');
   const feedback = field('movieFeedback');
   const note = field('movieCreatorNote');
@@ -225,8 +226,14 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   function setExpanded(open, restoreFocus = true) {
     if (open === preview.hasAttribute('data-expanded')) return;
+    if (open) expandedPosition = {left: window.scrollX, top: window.scrollY};
+    preview.toggleAttribute('data-expanded', open);
+    expandedControls.hidden = !open;
     if (open) {
-      expandedPosition = {left: window.scrollX, top: window.scrollY};
+      if (typeof preview.showPopover === 'function') {
+        preview.setAttribute('popover', 'manual');
+        preview.showPopover();
+      }
       preview.setAttribute('role', 'dialog');
       preview.setAttribute('aria-modal', 'true');
       preview.setAttribute('aria-label', '動画の拡大表示');
@@ -238,14 +245,16 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         }
       }
     } else {
+      if (preview.hasAttribute('popover')) {
+        preview.hidePopover();
+        preview.removeAttribute('popover');
+      }
       preview.removeAttribute('role');
       preview.removeAttribute('aria-modal');
       preview.removeAttribute('aria-label');
       for (const sibling of backgroundElements.splice(0)) sibling.inert = false;
     }
-    preview.toggleAttribute('data-expanded', open);
     document.documentElement.classList.toggle('movie-expanded', open);
-    collapse.hidden = !open;
     if (!open) {
       window.scrollTo({...expandedPosition, behavior: 'instant'});
       expandedPosition = undefined;
@@ -311,6 +320,9 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   closeButton.addEventListener('click', () => stopMovie({restoreFocus: true}));
   expand.addEventListener('click', () => { if (playback) setExpanded(true); });
   collapse.addEventListener('click', () => setExpanded(false));
+  frameHost.addEventListener('click', event => {
+    if (event.target === frameHost && preview.hasAttribute('data-expanded')) setExpanded(false);
+  });
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && playback) {
       event.preventDefault();
