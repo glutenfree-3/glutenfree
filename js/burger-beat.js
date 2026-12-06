@@ -347,12 +347,13 @@
     }
     return cachedBuffer;
   }
-  function setFace(face,line){
+  function setFace(face,reaction=face){
     const image=$('#bbFace');
-    const isMidori=selected.id==='midori';
     const url=characterPortrait(selected.id,face);
     if(image.getAttribute('src')!==url)image.src=url;
-    $('#bbReaction').textContent=isMidori?line:selected.displayName;
+    const line=(data.dialogue[selected.id]??data.dialogue.midori).play[reaction];
+    const bubble=$('#bbReaction');
+    if(bubble.textContent!==line)bubble.textContent=line;
   }
   function buildRun(){
     run={score:0,combo:0,maxCombo:0,missStreak:0,cueIndex:0,counts:{PERFECT:0,GREAT:0,GOOD:0,MISS:0},notes:[],layers:1};
@@ -380,7 +381,7 @@
     $('#bbStack').style.setProperty('--stack-grow',1);
     $('#bbFive').hidden=true;
     $('#bbFive').replaceChildren();
-    setFace('normal','ほら、ちゃんと積めよ。');
+    setFace('normal');
     $('#bbCue').textContent='';
     $('#bbJudgement').textContent='';
     $('#bbMilestone').textContent='STACK IT UP!';
@@ -502,7 +503,7 @@
       if(note||run.combo)cue(mark);
       run.combo=0;
       run.missStreak++;
-      setFace('worried',run.missStreak>=3?'お前、バーガー作ったことあんの？':'……食いもんで遊ぶなよ。');
+      setFace('worried',run.missStreak>=3?'streak':'worried');
       const pile=$('#bbStack');
       pile.style.setProperty('--stack-grow',1);
       if(!compactMotion.matches)for(const [i,layer] of [...pile.children].slice(-3).entries()){
@@ -519,9 +520,9 @@
         if(!compactMotion.matches)milestone.animate([{scale:1.18,color:'#fff4ac'},{scale:1}],{duration:360});
         cue('combo');
       }else cue(mark);
-      if(run.combo>=10)setFace('excited','その調子。肉多めで頼むわ。');
-      else if(run.combo>=3)setFace('happy','お、いいじゃん。');
-      else setFace('normal','ほら、ちゃんと積めよ。');
+      if(run.combo>=10)setFace('excited');
+      else if(run.combo>=3)setFace('happy');
+      else setFace('normal');
     }
     syncHud(clock());
   }
@@ -585,7 +586,7 @@
         const lyric=chart.cues[run.cueIndex++];
         $('#bbCue').textContent=lyric.text;
         $('#bbField').dataset.effect=lyric.effect;
-        if(lyric.effect==='bite')setFace('excited','お、いいじゃん。');
+        if(lyric.effect==='bite')setFace('excited','bite');
         if(lyric.effect==='five')showFive();
       }
       if(run.judgementEnd<=now)$('#bbJudgement').textContent='';
@@ -614,11 +615,10 @@
     const record={score:Math.max(run.score,old.score||0),combo:Math.max(run.maxCombo,old.combo||0),
       rank:ranks.indexOf(old.rank)>ranks.indexOf(rank)?old.rank:rank};
     storage.set(recordsKey,JSON.stringify(record));
-    const [label,line,burger]=data.results[rank];
+    const [label,burger]=data.results[rank];
     $('#bbRank').textContent=rank;
     $('#bbResultTitle').textContent=label;
-    const isMidori=selected.id==='midori';
-    $('#bbResultLine').textContent=isMidori?line:selected.displayName;
+    $('#bbResultLine').textContent=(data.dialogue[selected.id]??data.dialogue.midori).rank[rank];
     $('#bbResultBurger').src=asset(burger+'.webp');
     const stats={SCORE:point(run.score),ACCURACY:(accuracy*100).toFixed(1)+'%','MAX COMBO':run.maxCombo,...run.counts,'HIGH SCORE':point(record.score)};
     const list=$('#bbResultStats');
