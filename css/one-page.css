@@ -41,8 +41,9 @@ main {
 .hero-wordmark {
   position: absolute;
   z-index: 4;
-  inset-inline-end: clamp(18px, 5vw, 100px);
-  inset-block-end: clamp(68px, 14svh, 165px);
+  inset-inline-start: clamp(18px, 5vw, 100px);
+  inset-block-start: 50%;
+  translate: 0 -50%;
   color: #edf5e8;
   font: 900 clamp(46px, 8vw, 150px)/.94 Arial, Helvetica, sans-serif;
   letter-spacing: -.095em;
