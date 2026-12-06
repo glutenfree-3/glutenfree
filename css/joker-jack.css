@@ -112,14 +112,26 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 .jack-comment-copy p { margin: 0; }
 .jack-comment-copy p + p { margin-block-start: .35em; }
 .jack-comment[data-joker-featured] {
+  --featured-inset: clamp(13px, 2vw, 18px);
+  position: relative;
+  padding: var(--featured-inset);
   background: radial-gradient(ellipse at top right,#236255,transparent 64%),#0b1e1a;
 }
+.jack-comment[data-joker-featured] .jack-comment-byline { padding-inline-end: 7rem; }
+.jack-comment[data-joker-featured] .jack-comment-copy {
+  padding: 0 .5rem .25em 0;
+  font-size: clamp(.9375rem, .88rem + .15vw, 1rem);
+  line-height: 1.55;
+  line-break: strict;
+}
+.jack-comment[data-joker-featured] .jack-comment-copy p + p { margin-block-start: .24em; }
 .jack-comment[data-joker-featured]::after {
-  display: table;
-  margin: .6em 0 0 auto;
+  position: absolute;
+  inset: calc(var(--featured-inset) + 2px) var(--featured-inset) auto auto;
   color: #86ebda;
   content: "★ HIIRO / NO. 1";
-  font: 800 .85rem ui-monospace,monospace;
+  font: 800 .75rem ui-monospace,monospace;
+  pointer-events: none;
   rotate: -5deg;
 }
 @media (min-width: 901px) {
