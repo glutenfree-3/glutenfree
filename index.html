@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=slim-mobile-nav">
-<link rel="stylesheet" href="css/character-wheel.css?v=quote-speaker">
+<link rel="stylesheet" href="css/character-wheel.css?v=slim-quote">
 <link rel="stylesheet" href="css/world.css?v=slim-mobile-nav">
 <link rel="stylesheet" href="css/media-arcade.css?v=character-collections">
-<link rel="stylesheet" href="css/movie-inventory.css?v=movie-collapse">
+<link rel="stylesheet" href="css/movie-inventory.css?v=inline-extras">
 <link rel="stylesheet" href="css/audio-archive.css?v=visualizer-modes">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
 <link rel="stylesheet" href="css/one-page.css?v=section-boundaries">
@@ -308,9 +308,13 @@
             <button class="movie-close" id="movieClose" type="button" hidden>× 閉じる</button>
             <button class="movie-close" id="movieExpand" type="button" aria-controls="moviePreview" hidden>⤢ 拡大</button>
             <a class="movie-source" id="movieSource" target="_blank" rel="noopener noreferrer">YouTubeで見る ↗</a>
-            <a class="movie-source" id="movieExtrasLink" lang="en">MOVIE EXTRAS ↗</a>
           </div>
           <p class="movie-feedback" id="movieFeedback" role="status" hidden></p>
+          <details class="movie-extras-panel" id="movieExtras" hidden>
+            <summary lang="en">MOVIE EXTRAS</summary>
+            <p class="movie-feedback" id="movieExtrasStatus" role="status"></p>
+            <div class="movie-extras-artwork" id="movieExtrasArtwork"></div>
+          </details>
         </div>
       </section>
     </div>
@@ -404,7 +408,7 @@
 <script src="js/audio-archive.js?v=line-mirror"></script>
 <script src="js/archive-lyric-timing.js?v=1"></script>
 <script src="js/character-status.js?v=radar-only"></script>
-<script src="js/movie-inventory.js?v=movie-extras"></script>
+<script src="js/movie-inventory.js?v=inline-extras"></script>
 <script src="js/part-01.js?v=quote-speaker"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
