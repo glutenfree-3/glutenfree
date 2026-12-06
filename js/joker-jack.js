@@ -303,6 +303,11 @@
     mode=true;
     phase='active';
     root.dataset.siteMode='joker';
+    characterColorInputs='';
+    if(characterSection.classList.contains('character-ui-inverted')){
+      characterSection.classList.remove('character-ui-inverted');
+      restored.push(()=>characterSection.classList.add('character-ui-inverted'));
+    }
     root.style.setProperty('--jack-accent',config.palette);
     root.style.setProperty('--jack-cursor','url("'+new URL(config.cursor,document.baseURI).href+'")');
     root.style.setProperty('--jack-paw','url("'+new URL(config.paw,document.baseURI).href+'")');
@@ -313,6 +318,7 @@
     renderHero();
     hero.hidden=false;
     admin.hidden=false;
+    updateCharacterPose();
     updateCharacterIntro();
     audioArchive.setAccentOverride(config.palette);
     overlay.close();
@@ -432,6 +438,8 @@
       hero.hidden=true;
       hero.replaceChildren();
       admin.hidden=true;
+      characterColorInputs='';
+      updateCharacterPose();
       updateCharacterIntro();
       audioArchive.setAccentOverride();
       endTemporaryBgm();

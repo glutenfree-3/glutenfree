@@ -1362,11 +1362,14 @@ const characterSlots=characters.map(({name},index)=>{
 
 function updateCharacterPose(){
   const actionEnabled=characterPoseToggle.getAttribute('aria-pressed')==='true';
-  const isSecondPalette=characterScreen.closest('.charpage').classList.contains('character-ui-inverted');
+  const isJoker=document.body.dataset.siteMode==='joker';
+  const isSecondPalette=characterSection.classList.contains('character-ui-inverted');
+  const pose=actionEnabled?'action':'standing';
   characterSlots.forEach(({button,image,standingSrc,assetName})=>{
     let source=standingSrc;
-    if(isSecondPalette){
-      const pose=actionEnabled?'action':'standing';
+    if(isJoker){
+      source=jokerJackData.characterPoses+pose+'/'+assetName+'.webp';
+    }else if(isSecondPalette){
       source='images/characters/2p/'+pose+'/'+assetName+'.webp';
     }else if(actionEnabled){
       source='images/characters/action/'+assetName+'.webp';
@@ -1488,6 +1491,10 @@ let characterColorInputs='';
 let lastCharacterColorInput=0;
 
 function recordCharacterDirection(direction){
+  if(document.body.dataset.siteMode==='joker'){
+    characterColorInputs='';
+    return;
+  }
   const now=performance.now();
   if(now-lastCharacterColorInput>1600)characterColorInputs='';
   lastCharacterColorInput=now;
