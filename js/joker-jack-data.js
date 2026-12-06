@@ -12,7 +12,8 @@ const jokerJackData = {
   logoImage: null,
   wordmark: 'hiiro',
   palette: '#35c9b5',
-  bgmTrack: null, // Optional title registered with the existing site player.
+  durationMs: 120000,
+  theme: {title:'わての天下', src:'audio/joker-jack/wate-no-tenka.m4a'},
   voices: {enter: null, recovery: [null, null, null, null]},
   sounds: {
     enter: {src:null, notes:[196,233,180,392,523,784], spacing:.053, tail:.17, gain:.12, waveform:'square'},

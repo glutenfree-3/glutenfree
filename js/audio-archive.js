@@ -36,6 +36,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   let activeIndex = -1;
   let trackAccent;
   let themedAccent;
+  let temporaryTrack;
   let active = false;
   let softwareVolume;
   let live = false;
@@ -332,7 +333,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   }
 
   function drawIdleSignal() {
-    if (root.hidden || activeIndex < 0) return;
+    if (root.hidden || (activeIndex < 0 && !temporaryTrack)) return;
     drawWave();
     drawSpectrum(spectrum, 32);
     drawSpectrum(fileSpectrum, 11);
@@ -399,9 +400,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
     setPlaying(!audio.paused && !audio.ended && !audio.error);
     if (!live) drawIdleSignal();
   }
-  function select(index) {
+  function select(index, override) {
     activeIndex = index;
-    const track = tracks[index];
+    const track = override || tracks[index];
     refreshAccent();
     const hasLyricsView = typeof track.lyrics === 'string';
     if (!hasLyricsView && (views.contains(document.activeElement) || lyricsPanel.contains(document.activeElement))) {
@@ -419,7 +420,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
       signalPanel.removeAttribute('tabindex');
     }
     setLyrics(track);
-    const id = 'TRK_' + String(index + 1).padStart(3, '0');
+    const id = override ? 'JOKER TIME' : 'TRK_' + String(index + 1).padStart(3, '0');
     root.querySelectorAll('.archive-track-id').forEach(node => { node.textContent = id; });
     const parts = track.title.match(/^(\d{3})\s+(.+)$/);
     title.replaceChildren();
@@ -442,9 +443,18 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
       if (index === rowIndex) row.setAttribute('aria-current', 'true');
       else row.removeAttribute('aria-current');
     });
-    rows[index].append(fileSpectrum);
+    if (override) fileSpectrum.remove();
+    else rows[index].append(fileSpectrum);
     showView(lyricsPanel.hidden ? signalTab : lyricsTab);
     updateTime();
+  }
+
+  function setTemporaryTrack(track) {
+    temporaryTrack=track;
+    const locked=Boolean(track);
+    for(const control of [element('archivePrevious'),element('archiveNext'),repeat,shuffle,...rows])control.disabled=locked;
+    repeat.setAttribute('aria-pressed',String(audio.loop));
+    if(locked)select(-1,track);
   }
 
   function setLyrics(track) {
@@ -516,5 +526,5 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
   updateVolume();
-  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }
