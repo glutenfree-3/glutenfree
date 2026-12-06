@@ -620,7 +620,7 @@ function unlock(event){
     if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack'))return;
+  if(activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal'))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
   playTrack();
 }

@@ -209,6 +209,11 @@ main {
   background-color: #0c0e0d;
 }
 
+#characters.character-ui-inverted > .section-heading,
+#characters.character-ui-inverted::before {
+  filter: invert(1);
+}
+
 #pagePanel #characters #charactersHeading {
   color: color-mix(in srgb, var(--heading-accent) 65%, #edf2e9);
 }
