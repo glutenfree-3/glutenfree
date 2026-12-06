@@ -23,7 +23,7 @@ Images and music are original supplied assets; do not redistribute without permi
 
 ### BURGER BEAT の素材と仮譜面
 
-AUDIO ARCHIVEで「GHOST PROTOCOL」を再生し、6.5〜7.5秒に手動で一時停止すると起動します。一度起動したブラウザには専用ランチャーと成績を保存します。
+AUDIO ARCHIVEで「GHOST PROTOCOL」を再生し、6.5秒以上、8秒未満で手動で一時停止すると起動します。一度起動したブラウザには専用ランチャーと成績を保存します。
 
 - `data/burger-beat-chart.json` の `start` / `end` は曲の秒位置です。ノーツと歌詞演出の `time` は区間開始からの相対秒で、`lane` は左・下・上・右の順に0〜3です。
 - 最初のサビの譜面は、音源の低域・中域・高域の立ち上がりを測って調整しています。叩く場所は主拍を中心に、一部の裏拍とサビの決めに絞っています。

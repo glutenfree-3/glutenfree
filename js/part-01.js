@@ -544,9 +544,8 @@ const audioArchive=createAudioArchive({
   }
 });
 
-for(const [control,headerControl] of [['archivePrevious','prevTrack'],['soundTestPlay','musicBtn']]){
-  document.getElementById(control).addEventListener('click',()=>document.getElementById(headerControl).click());
-}
+document.getElementById('archivePrevious').addEventListener('click',()=>document.getElementById('prevTrack').click());
+document.getElementById('soundTestPlay').addEventListener('click',event=>toggleMusic(event.currentTarget));
 document.getElementById('archiveNext').addEventListener('click',()=>playRelativeTrack(1,audioArchive.shuffled()));
 
 function initialTrack(){
@@ -714,17 +713,19 @@ function unlock(event){
   playTrack();
 }
 
-musicBtn.addEventListener('click',()=>{
+function toggleMusic(control){
   activated=true;
   if(bgm.paused || bgm.ended){
     playInterfaceSound('on');
     playTrack();
   }else{
+    const detail={control,src:bgm.currentSrc,time:bgm.currentTime};
     playInterfaceSound('off');
     bgm.pause();
-    document.dispatchEvent(new Event('site:manual-music-pause'));
+    document.dispatchEvent(new CustomEvent('site:manual-music-pause',{detail}));
   }
-});
+}
+musicBtn.addEventListener('click',event=>toggleMusic(event.currentTarget));
 for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
   document.getElementById(id).addEventListener('click',()=>playRelativeTrack(offset));
 }
