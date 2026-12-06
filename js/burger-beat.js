@@ -260,8 +260,11 @@
     $('.bb-record strong').textContent=point(getRecords().score||0);
     $('.bb-character').focus();
   }
-  function open(unlocking){
-    if(dialog.open||document.querySelector('dialog[open]')||temporaryBgm||movieAudioState||activeSection!=='music')return;
+  function isInArchive(control){
+    return Boolean(control?.closest('#music')||activeSection==='music');
+  }
+  function open(unlocking,control){
+    if(!isInArchive(control)||dialog.open||document.querySelector('dialog[open]')||temporaryBgm||movieAudioState)return;
     if(document.querySelector('#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])'))return;
     previousFocus=document.activeElement;
     saved={index:currentTrack,time:bgm.currentTime,playing:!bgm.paused&&!bgm.ended};
@@ -651,9 +654,11 @@
   };
   trackVolume.addEventListener('input',syncVolume);
   bgm.addEventListener('volumechange',syncVolume);
-  launch.addEventListener('click',()=>open(false));
-  document.addEventListener('site:manual-music-pause',()=>{
-    if(!temporaryBgm && activeSection==='music' && bgm.currentSrc===absTrack && bgm.currentTime>=6.5&&bgm.currentTime<=7.5)open(true);
+  launch.addEventListener('click',()=>open(false,launch));
+  document.addEventListener('site:manual-music-pause',({detail})=>{
+    if(!detail||detail.src!==absTrack)return;
+    // The archive truncates seconds, so accept every moment it displays 0:07.
+    if(detail.time>=6.5&&detail.time<8)open(true,detail.control);
   });
   window.burgerBeat={isOpen:()=>Boolean(saved)};
 })();
