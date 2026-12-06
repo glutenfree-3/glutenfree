@@ -594,6 +594,11 @@ async function sceneTransition(hash){
 const pageTabs=[...document.querySelectorAll('.page-tabs a')];
 const siteHeader=document.querySelector('.site-header');
 const pageSections=pageTabs.map(link=>document.getElementById(link.hash.slice(1)));
+const worldIndex=document.querySelector('.world-index');
+const worldLinks=[...worldIndex.querySelectorAll('a')];
+const worldChapters=worldLinks.map(link=>document.getElementById(link.hash.slice(1)));
+const mobileWorldIndex=matchMedia('(max-width: 760px)');
+let worldJump;
 const moviesArcade=document.getElementById('moviesArcade');
 const galleryArcade=document.getElementById('galleryArcade');
 const galleryReel=galleryArcade.querySelector('.gallery-reel');
@@ -601,6 +606,8 @@ const galleryReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const galleryArtwork=document.getElementById('galleryArtwork');
 const galleryCaption=document.getElementById('galleryCaption');
 const galleryChannels=document.getElementById('galleryChannels');
+const galleryCharacter=document.getElementById('galleryCharacter');
+const galleryEmpty=document.getElementById('galleryEmpty');
 const galleryNeighbors=[
   [document.getElementById('galleryPrevious'),-1],
   [document.getElementById('galleryNext'),1]
@@ -611,7 +618,9 @@ let galleryCoastTimer;
 let suppressGalleryClick=false;
 const galleryVisuals=[];
 const galleryButtons=[];
+const galleryUploads=[];
 let galleryUploadRequest;
+let galleryRenderedCharacter;
 
 function appendGalleryArtwork(artwork){
   const {src,name,code}=artwork;
@@ -635,7 +644,28 @@ function appendGalleryArtwork(artwork){
   galleryButtons.push(button);
 }
 
-visuals.forEach(appendGalleryArtwork);
+function renderCharacterGallery(){
+  const character=characters[characterSelected];
+  const key=character.name.toLowerCase();
+  const nextIndex=galleryRenderedCharacter===key?galleryIndex:0;
+  galleryRenderedCharacter=key;
+  clearTimeout(galleryCoastTimer);
+  galleryCharacter.value=key;
+  galleryVisuals.length=0;
+  galleryButtons.length=0;
+  galleryChannels.replaceChildren();
+  if(key==='midori')visuals.forEach(appendGalleryArtwork);
+  for(const {src,name} of galleryUploads.filter(artwork=>artwork.character===key)){
+    appendGalleryArtwork({src,name,code:String(galleryVisuals.length+1).padStart(2,'0')});
+  }
+  const hasArt=galleryVisuals.length>0;
+  galleryReel.hidden=galleryChannels.hidden=!hasArt;
+  galleryEmpty.hidden=hasArt;
+  galleryReel.toggleAttribute('data-single',galleryVisuals.length===1);
+  for(const [button] of galleryNeighbors)button.disabled=galleryVisuals.length<2;
+  if(hasArt)showGalleryArtwork(nextIndex);
+  else galleryEmpty.textContent=character.displayName+'のイラストは準備中です。';
+}
 
 function loadGalleryUploads(){
   if(galleryUploadRequest)return;
@@ -643,11 +673,11 @@ function loadGalleryUploads(){
     if(!response.ok)throw new Error('Gallery index unavailable');
     return response.json();
   }).then(artworks=>{
-    for(const {src,name} of artworks){
+    for(const {src,name,character='midori'} of artworks){
       if(typeof name!=='string' || typeof src!=='string' || !/^images\/gallery-uploads\/[^/?#]+\.png$/.test(src))continue;
-      appendGalleryArtwork({src,name,code:String(galleryVisuals.length+1).padStart(2,'0')});
+      galleryUploads.push({src,name,character});
     }
-    if(!galleryArcade.hidden)showGalleryArtwork(galleryIndex);
+    if(!galleryArcade.hidden)renderCharacterGallery();
   }).catch(()=>{
     galleryUploadRequest=undefined;
   });
@@ -655,6 +685,7 @@ function loadGalleryUploads(){
 
 function showGalleryArtwork(index){
   const count=galleryVisuals.length;
+  if(!count)return;
   galleryIndex=((index%count)+count)%count;
   const {src,name,code}=galleryVisuals[galleryIndex];
   galleryArtwork.src=src;
@@ -678,20 +709,21 @@ for(const [button,offset] of galleryNeighbors){
 }
 
 function selectGalleryNeighbor(offset){
+  if(galleryVisuals.length<2)return;
   clearTimeout(galleryCoastTimer);
   showGalleryArtwork(galleryIndex+offset);
   retroClick();
 }
 
 galleryArcade.addEventListener('keydown',event=>{
-  if(event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+  if(event.target===galleryCharacter || event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
   event.stopPropagation();
   selectGalleryNeighbor(event.key==='ArrowLeft'?-1:1);
 });
 
 galleryReel.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary || event.button!==0)return;
+  if(galleryVisuals.length<2 || !event.isPrimary || event.button!==0)return;
   clearTimeout(galleryCoastTimer);
   suppressGalleryClick=false;
   galleryDrag={
@@ -789,7 +821,8 @@ galleryReel.addEventListener('click',event=>{
 },true);
 
 document.getElementById('galleryEnlarge').addEventListener('click',()=>{
-  gfOpenArt(galleryVisuals[galleryIndex].src);
+  const artwork=galleryVisuals[galleryIndex];
+  if(artwork)gfOpenArt(artwork.src);
 });
 function navigate(hash){
   if(location.hash!==hash)history.pushState(history.state,'',hash);
@@ -821,10 +854,29 @@ function updateSection(){
     if(link.hash==='#'+section)link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   }
+  if(section==='world')updateWorldIndex(line);
+}
+
+function updateWorldIndex(headerLine){
+  if(worldJump && Math.abs(scrollY-worldJump.scroll)>2)worldJump=undefined;
+  const readingLine=headerLine+(mobileWorldIndex.matches?worldIndex.offsetHeight:0);
+  const atPageEnd=scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+  const reached=worldChapters.findLast(chapter=>chapter.getBoundingClientRect().top<=readingLine);
+  const chapter=worldJump?.chapter || (atPageEnd?worldChapters.at(-1):reached || worldChapters[0]);
+  const link=worldLinks[worldChapters.indexOf(chapter)];
+  if(link.getAttribute('aria-current')==='location')return;
+  worldIndex.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  link.setAttribute('aria-current','location');
+  if(!mobileWorldIndex.matches)return;
+  const bounds=worldIndex.getBoundingClientRect();
+  const selected=link.getBoundingClientRect();
+  if(selected.left<bounds.left)worldIndex.scrollLeft+=selected.left-bounds.left;
+  else if(selected.right>bounds.right)worldIndex.scrollLeft+=selected.right-bounds.right;
 }
 
 function route(){
   const hash=location.hash.slice(1);
+  worldJump=undefined;
   if(movieInventory.isExpanded())movieInventory.close();
   const galleryRoute=hash==='gallery' || hash==='characters-gallery';
   const removedChapter=hash==='world-divinity' || hash==='world-their-days';
@@ -843,6 +895,7 @@ function route(){
   if(target){
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start',behavior:'instant'});
+    if(worldChapters.includes(target))worldJump={chapter:target,scroll:scrollY};
   }
   updateSection();
 }
@@ -970,8 +1023,10 @@ function activateCharacterDetailTab(index,interactive=true){
   });
   const showGallery=index===characterGalleryTabIndex;
   characterWheel.hidden=showGallery;
-  if(showGallery)loadGalleryUploads();
-  if(showGallery && !galleryArtwork.hasAttribute('src'))showGalleryArtwork(galleryIndex);
+  if(showGallery){
+    renderCharacterGallery();
+    loadGalleryUploads();
+  }
   if(!showGallery)clearTimeout(galleryCoastTimer);
   if(interactive){
     if(showGallery || location.hash==='#characters-gallery'){
@@ -994,8 +1049,6 @@ characterDetailTabs.forEach((tab,index)=>{
     characterDetailTabs[destination].focus();
   });
 });
-route();
-if(activeSection!=='media')playTrack();
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let characterSelected=0;
 let wheelTurn=0;
@@ -1125,6 +1178,7 @@ function selectCharacter(offset){
     ],{duration:260,easing:'ease-out'});
   }
   updateCharacterIntro();
+  if(!galleryArcade.hidden)renderCharacterGallery();
   characterSlots.forEach(({button},index)=>{
     if(index===destination)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
@@ -1215,10 +1269,23 @@ function updateCharacterTheme(){
 }
 
 characterSlots[0].button.setAttribute('aria-current','true');
+for(const character of characters){
+  const option=document.createElement('option');
+  option.value=character.name.toLowerCase();
+  option.textContent=character.displayName;
+  galleryCharacter.append(option);
+}
+galleryCharacter.addEventListener('change',()=>{
+  const target=characters.findIndex(character=>character.name.toLowerCase()===galleryCharacter.value);
+  if(target>=0)selectCharacter(target-characterSelected);
+  retroClick();
+});
 updateCharacterPose();
 updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
+route();
+if(activeSection!=='media')playTrack();
 window.addEventListener('keydown',event=>{
   if(activeSection!=='characters' || !galleryArcade.hidden ||
      document.querySelector('dialog:modal') || welcomeOverlays.some(overlay=>!overlay.hidden) ||

@@ -1,0 +1,40 @@
+@font-face {
+  font-family: Oxanium;
+  src: url("../fonts/oxanium-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root { color-scheme: dark; --lime: #c8ff46; --rule: #465637; color: #edf4e8; font-family: system-ui, sans-serif; background: #090e0b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 75% 0%, #23371b, transparent 53%),
+    linear-gradient(90deg, #c8ff4609 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(#c8ff4609 1px, transparent 1px) 0 0 / 32px 32px;
+  min-height: 100svh;
+}
+main { width: min(100%, 1340px); padding: clamp(18px, 5vw, 74px); margin-inline: auto; }
+a { color: var(--lime); text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.extras-heading { padding: 10px 0 clamp(14px, 3vw, 28px); border-block: 1px solid var(--rule); border-top: 2px solid var(--lime); }
+.extras-heading a { font: 600 .84rem Oxanium, system-ui, sans-serif; }
+h1 { margin: clamp(13px, 2.5vw, 25px) 0 0; color: var(--lime); font: italic 800 clamp(2rem, 7.5vw, 5.4rem)/1 Oxanium, system-ui, sans-serif; letter-spacing: -.04em; }
+.extras-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 16px; }
+.extras-nav a {
+  padding: 9px 14px;
+  color: #e3eddd;
+  background: #151f13;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.extras-nav a:is(:hover,[aria-current]) { color: var(--lime); border-color: var(--lime); background: #23341a; }
+.extras-collection { padding: clamp(14px, 3.5vw, 33px); background: #0a100c; border-block-start: 1px solid var(--rule); }
+h2 { margin: 0 0 12px; font: 800 clamp(1.35rem, 3.2vw, 2.65rem)/1.1 Oxanium, system-ui, sans-serif; overflow-wrap: anywhere; }
+p { color: #c7d3c1; }
+.extras-artwork { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.extras-artwork figure { min-width: 0; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.extras-artwork img { display: block; width: 100%; max-height: min(72svh, 690px); object-fit: contain; background: #050805; }
+.extras-artwork figcaption { padding-top: 8px; color: #dce9d6; overflow-wrap: anywhere; }

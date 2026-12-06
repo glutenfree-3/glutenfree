@@ -8,8 +8,11 @@ layout: null
   {%- if artwork.extname == '.png' -%}
     {%- assign folder = artwork.path | remove: artwork.name -%}
     {%- if folder == '/images/gallery-uploads/' or folder == 'images/gallery-uploads/' -%}
+      {%- assign fields = artwork.basename | split: '--' -%}
+      {%- assign character = 'midori' -%}
+      {%- if fields.size >= 3 -%}{%- assign character = fields | first -%}{%- endif -%}
       {{ separator }}
-      {"src":{{ artwork.name | prepend: 'images/gallery-uploads/' | uri_escape | jsonify }},"name":{{ artwork.basename | split: '--' | last | jsonify }}}
+      {"src":{{ artwork.name | prepend: 'images/gallery-uploads/' | uri_escape | jsonify }},"name":{{ fields | last | jsonify }},"character":{{ character | jsonify }}}
       {%- assign separator = ',' -%}
     {%- endif -%}
   {%- endif -%}

@@ -93,14 +93,34 @@ main {
 
 .page-section {
   position: relative;
-  padding: clamp(14px, 2vw, 28px) var(--site-gutter) clamp(24px, 4vw, 56px);
-  border-block-end: 1px solid #8eac643d;
+  padding: clamp(18px, 2.5vw, 36px) var(--site-gutter) clamp(28px, 4vw, 62px);
   scroll-margin-top: var(--header-height);
+}
+
+.page-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #c8ff46 0 clamp(30px, 6vw, 96px), #63774a 0 19%, #32452d 19%);
+  pointer-events: none;
 }
 
 #characters {
   min-height: calc(100svh - var(--header-height));
-  padding-block: 12px 20px;
+}
+
+.character-section-heading {
+  max-width: 1800px;
+  margin: 0 auto clamp(12px, 1.5vw, 24px);
+  padding: 0 0 9px;
+  border-block-end: 1px solid #52683d;
+}
+
+#pagePanel #charactersHeading {
+  margin: 0;
+  color: #c8ff46;
+  font: italic 800 clamp(1.2rem, 2.3vw, 2rem)/1.08 Oxanium, system-ui, sans-serif;
 }
 
 #characters:focus, .page-section:focus, #home:focus {
@@ -109,4 +129,6 @@ main {
 
 #media #moviesArcade {
   scroll-margin-top: var(--header-height);
+  margin-block-start: clamp(34px, 6vw, 82px);
+  border-block-start: 2px solid #91d31f;
 }
