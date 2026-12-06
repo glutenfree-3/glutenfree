@@ -83,7 +83,7 @@
         </div>
       </section>
       <section class="bb-screen bb-results" data-bb-screen="results" hidden>
-        <div class="bb-results-art"><img id="bbResultBurger" alt="完成したバーガー"><img id="bbResultFace" alt=""></div>
+        <div class="bb-results-art"><img id="bbResultBurger" alt="完成したバーガー"></div>
         <div>
           <p class="bb-kicker">ORDER COMPLETE!</p>
           <h2><span id="bbRank"></span> <span id="bbResultTitle"></span></h2>
@@ -614,13 +614,12 @@
     const record={score:Math.max(run.score,old.score||0),combo:Math.max(run.maxCombo,old.combo||0),
       rank:ranks.indexOf(old.rank)>ranks.indexOf(rank)?old.rank:rank};
     storage.set(recordsKey,JSON.stringify(record));
-    const [label,line,face,burger]=data.results[rank];
+    const [label,line,burger]=data.results[rank];
     $('#bbRank').textContent=rank;
     $('#bbResultTitle').textContent=label;
     const isMidori=selected.id==='midori';
     $('#bbResultLine').textContent=isMidori?line:selected.displayName;
     $('#bbResultBurger').src=asset(burger+'.webp');
-    $('#bbResultFace').src=characterPortrait(selected.id,face);
     const stats={SCORE:point(run.score),ACCURACY:(accuracy*100).toFixed(1)+'%','MAX COMBO':run.maxCombo,...run.counts,'HIGH SCORE':point(record.score)};
     const list=$('#bbResultStats');
     list.replaceChildren();
