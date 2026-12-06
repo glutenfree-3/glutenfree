@@ -263,6 +263,40 @@
   padding: 18px clamp(12px, 2vw, 34px);
 }
 
+.character-gallery-illustration {
+  inline-size: min(100%, 520px);
+  block-size: clamp(170px, 26vw, 350px);
+  margin: clamp(13px, 2vw, 28px) auto 0;
+}
+
+.character-gallery-illustration[hidden] { display: none; }
+
+.character-gallery-illustration img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .character-gallery-illustration {
+    inline-size: min(100%, 380px);
+    block-size: clamp(145px, 47vw, 250px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .character-gallery-illustration img {
+    animation: character-gallery-float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes character-gallery-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
 #characterRosterPosition {
   display: flex;
   align-items: center;
