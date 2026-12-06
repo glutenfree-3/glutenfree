@@ -1,4 +1,4 @@
-#media.media-page {
+#music.music-page {
   background: #080a09;
 }
 
@@ -6,7 +6,6 @@
   --media-accent: #c4ff00;
   --archive-dim: #99a391;
   --archive-rule: #afcc693d;
-  --archive-hatch: repeating-linear-gradient(128deg, #c4ff0052 0 6px, transparent 6px 12px);
   --archive-gap: clamp(7px, .7vw, 11px);
   position: relative;
   isolation: isolate;
@@ -30,33 +29,6 @@
   mask-image: linear-gradient(125deg, #0008, transparent 18% 78%, #0009);
 }
 
-.archive-header {
-  position: relative;
-  display: grid;
-  gap: 3px;
-  padding: 4px 0 clamp(7px, .85vw, 13px) clamp(12px, 2vw, 24px);
-  border-bottom: 1px solid var(--archive-rule);
-  background: linear-gradient(100deg, #101510, transparent 73%);
-}
-
-.archive-header::before {
-  position: absolute;
-  inset: 4px auto 10px 0;
-  width: 5px;
-  content: "";
-  background: linear-gradient(var(--media-accent) 42%, transparent 42% 52%, #779a24 52%);
-}
-
-.archive-header::after {
-  position: absolute;
-  inset: auto 0 0 auto;
-  width: min(34%, 345px);
-  height: clamp(12px, 2.5vw, 30px);
-  content: "";
-  background: var(--archive-hatch);
-  mask-image: linear-gradient(90deg, transparent, #000 70%);
-}
-
 .archive-kicker,
 .archive-subtitle,
 .archive-track-id {
@@ -68,25 +40,6 @@
 .archive-kicker { color: #c1cbbb; }
 .archive-subtitle { color: #b9dc68; }
 .archive-track-id { color: var(--archive-dim); }
-
-#pagePanel #musicHeading {
-  position: relative;
-  width: fit-content;
-  color: #edf2e9;
-  font-size: clamp(2.15rem, 6.55vw, 6.55rem);
-  letter-spacing: -.055em;
-  text-shadow: none;
-}
-
-#musicHeading::after {
-  position: absolute;
-  inset: 0;
-  content: attr(data-title);
-  color: #111910;
-  transform: translateX(2px);
-  clip-path: polygon(0 25%, 100% 25%, 100% 28%, 0 28%, 0 60%, 100% 60%, 100% 63%, 0 63%);
-  pointer-events: none;
-}
 
 .archive-system {
   display: flex;

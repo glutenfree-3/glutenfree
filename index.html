@@ -8,14 +8,14 @@
 <link rel="stylesheet" href="css/part-02.css?v=slim-mobile-nav">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
-<link rel="stylesheet" href="css/site-layout.css?v=slim-mobile-nav">
+<link rel="stylesheet" href="css/site-layout.css?v=section-headings">
 <link rel="stylesheet" href="css/character-wheel.css?v=slim-quote">
-<link rel="stylesheet" href="css/world.css?v=slim-mobile-nav">
-<link rel="stylesheet" href="css/media-arcade.css?v=character-collections">
-<link rel="stylesheet" href="css/movie-inventory.css?v=inline-extras">
-<link rel="stylesheet" href="css/audio-archive.css?v=visualizer-modes">
+<link rel="stylesheet" href="css/world.css?v=section-headings">
+<link rel="stylesheet" href="css/media-arcade.css?v=section-headings">
+<link rel="stylesheet" href="css/movie-inventory.css?v=section-headings">
+<link rel="stylesheet" href="css/audio-archive.css?v=section-headings">
 <link rel="stylesheet" href="css/secret-select.css?v=sticker-collage">
-<link rel="stylesheet" href="css/one-page.css?v=section-boundaries">
+<link rel="stylesheet" href="css/one-page.css?v=section-headings">
 </head>
 <body>
 <div class="character-color-boxes" id="characterColorBoxes" role="group" aria-label="キャラクターのテーマカラー"></div>
@@ -46,7 +46,8 @@
   <nav class="page-tabs" aria-label="ページ切り替え">
     <a href="#home"><span>HOME</span></a>
     <a href="#characters"><span>CHARACTERS</span></a>
-    <a href="#media"><span>MEDIA</span></a>
+    <a href="#music"><span>MUSIC</span></a>
+    <a href="#movies"><span>MOVIE</span></a>
     <a href="#world"><span>WORLD</span></a>
   </nav>
 </header>
@@ -74,8 +75,8 @@
 </section>
 <div class="pagepanel" id="pagePanel">
 <section id="characters" class="page-section charpage" aria-labelledby="charactersHeading" tabindex="-1">
-  <header class="character-section-heading">
-    <h2 id="charactersHeading" lang="en">CHARACTERS</h2>
+  <header class="section-heading">
+    <h2 id="charactersHeading" class="section-display-title" lang="en" data-title="CHARACTERS">CHARACTERS</h2>
   </header>
   <div id="character">
     <div class="character-connector" aria-hidden="true"><span></span></div>
@@ -197,11 +198,11 @@
     </section>
   </div>
 </section>
-<section id="media" class="page-section media-page" aria-label="MEDIA" tabindex="-1">
+<section id="music" class="page-section music-page" aria-labelledby="musicHeading" tabindex="-1">
   <section class="media-arcade music-arcade" id="musicArcade" aria-labelledby="musicHeading">
-    <header class="archive-header">
+    <header class="section-heading">
       <p class="archive-kicker" lang="en">// EXORCISM UNIT DATABASE</p>
-      <h2 id="musicHeading" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
+      <h2 id="musicHeading" class="section-display-title" lang="en" data-title="AUDIO ARCHIVE">AUDIO ARCHIVE</h2>
       <p class="archive-subtitle" lang="en">// FORBIDDEN AUDIO ARCHIVE</p>
       <span class="archive-system" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </header>
@@ -266,11 +267,13 @@
       </div>
     </div>
   </section>
-  <section class="movie-inventory" id="moviesArcade" tabindex="-1" aria-labelledby="moviesHeading">
-    <header class="movie-inventory-header">
-      <h2 id="moviesHeading" lang="en">MOVIE INVENTORY</h2>
-      <output id="movieInventoryCount" lang="en" aria-label="解放済み動画数 / 登録動画数"></output>
-    </header>
+</section>
+<section id="movies" class="page-section movie-page" aria-labelledby="moviesHeading" tabindex="-1">
+  <header class="section-heading">
+    <h2 id="moviesHeading" class="section-display-title" lang="en" data-title="MOVIE INVENTORY">MOVIE INVENTORY</h2>
+    <output id="movieInventoryCount" lang="en" aria-label="解放済み動画数 / 登録動画数"></output>
+  </header>
+  <section class="movie-inventory" id="moviesArcade" aria-label="動画アイテム">
     <p id="movieInventoryStatus" role="status">動画を読み込み中…</p>
     <div class="movie-inventory-layout">
       <div class="movie-slots" id="movieSlots" role="group" aria-label="動画アイテム"></div>
@@ -320,7 +323,10 @@
     </div>
   </section>
 </section>
-<section id="world" class="page-section world-page" aria-label="WORLD" tabindex="-1">
+<section id="world" class="page-section world-page" aria-labelledby="worldHeading" tabindex="-1">
+  <header class="section-heading">
+    <h2 id="worldHeading" class="section-display-title" lang="en" data-title="WORLD">WORLD</h2>
+  </header>
   <section id="worldArchive" aria-label="世界観">
     <nav class="world-index" aria-label="世界観の目次">
       <a href="#world-world" lang="en" aria-current="location">WORLD</a>
@@ -331,8 +337,7 @@
       <article class="world-chapter" id="world-world" aria-labelledby="world-heading-world" tabindex="-1">
         <img class="world-backdrop" src="images/world-after-rain.webp" alt="雨上がりの路地。濡れた路面の反射に、黒い煙のような影が浮かぶ。">
         <header class="world-title">
-          <h2 id="world-heading-world" lang="en">WORLD</h2>
-          <p class="world-subtitle">世界観</p>
+          <h3 id="world-heading-world" class="world-subtitle">世界観</h3>
         </header>
         <div class="world-log">
           <p class="world-lead">日常の裏側に、もうひとつの世界がある。</p>
@@ -346,7 +351,7 @@
       <article class="world-chapter" id="world-exorcer" aria-labelledby="world-heading-exorcer" tabindex="-1">
         <img class="world-backdrop" src="images/world-exorcer-placeholder.webp" alt="" loading="lazy">
         <header class="world-title">
-          <h2 id="world-heading-exorcer" lang="en">EXCER</h2>
+          <h3 id="world-heading-exorcer" lang="en">EXCER</h3>
           <p class="world-subtitle">異祓士（いふつし）</p>
         </header>
         <div class="world-log">
@@ -359,7 +364,7 @@
       <article class="world-chapter" id="world-anomaly" aria-labelledby="world-heading-anomaly" tabindex="-1">
         <img class="world-backdrop" src="images/world-anomary.webp?v=lime" alt="黄緑の煙の中に、光る目を持つ影が浮かぶ。" loading="lazy">
         <header class="world-title">
-          <h2 id="world-heading-anomaly" lang="en">ANOMARY</h2>
+          <h3 id="world-heading-anomaly" lang="en">ANOMARY</h3>
           <p class="world-subtitle">ならざるもの</p>
         </header>
         <div class="world-log">
@@ -409,7 +414,7 @@
 <script src="js/archive-lyric-timing.js?v=1"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/movie-inventory.js?v=inline-extras"></script>
-<script src="js/part-01.js?v=quote-speaker"></script>
+<script src="js/part-01.js?v=music-movie-tabs"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞"><button id="gfCloseArt">× CLOSE / ESC</button><img alt="イラスト"></dialog><script src="js/part-02.js?v=character-intro"></script>
 <script src="js/secret-select.js?v=fixed-tabs"></script>
 </body>
