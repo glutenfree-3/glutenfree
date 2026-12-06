@@ -6,6 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
+  let heroRotation;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -241,7 +242,59 @@
       node('p','jack-hero-message','「よう来たなぁ！ 美味いもん食うて、いっぱい遊んで、腹いっぱいになって帰りや〜！」'));
     const stamp=node('p','jack-hero-sticker','新・管理人');
     stamp.setAttribute('aria-hidden','true');
-    hero.replaceChildren(asset(config.hero,'jack-hero-art','笑顔の翡彩と、周りで遊ぶ猫たち'),copy,stamp);
+    const controls=node('div','jack-hero-controls');
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label','トップイラストの切り替え');
+    let current=0;
+    let rotating=!motion.matches;
+    const shots=config.heroSlides.map(({src,alt},i)=>{
+      const image=asset(src,'jack-hero-art',alt);
+      image.decoding='async';
+      image.fetchPriority=i===0?'high':'low';
+      return image;
+    });
+    const counter=node('span','jack-hero-counter');
+    counter.setAttribute('aria-hidden','true');
+    const back=button('‹',()=>move(-1));
+    back.setAttribute('aria-label','前のトップイラスト');
+    const next=button('›',()=>move(1));
+    next.setAttribute('aria-label','次のトップイラスト');
+    const toggle=button('',()=>{
+      rotating=!rotating;
+      updateToggle();
+      schedule();
+    });
+    function updateToggle(){
+      toggle.textContent=rotating?'Ⅱ':'▶';
+      toggle.setAttribute('aria-label',rotating?'イラストの自動切り替えを停止':'イラストの自動切り替えを再開');
+    }
+    function show(index){
+      current=(index+shots.length)%shots.length;
+      shots.forEach((image,i)=>{
+        image.toggleAttribute('data-current',i===current);
+        image.setAttribute('aria-hidden',String(i!==current));
+      });
+      counter.textContent=String(current+1).padStart(2,'0')+' / '+String(shots.length).padStart(2,'0');
+    }
+    function schedule(){
+      clearTimeout(heroRotation);
+      if(!rotating)return;
+      heroRotation=setTimeout(()=>{
+        if(phase!=='active')return;
+        if(activeSection==='home'&&!document.hidden&&!document.querySelector('dialog[open]'))show(current+1);
+        schedule();
+      },5500);
+    }
+    function move(step){
+      show(current+step);
+      schedule();
+    }
+    updateToggle();
+    show(0);
+    controls.append(back,counter,next,toggle);
+    copy.append(controls);
+    hero.replaceChildren(...shots,copy,stamp);
+    schedule();
   }
   function enableMode(){
     if(!phase.startsWith('enter'))return;
@@ -314,6 +367,7 @@
   }
 
   function stopEffects(){
+    clearTimeout(heroRotation);
     effects?.abort();
     effects=null;
     clearTimers(effectTimers);

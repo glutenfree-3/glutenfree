@@ -4,7 +4,13 @@ const jokerJackData = {
   cardSource: 'images/movie-extras/click-click-bang--20261206053223864-9935426d--1 (7).png',
   front: null, // Defaults to the tile above. Optional replacement for the flip.
   back: 'images/joker-jack/card-back.svg',
-  hero: 'images/joker-jack/home-art.webp',
+  heroSlides: [
+    {src:'images/joker-jack/hero/hiiro-01.webp', alt:'紙吹雪の中で両腕を広げて笑う翡彩'},
+    {src:'images/joker-jack/hero/hiiro-02.webp', alt:'猫たちに囲まれ、腰に手を当てて笑う翡彩'},
+    {src:'images/joker-jack/hero/hiiro-03.webp', alt:'猫と星が飛び交うなか、両手を大きく広げる翡彩'},
+    {src:'images/joker-jack/hero/hiiro-04.webp', alt:'ターコイズの円を背に、両手を広げて跳ねる翡彩'},
+    {src:'images/joker-jack/hero/hiiro-05.webp', alt:'黒猫たちと一緒に片足を上げてはしゃぐ翡彩'}
+  ],
   mascot: 'images/joker-jack/mascot.webp',
   paw: 'images/joker-jack/paw.svg',
   cursor: 'images/joker-jack/paw.svg',
