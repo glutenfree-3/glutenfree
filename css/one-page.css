@@ -92,6 +92,7 @@ main {
 .hero-scroll:hover, .hero-scroll:focus-visible { color: #c8ff46; }
 
 .page-section {
+  --section-content-width: 1480px;
   position: relative;
   padding: clamp(18px, 2.5vw, 36px) var(--site-gutter) clamp(28px, 4vw, 62px);
   scroll-margin-top: var(--header-height);
@@ -110,6 +111,11 @@ main {
   min-height: calc(100svh - var(--header-height));
 }
 
+#characters > #character {
+  max-width: var(--section-content-width);
+  margin-inline: auto;
+}
+
 #characters:focus, .page-section:focus, #home:focus {
   outline: none;
 }
@@ -120,7 +126,7 @@ main {
   position: relative;
   display: grid;
   gap: 3px;
-  max-width: 1480px;
+  max-width: var(--section-content-width);
   margin: 0 auto clamp(12px, 1.5vw, 24px);
   padding: 4px 8px clamp(7px, .85vw, 13px) clamp(12px, 2vw, 24px);
   border-bottom: 1px solid #afcc693d;
