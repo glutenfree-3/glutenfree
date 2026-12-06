@@ -247,13 +247,9 @@ const manageList = field('galleryManageList');
 const manageStatus = field('galleryManageStatus');
 const removeDialog = field('galleryRemoveDialog');
 const repo = 'https://github.com/glutenfree-3/glutenfree/';
-const gallerySources = [
-  {type: 'featured', file: 'gallery-featured.json'},
-  {type: 'upload', file: 'gallery-artwork.json'}
-];
-const managedArtworks = [];
+let managedArtworks = [];
 let manageLoading = true;
-let manageFailures = 0;
+let manageFailed = false;
 let removeTrigger;
 
 for (const option of destination.querySelectorAll('option[value^="gallery:"]')) {
@@ -278,9 +274,7 @@ function openGalleryRemoval(artwork, button) {
   field('galleryRemoveTitle').textContent = '「' + artwork.name + '」をギャラリーから削除';
   const help = field('galleryRemoveHelp');
   const link = field('galleryRemoveLink');
-  help.textContent = artwork.type === 'featured'
-    ? 'この絵はギャラリーから外れますが、HOMEで使う画像は残ります。GitHubで Commit changes を押して確定してください。'
-    : '追加した画像ファイルを削除します。GitHubで対象を確認し、Commit changes を押して確定してください。';
+  help.textContent = '追加した画像ファイルを削除します。GitHubで対象を確認し、Commit changes を押して確定してください。';
   link.href = artwork.deleteURL;
   link.textContent = 'GitHubで削除を確認 ↗';
   removeDialog.showModal();
@@ -312,30 +306,26 @@ function renderManagedGallery() {
     return row;
   }));
   manageStatus.textContent = manageLoading ? '掲載中のイラストを読み込み中…'
-    : manageFailures ? '一部の一覧を取得できませんでした。再読み込みして確認してください。'
+    : manageFailed ? '一覧を取得できませんでした。再読み込みして確認してください。'
     : visible.length ? visible.length + '枚掲載中'
     : 'このキャラクターの掲載イラストはありません。';
 }
 
 manageCharacter.addEventListener('change', renderManagedGallery);
-Promise.allSettled(gallerySources.map(async ({type,file}) => {
-  const response = await fetch('../../data/' + file, {cache: 'no-cache'});
+fetch('../../data/gallery-artwork.json', {cache: 'no-cache'}).then(response => {
   if (!response.ok) throw new Error('Gallery index unavailable');
-  return (await response.json()).flatMap(artwork => {
+  return response.json();
+}).then(artworks => {
+  managedArtworks = artworks.flatMap(artwork => {
     const {src,name,character='midori'} = artwork ?? {};
     if (typeof src !== 'string' || typeof name !== 'string') return [];
-    const preset = type === 'featured' && /^images\/visual-(\d{2})\.png(?:\?v=[a-z0-9-]+)?$/.exec(src);
-    const deleteURL = type === 'featured'
-      ? (preset && repo + 'delete/main/_data/gallery_presets/' + preset[1] + '.json')
-      : uploadRemovalURL(src);
-    return deleteURL ? [{type,src,name,character,deleteURL}] : [];
+    const deleteURL = uploadRemovalURL(src);
+    return deleteURL ? [{src,name,character,deleteURL}] : [];
   });
-})).then(results => {
+}).catch(() => {
+  manageFailed = true;
+}).finally(() => {
   manageLoading = false;
-  for (const result of results) {
-    if (result.status === 'fulfilled') managedArtworks.push(...result.value);
-    else manageFailures++;
-  }
   renderManagedGallery();
 });
 
