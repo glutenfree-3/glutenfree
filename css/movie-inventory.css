@@ -370,7 +370,7 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 .movie-extras-artwork {
   display: flex;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: 3px;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -386,7 +386,7 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 }
 
 #pagePanel .movie-extra-art {
-  flex: 0 0 clamp(104px, 19vw, 150px);
+  flex: 0 0 auto;
   min-width: 0;
   scroll-snap-align: start;
   margin: 0;
@@ -398,8 +398,9 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 
 .movie-extra-art img {
   display: block;
-  width: 100%;
-  aspect-ratio: 1;
+  width: auto;
+  height: clamp(104px, 19vw, 150px);
+  max-width: min(65vw, 420px);
   object-fit: contain;
 }
 
