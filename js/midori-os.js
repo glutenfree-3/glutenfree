@@ -6,7 +6,6 @@
   const writeStorage = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
   const trigger = document.getElementById('midoriTerminal');
   const dialog = document.getElementById('midoriOs');
-  const farewell = document.getElementById('midoriFarewell');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 680px), (pointer: coarse)');
   const version = 'v4.18';
@@ -70,10 +69,9 @@
   const readMail = new Set();
   const settings = new Map(data.settings.map(setting => [setting.id,setting.initial]));
   const windows = new Map();
-  let timer, farewellTimer, stage, winArea, taskList, startButton, menu, badge, audioButton, toast, activeWin, voice, drag;
+  let timer, stage, winArea, taskList, startButton, menu, badge, audioButton, activeWin, voice, drag;
   let siteBgm, voiceWindow;
   let layer = 0;
-  let firstAchievement = false;
   let osMuted = false;
   let trashItems = [...data.trash];
 
@@ -138,7 +136,6 @@
     settings.clear();
     for(const {id,initial} of data.settings)settings.set(id,initial);
     trashItems=[...data.trash];
-    firstAchievement=false;
     layer=0;
     activeWin=null;
     drag=null;
@@ -149,11 +146,8 @@
     }
     if (location.hash !== '#home') location.hash='home';
     else route();
-    farewell.hidden=false;
-    speak('bye',farewell);
+    speak('bye');
     osMuted=false;
-    clearTimeout(farewellTimer);
-    farewellTimer=setTimeout(()=>{farewell.hidden=true;},5200);
   }
 
   function screen(title) {
@@ -200,8 +194,7 @@
         input.focus();
         return;
       }
-      firstAchievement=!earnedAchievement;
-      if(firstAchievement){
+      if(!earnedAchievement){
         earnedAchievement=true;
         writeStorage(achievementKey,'true');
         document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id}}));
@@ -300,12 +293,6 @@
       desk.append(shortcut);
     }
     winArea=node('div','mos-window-area');
-    toast=node('aside','mos-toast');
-    const toastHeading=node('h2','',firstAchievement?'★ ACHIEVEMENT UNLOCKED':'USER: MIDORI');
-    const toastText=statusNode('mos-dialogue');
-    const dismiss=btn('×',()=>{toast.hidden=true;},'mos-exit');
-    dismiss.setAttribute('aria-label','通知を閉じる');
-    toast.append(toastHeading,dismiss,toastText);
     const taskbar=node('footer','mos-taskbar');
     menu=node('div','mos-start-menu');
     menu.hidden=true;
@@ -346,10 +333,9 @@
     updateBadge();
     tray.append(audioButton,mail,node('time','','04:18'));
     taskbar.append(startButton,taskList,tray);
-    stage.append(brand,rail,desk,winArea,toast,menu,taskbar);
+    stage.append(brand,rail,desk,winArea,menu,taskbar);
     phase('desktop','MIDORI_OS '+version,stage);
-    firstAchievement=false;
-    speak('hello',toastText);
+    speak('hello');
     exit.focus();
     stage.addEventListener('click',event=>{
       if(!menu.hidden && !menu.contains(event.target) && !startButton.contains(event.target))closeMenu();
@@ -363,8 +349,10 @@
 
   const openApp=(key)=> {
     closeMenu();
-    if(windows.has(key)){
-      activate(windows.get(key),true);
+    const existing=windows.get(key);
+    if(existing){
+      activate(existing,true);
+      if(key==='mail')speak('mailOpen',existing.panel);
       return;
     }
     const title=appNames[key] || 'ABOUT MIDORI_OS';
@@ -399,6 +387,7 @@
     activate(state,true);
     renderApp(key,body);
     fx(key==='mail'?'mail':['cat','private','music','trash'].includes(key)?'folder':'open');
+    if(key==='mail')speak('mailOpen',panel);
   };
 
   function activate(state, focus=false){
@@ -682,7 +671,6 @@
   });
   trigger.addEventListener('click',()=>{
     if(dialog.open)return;
-    farewell.hidden=true;
     voice?.pause();
     dialog.showModal();
     pauseSiteBgm();
