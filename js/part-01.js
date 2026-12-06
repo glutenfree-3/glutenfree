@@ -1,11 +1,6 @@
 
-const homeVisuals = [
-  {src:'images/visual-01.png?v=clean-rgb', name:'MORNING MODE', code:'01'},
-  {src:'images/visual-02.png?v=clean-rgb', name:'TACTICAL SIDE', code:'02'},
-  {src:'images/visual-03.png?v=clean-rgb', name:'DOUBLE STACK', code:'03'},
-  {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04'},
-  {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
-];
+let homeVisuals = gfArtworkOrder.home;
+const artworkOrderRequest = gfArtworkOrder.load().catch(() => ({}));
 const kotobukiAccent = '#ffd365';
 const tracks = [
   {
@@ -487,7 +482,7 @@ homeVisuals.forEach(v=>{
   d.innerHTML=`<img class="main" src="${v.src}" alt="${v.name}"><img class="blur" src="${v.src}" alt="">`;
   stage.appendChild(d);
 });
-const slides=[...document.querySelectorAll('.slide')];
+let slides=[...stage.querySelectorAll('.slide')];
 const vcode=document.getElementById('vcode');
 let visualIndex=Math.floor(Math.random()*homeVisuals.length);
 function showVisual(i){
@@ -496,6 +491,13 @@ function showVisual(i){
   vcode.textContent=homeVisuals[visualIndex].code;
 }
 showVisual(visualIndex);
+artworkOrderRequest.then(order=>{
+  if(!order.home?.length)return;
+  const slidesBySource=new Map(homeVisuals.map((artwork,index)=>[artwork.src,slides[index]]));
+  homeVisuals=gfArtworkOrder.arrange(homeVisuals,order.home);
+  slides=homeVisuals.map(artwork=>slidesBySource.get(artwork.src));
+  showVisual(0);
+});
 setInterval(()=>showVisual(visualIndex+1),3000);
 
 const bgm=document.getElementById('bgm');
@@ -777,14 +779,21 @@ function renderCharacterGallery(){
 
 function loadGalleryUploads(){
   if(galleryUploadRequest)return;
-  galleryUploadRequest=fetch('data/gallery-artwork.json',{cache:'no-cache'}).then(response=>{
-    if(!response.ok)throw new Error('Gallery index unavailable');
-    return response.json();
-  }).then(artworks=>{
-    galleryUploads=artworks.flatMap(artwork=>{
+  galleryUploadRequest=Promise.all([
+    fetch('data/gallery-artwork.json',{cache:'no-cache'}).then(response=>{
+      if(!response.ok)throw new Error('Gallery index unavailable');
+      return response.json();
+    }),
+    artworkOrderRequest
+  ]).then(([artworks,order])=>{
+    const parsed=artworks.flatMap(artwork=>{
       const {src,name,character='midori'}=artwork??{};
       return typeof name==='string' && typeof src==='string' && /^images\/gallery-uploads\/[^/?#]+\.png$/.test(src)
         ? [{src,name,character}] : [];
+    });
+    galleryUploads=characters.flatMap(({name})=>{
+      const key=name.toLowerCase();
+      return gfArtworkOrder.arrange(parsed.filter(artwork=>artwork.character===key),order['gallery:'+key]);
     });
     if(!galleryArcade.hidden)renderCharacterGallery();
   }).catch(()=>{
