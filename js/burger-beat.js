@@ -90,8 +90,9 @@
           <dl id="bbResultStats"></dl>
           <div class="bb-menu">
             <button type="button" class="bb-primary" data-bb-action="start">↻ RETRY</button>
-            <button type="button" data-bb-action="title">BACK TO TITLE</button>
+            <button type="button" data-bb-action="title" aria-describedby="bbContinueHint">CONTINUE →</button>
             <button type="button" data-bb-action="exit">EXIT</button>
+            <span id="bbContinueHint" hidden>キャラクター選択に戻る</span>
           </div>
         </div>
       </section>
