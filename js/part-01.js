@@ -1126,7 +1126,7 @@ function updateSection(){
     if(link.hash==='#'+section)link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   }
-  if(section==='world')updateWorldIndex(line);
+  if(section==='world' && !worldIndex.closest('[hidden]'))updateWorldIndex(line);
 }
 
 function updateWorldIndex(headerLine){
@@ -1156,7 +1156,7 @@ function route(){
   let target=pageSections.find(section=>section.id===sectionId);
   if(hash.startsWith('world-') && !removedChapter){
     const chapter=document.getElementById(hash);
-    if(chapter?.matches('.world-chapter'))target=chapter;
+    if(chapter?.matches('.world-chapter'))target=chapter.closest('[hidden]') ? document.getElementById('world') : chapter;
   }
   if(target){
     if(sectionId!=='movies' && movieAudioState)movieInventory.close();

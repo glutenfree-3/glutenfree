@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let heroRotation, openingImage;
+  let heroRotation, openingImage, movieQuipTimer;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -316,6 +316,50 @@
     hero.replaceChildren(...shots,copy,stamp);
     schedule();
   }
+  function renderFoodRanking(){
+    const archive=document.getElementById('worldArchive');
+    const ranking=node('section','jack-food');
+    ranking.setAttribute('aria-labelledby','jackFoodHeading');
+    const header=node('header','jack-food-intro');
+    const copy=node('div','jack-food-copy');
+    const title=node('h3','','翡彩の好きな食べ物ランキング');
+    title.id='jackFoodHeading';
+    const kicker=node('p','jack-food-kicker','HIIRO’S FOOD RANKING / TOP 05');
+    kicker.lang='en';
+    copy.append(kicker,title,node('p','jack-food-lead','よう聞いときや！ わてが「もう一杯！」言うたもん、上から順に発表や。'));
+    header.append(copy,asset(config.snacks,'jack-food-sticker'));
+    const list=node('ol','jack-food-list');
+    config.foodRanking.forEach(({name,tag,note},index)=>{
+      const row=node('li','jack-food-row');
+      const rank=node('span','jack-food-place','第'+(index+1)+'位');
+      const info=node('div','jack-food-info');
+      info.append(node('p','jack-food-tag',tag),node('h4','',name),node('p','jack-food-note',note));
+      row.append(rank,info);
+      list.append(row);
+    });
+    ranking.append(header,list);
+    const savedHidden=archive.hidden;
+    archive.hidden=true;
+    archive.after(ranking);
+    restored.push(()=>{ranking.remove();archive.hidden=savedHidden;});
+  }
+
+  function showMovieQuip(){
+    if(phase!=='active')return;
+    clearTimeout(movieQuipTimer);
+    const previous=document.querySelector('.jack-movie-quip');
+    previous?.remove();
+    const lines=config.movieTakeover.quips;
+    const index=previous?(Number(previous.dataset.line)+1)%lines.length:0;
+    const bubble=node('div','jack-quip jack-movie-quip');
+    bubble.dataset.line=index;
+    bubble.dataset.side=index%2?'left':'right';
+    bubble.setAttribute('role','status');
+    root.append(bubble);
+    bubble.append(node('span','jack-quip-name','翡彩'),node('p','','「'+lines[index]+'」'));
+    movieQuipTimer=setTimeout(()=>bubble.remove(),4500);
+  }
+
   function enableMode(){
     if(!phase.startsWith('enter'))return;
     clearTimers(timers);
@@ -339,6 +383,9 @@
       for(const el of document.querySelectorAll(selector))swapLabel(el,text);
     }
     renderHero();
+    renderFoodRanking();
+    movieInventory.setTakeover({...config.movieTakeover,onPlay:showMovieQuip});
+    restored.push(()=>movieInventory.setTakeover());
     hero.hidden=false;
     admin.hidden=false;
     updateCharacterPose();
@@ -396,6 +443,8 @@
 
   function stopEffects(){
     clearTimeout(heroRotation);
+    clearTimeout(movieQuipTimer);
+    document.querySelector('.jack-movie-quip')?.remove();
     effects?.abort();
     effects=null;
     clearTimers(effectTimers);
