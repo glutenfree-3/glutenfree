@@ -39,18 +39,17 @@
   overflow-wrap: anywhere;
 }
 #extraWorld .seaContent p:first-child { color: #a1eadb; font-size: clamp(.69rem,1.25vw,.95rem); }
-#extraWorld :is(.extraBack, #seaTalk, #seaStoryOpen) {
+#extraWorld :is(.extraBack, #seaStoryOpen) {
   flex: 0 0 auto;
   padding: .55em .85em;
   color: #e9fff7;
   background: #041c22cf;
   border: 1px solid #8ae4d095;
 }
-#extraWorld :is(.extraBack, #seaTalk, #seaStoryOpen):is(:hover, :focus-visible) {
+#extraWorld :is(.extraBack, #seaStoryOpen):is(:hover, :focus-visible) {
   color: #081c24;
   background: #b1f1e5;
 }
-#extraWorld #seaLine { min-height: 1.6em; margin: .55rem 0 0; }
 
 @media (max-width: 640px) {
   #extraWorld:not([hidden]) {
@@ -159,7 +158,7 @@
 #seaVolume { grid-column: 1/-1; grid-row: 2; width: 100%; min-width: 0; height: 25px; margin: 0; accent-color: #95e2dd; }
 #seaVolumeReadout { grid-column: 2; grid-row: 1; min-width: 4ch; text-align: right; color: #a4e5e1; }
 #extraWorld .seaContent .sea-player-status { margin: .45rem 0 0; font-size: .75rem; }
-#extraWorld .sea-player-status[hidden], #extraWorld #seaLine:empty { display: none; }
+#extraWorld .sea-player-status[hidden] { display: none; }
 @media (max-width: 640px) {
   #extraWorld .sea-title-art { width: min(100%, 55svh); }
 }
@@ -206,8 +205,6 @@
   line-height: 1.85;
   letter-spacing: .02em;
 }
-.sea-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: .65rem; }
-#extraWorld .sea-entry-actions button { margin: 0; font-size: clamp(.78rem,3.6vw,.92rem); min-height: 44px; }
 #extraWorld .sea-entry-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 #extraWorld .sea-entry-nav button { margin: 0; font-size: clamp(.78rem,3.6vw,.92rem); min-height: 44px; }
 #extraWorld #seaStoryOpen { background: #153e457f; }

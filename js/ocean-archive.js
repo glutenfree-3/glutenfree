@@ -323,10 +323,6 @@
     if(ocean.hidden)return;
     openStory.focus({preventScroll:true});
   });
-  $('seaTalk').addEventListener('click',()=>{
-    const lines=['遠くから、微かな旋律が聞こえる。','光の粒が、静かに漂っている。','ここにはまだ、知らない物語がある。'];
-    $('seaLine').textContent=lines[Math.floor(Math.random()*lines.length)];
-  });
 
   window.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&saved&&!diving&&!story.open)closeExtra();
