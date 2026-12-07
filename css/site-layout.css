@@ -589,6 +589,33 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
     padding: 19px clamp(10px, 1.5vw, 24px) 5px;
   }
 
+  #pageBrand { min-width: 0; }
+  .site-header .brand-cluster { align-items: flex-start; gap: clamp(5px, 2vw, 8px); }
+  #pageBrand .logo { line-height: 1; }
+  .site-header .mini-player { padding-block: 2px; position: relative; }
+  .site-header .mini-player-track { min-width: 0; align-items: center; font-size: .6875rem; }
+  .site-header #trackTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-header .mini-player-hint:not([hidden]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .character-color-boxes {
+    position: static;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    margin-inline-start: auto;
+  }
+  .character-color-box {
+    flex: 0 1 22px;
+    min-inline-size: 0;
+    block-size: 28px;
+    align-items: start;
+  }
+
   .page-tabs {
     flex: none;
   }
@@ -613,6 +640,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
   .site-header {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) var(--tab-height);
     align-items: center;
     justify-content: stretch;
@@ -620,20 +648,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
     padding: 22px clamp(8px, 3vw, 18px) 4px;
   }
 
-  .site-header .brand-cluster { gap: 8px; }
-  .site-header .mini-player { padding-block: 2px; position: relative; }
-  .site-header .mini-player-track { min-width: 0; align-items: center; font-size: .6875rem; }
-  .site-header #trackTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .site-header .mini-player-hint:not([hidden]) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .character-color-boxes { inset-block-start: 1px; }
-  .character-color-box { block-size: 20px; }
+  #pageBrand { align-self: start; }
 
   .page-tabs {
     --mobile-tab-accent: #c8ff46;
@@ -688,4 +703,10 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
     outline: 1px solid var(--mobile-tab-accent);
     outline-offset: -2px;
   }
+}
+
+
+@media (max-width: 360px) {
+  #pageBrand .logo { font-size: 22px; }
+  #pageBrand .brand-player { flex-basis: 98px; width: 98px; }
 }
