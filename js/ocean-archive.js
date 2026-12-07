@@ -4,8 +4,12 @@
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus');
+  const visualizer=ocean.querySelector('.sea-visualizer');
+  const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
+  const restPaths=wavePaths.map(path=>path.getAttribute('d'));
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let taps=0, last=0, busy=false, diving=false, saved=null;
-  let seaLevel, seaGain, audible=false;
+  let seaLevel, seaGain, seaAnalyser, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false;
 
   function setStatus(text='') {
     status.textContent=text;
@@ -38,8 +42,12 @@
       const context=AC();
       if(!seaGain) {
         const gain=context.createGain();
-        context.createMediaElementSource(audio).connect(gain);
-        gain.connect(context.destination);
+        const analyser=context.createAnalyser();
+        analyser.fftSize=512;
+        analyser.smoothingTimeConstant=.9;
+        context.createMediaElementSource(audio).connect(gain).connect(analyser).connect(context.destination);
+        seaAnalyser=analyser;
+        bands=new Uint8Array(analyser.frequencyBinCount);
         seaGain=gain;
         audio.volume=1;
       }
@@ -52,11 +60,65 @@
     });
   }
 
+  function stopVisuals() {
+    cancelAnimationFrame(waveFrame);
+    waveFrame=0;
+    waveEnergy=0;
+    visualizer.removeAttribute('data-playing');
+    visualizer.style.removeProperty('--sea-energy');
+    wavePaths.forEach((path,index)=>path.setAttribute('d',restPaths[index]));
+  }
+
+  function canAnimate() {
+    return seaAnalyser && !audio.paused && !audio.muted && !ocean.hidden && !document.hidden && !reducedMotion.matches;
+  }
+
+  function animateWaves(now) {
+    waveFrame=0;
+    if(!canAnimate()){stopVisuals();return;}
+    waveFrame=requestAnimationFrame(animateWaves);
+    if(now-lastWaveAt<33)return;
+    lastWaveAt=now;
+    seaAnalyser.getByteFrequencyData(bands);
+    const energy=bands.subarray(1,18).reduce((sum,band)=>sum+band,0)/(17*255);
+    waveEnergy+=(energy-waveEnergy)*.12;
+    visualizer.style.setProperty('--sea-energy',waveEnergy.toFixed(3));
+    const time=audio.currentTime;
+    wavePaths.forEach((path,row)=>{
+      const points=[];
+      for(let step=0;step<=16;step++){
+        const u=step/16;
+        const bell=Math.sin(Math.PI*u);
+        const sway=Math.sin(u*7-time*(.7+row*.15)+row*1.1)
+          +.28*Math.sin(u*13+time*.44-row*1.8);
+        const y=27+(row-1)*3+sway*bell*(3+waveEnergy*(24-row*4));
+        points.push([step===16?320:step*20,y]);
+      }
+      const last=points.length-1;
+      let curve='M'+points[0].join(' ');
+      for(let index=1;index<last;index++){
+        const [x,y]=points[index], [nextX,nextY]=points[index+1];
+        curve+='Q'+x+' '+y.toFixed(2)+' '+((x+nextX)/2)+' '+((y+nextY)/2).toFixed(2)+' ';
+      }
+      curve+='T'+points[last].join(' ');
+      path.setAttribute('d',curve);
+    });
+  }
+
+  function syncVisuals() {
+    if(!canAnimate()){stopVisuals();return;}
+    if(!waveFrame){
+      visualizer.setAttribute('data-playing','');
+      waveFrame=requestAnimationFrame(animateWaves);
+    }
+  }
+
   function stopSea() {
     audio.pause();
     audio.currentTime=0;
     setStatus();
     syncPlayer();
+    stopVisuals();
   }
 
   play.addEventListener('click',()=>{
@@ -73,6 +135,9 @@
     setLevel(seaLevel);
   });
   for(const event of ['play','pause','seeked','ended','error'])audio.addEventListener(event,syncPlayer);
+  for(const event of ['playing','pause','ended','volumechange'])audio.addEventListener(event,syncVisuals);
+  reducedMotion.addEventListener('change',syncVisuals);
+  document.addEventListener('visibilitychange',syncVisuals);
   audio.addEventListener('playing',()=>setStatus());
   audio.addEventListener('error',()=>{
     if(!ocean.hidden)setStatus('音源を読み込めませんでした。');
@@ -151,6 +216,7 @@
       ocean.scrollTop=0;
       audio.currentTime=0;
       startSea();
+      syncVisuals();
       $('seaBack').focus({preventScroll:true});
       if(!fx.hidden)await fx.animate([{opacity:1},{opacity:0}],{duration:650,fill:'forwards'}).finished;
     } finally {
@@ -162,6 +228,10 @@
   });
 
   $('seaBack').addEventListener('click',openGate);
+  $('seaStoryJump').addEventListener('click',()=>{
+    $('seaStoryHeading').focus({preventScroll:true});
+    $('seaStory').scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+  });
   $('seaTalk').addEventListener('click',()=>{
     const lines=['遠くから、微かな旋律が聞こえる。','光の粒が、静かに漂っている。','ここにはまだ、知らない物語がある。'];
     $('seaLine').textContent=lines[Math.floor(Math.random()*lines.length)];

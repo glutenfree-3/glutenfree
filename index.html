@@ -15,10 +15,10 @@
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
 <link rel="stylesheet" href="css/audio-archive.css?v=midori-palette">
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
-<link rel="stylesheet" href="css/midori-os.css?v=midori-fm-ep01">
+<link rel="stylesheet" href="css/midori-os.css?v=midori-fm-icon">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
-<link rel="stylesheet" href="css/joker-jack.css?v=joker-food-ranking">
-<link rel="stylesheet" href="css/ocean-archive.css?v=zeesh-title-logo">
+<link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
+<link rel="stylesheet" href="css/ocean-archive.css?v=kurage-light">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -397,47 +397,94 @@
 <div id="pageSweep" aria-hidden="true" hidden></div>
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong>OCEAN ARCHIVE</strong><br>▶ ENTER</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section>
 <section id="extraWorld" aria-labelledby="oceanArchiveHeading" hidden>
-  <button class="extraBack" id="seaBack" type="button">← Extra archive</button>
-  <div class="seaContent">
-    <p>EXTRA 01 / A WORLD APART</p>
-    <h1 id="oceanArchiveHeading">
-      <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
-    </h1>
-    <p>海の底に眠る、もうひとつの物語。</p>
-    <section class="sea-player" aria-label="Ocean Archive 音楽プレイヤー">
-      <div class="sea-player-heading">
-        <span class="sea-player-emblem" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-            <path d="M3 12q3-3 6 0t6 0 6 0 6 0M3 17q3-3 6 0t6 0 6 0 6 0M3 22q3-3 6 0t6 0 6 0 6 0"/>
-            <path d="M25 5v4m-2-2h4"/>
+  <div class="sea-entry">
+    <button class="extraBack" id="seaBack" type="button">← Extra archive</button>
+    <div class="seaContent">
+      <p>EXTRA 01 / A WORLD APART</p>
+      <h1 id="oceanArchiveHeading">
+        <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
+      </h1>
+      <p>海の底に眠る、もうひとつの物語。</p>
+      <section class="sea-player" aria-label="Ocean Archive 音楽プレイヤー">
+        <div class="sea-player-heading">
+          <span class="sea-player-emblem" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+              <path d="M3 12q3-3 6 0t6 0 6 0 6 0M3 17q3-3 6 0t6 0 6 0 6 0M3 22q3-3 6 0t6 0 6 0 6 0"/>
+              <path d="M25 5v4m-2-2h4"/>
+            </svg>
+          </span>
+          <div>
+            <span class="sea-player-label" lang="en">OCEAN AUDIO · 01</span>
+            <h2 id="seaTrackTitle">くらげの灯</h2>
+          </div>
+        </div>
+        <div class="sea-visualizer" aria-hidden="true">
+          <svg viewBox="0 0 320 54" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="seaWaveColors">
+                <stop stop-color="#67d7ed" stop-opacity=".15"/>
+                <stop offset=".32" stop-color="#7ef4df"/>
+                <stop offset=".64" stop-color="#cab2ff"/>
+                <stop offset="1" stop-color="#8e82ea" stop-opacity=".2"/>
+              </linearGradient>
+            </defs>
+            <path class="sea-wave sea-wave-back" d="M0 29Q40 26 80 31T160 29T240 31T320 29"/>
+            <path class="sea-wave sea-wave-middle" d="M0 28Q40 32 80 26T160 29T240 24T320 28"/>
+            <path class="sea-wave sea-wave-front" d="M0 27Q40 25 80 29T160 25T240 28T320 27"/>
+            <g class="sea-visualizer-points">
+              <circle cx="51" cy="38" r="1.2"/><circle cx="102" cy="14" r="1.5"/>
+              <circle cx="164" cy="39" r="1"/><circle cx="219" cy="16" r="1.4"/><circle cx="266" cy="34" r="1.1"/>
+            </g>
           </svg>
-        </span>
-        <div>
-          <span class="sea-player-label" lang="en">OCEAN AUDIO · 01</span>
-          <h2 id="seaTrackTitle">淵に灯るもの</h2>
         </div>
+        <div class="sea-player-controls">
+          <div class="sea-transport">
+            <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="sea-volume">
+            <label for="seaVolume">音量</label>
+            <input id="seaVolume" type="range" min="0" max="100" value="20">
+            <output id="seaVolumeReadout" for="seaVolume">20%</output>
+          </div>
+        </div>
+        <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
+        <audio id="seaAudio" src="music/track-06.mp3" loop playsinline preload="none" hidden></audio>
+      </section>
+      <details class="sea-lyrics">
+        <summary>歌詞を読む</summary>
+        <div class="sea-lyrics-copy">
+          <p>水面を叩いた　雨の音<br>遠い季節を　連れてくる</p>
+          <p>胸に咲くのは　くらげの灯<br>骨の隙間を　泳ぐ夢</p>
+          <p>ああ　幾千の夜を越え<br>なお消えぬ　声がある</p>
+          <p>眠れ　眠れ　月を　胸に抱き<br>我は唄わん　果てなき海を</p>
+          <p>燃える緋色の　髪を解き<br>冷たい潮に　身を委ね</p>
+          <p>もう一度だけ　空を見たい<br>もう一度だけ　声を聞きたい</p>
+          <p>眠れ　眠れ　蒼き淵よ<br>還れ　還れ　うたかたの子よ</p>
+          <p>千の悲しみ　胸に宿し<br>我は唄わん　終わらぬ海を</p>
+          <p>光は　ここにある</p>
+        </div>
+      </details>
+      <div class="sea-entry-actions">
+        <button id="seaTalk" type="button">波の音を聴く</button>
+        <button id="seaStoryJump" type="button" aria-controls="seaStory">物語の紹介 <span aria-hidden="true">↓</span></button>
       </div>
-      <div class="sea-player-controls">
-        <div class="sea-transport">
-          <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-          </button>
-          <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
-          </button>
-        </div>
-        <div class="sea-volume">
-          <label for="seaVolume">音量</label>
-          <input id="seaVolume" type="range" min="0" max="100" value="20">
-          <output id="seaVolumeReadout" for="seaVolume">20%</output>
-        </div>
-      </div>
-      <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
-      <audio id="seaAudio" src="music/track-06.mp3" loop playsinline preload="none" hidden></audio>
-    </section>
-    <button id="seaTalk" type="button">波の音を聴く</button>
-    <p id="seaLine" aria-live="polite"></p>
+      <p id="seaLine" aria-live="polite"></p>
+    </div>
   </div>
+  <section class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
+    <p class="sea-story-kicker" lang="en">OCEAN ARCHIVE / STORY</p>
+    <h2 id="seaStoryHeading" tabindex="-1">物語の紹介</h2>
+    <p>陽の光も届かない、深い深い海の底。</p>
+    <p>ゼーシュは、仄かに灯る海月たちとともに、独り静かに佇んでいる。</p>
+    <p>遥か彼方の空から降り注ぐ、月のかけら。<br>それを包み込むように、淡く揺らめく海月の灯。</p>
+    <p>なぜ月は海へと降り、海月は光を宿すのか。<br>そして、ゼーシュは何を想い、そこに在るのか。</p>
+    <p>静寂に包まれた海の底には、まだ誰も知らない秘密が眠っている。</p>
+  </section>
 </section>
 <div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
@@ -479,14 +526,14 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=joker-theme"></script>
+<script src="js/audio-archive.js?v=joker-exit-duck"></script>
 <script src="js/archive-lyric-timing.js?v=click-click-bang"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/artwork-order.js?v=2"></script>
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
-<script src="js/joker-jack-data.js?v=joker-food-ranking"></script>
+<script src="js/joker-jack-data.js?v=hero-neon-logo"></script>
 <script src="js/part-01.js?v=ghost-level"></script>
-<script src="js/ocean-archive.js?v=moon-tide"></script>
+<script src="js/ocean-archive.js?v=kurage-light"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
@@ -498,8 +545,8 @@
 </dialog><script src="js/part-02.js?v=interface-sfx"></script>
 <script src="js/secret-select.js?v=interface-sfx"></script>
 <script src="js/midori-os-data.js?v=midori-fm-ep01"></script>
-<script src="js/midori-os.js?v=midori-fm-ep01"></script>
-<script src="js/joker-jack.js?v=joker-food-ranking"></script>
+<script src="js/midori-os.js?v=midori-fm-icon"></script>
+<script src="js/joker-jack.js?v=hero-neon-logo"></script>
 <script src="js/burger-beat-data.js?v=ghost-level"></script>
 <script src="js/burger-beat.js?v=chef-dialogue"></script>
 </body>

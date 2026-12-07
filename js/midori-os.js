@@ -48,10 +48,15 @@
   };
   const kitIcon = key => {
     const img=node('img','mos-kit-icon');
-    img.src=data.artwork+key+(key==='radio'?'.svg':'.webp');
+    img.src=data.artwork+(key==='radio'?'radio-custom.png':key+'.webp');
     img.alt='';
     img.draggable=false;
     img.decoding='async';
+    if(key==='radio'){
+      const frame=node('span','mos-radio-icon-window');
+      frame.append(img);
+      return frame;
+    }
     return img;
   };
   const btn = (label, action, className='') => {

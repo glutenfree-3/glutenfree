@@ -201,8 +201,8 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
 }
 .jack-hero-art[data-current] { opacity: 1; }
 .jack-hero-copy {
-  width: fit-content;
-  max-width: min(39rem,44vw);
+  width: min(39rem,44vw);
+  max-width: 100%;
   text-shadow: 0 2px 10px #050b09,0 4px 16px #03100c;
   align-self: center;
 }
@@ -212,6 +212,22 @@ body[data-site-mode="joker"] :is(button,a,select):focus-visible { outline-color:
   font: 900 clamp(2.4rem,5.6vw,6.4rem)/1.05 system-ui,sans-serif;
   letter-spacing: -.08em;
   text-wrap: balance;
+}
+/* The supplied PNG has generous transparent margins. Frame its title art in the hero. */
+.jack-hero-copy .jack-hero-title {
+  position: relative;
+  aspect-ratio: 1374 / 682;
+  overflow: hidden;
+  margin: .27rem 0;
+  filter: drop-shadow(0 3px 12px #031513b3);
+}
+.jack-hero-title-logo {
+  position: absolute;
+  display: block;
+  width: 105.4%;
+  max-width: none;
+  height: auto;
+  inset: -24.05% auto auto -2.62%;
 }
 .jack-hero-kicker {
   margin: 0; color: #8eefe0;
@@ -432,7 +448,7 @@ body:has(.jack-transition:modal) { overflow:hidden; }
   [data-site-mode="joker"] .page-tabs a span { font-size:clamp(.57rem,2.5vw,.75rem); }
   .jack-hero { align-content:end; padding-block-end:max(104px,20dvh); }
   .jack-hero-art { inset:0 0 auto; width:100%; height:68%; object-position:50% 31%; mask-image:linear-gradient(#000 0 63%,transparent); }
-  .jack-hero-copy { max-width:100%; }
+  .jack-hero-copy { width:min(100%,36rem); }
   .jack-hero-controls button { width:35px; height:34px; }
   .jack-hero-copy h1 { font-size:clamp(2rem,9vw,3.35rem); }
   .jack-hero-kicker { font-size:.63rem; }
