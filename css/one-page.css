@@ -71,6 +71,43 @@ main {
   }
 }
 
+@media (max-width: 700px) and (orientation: portrait), (max-width: 950px) and (orientation: landscape) and (hover: none) {
+  #home .stage .slide img.blur {
+    display: none;
+  }
+
+  #home .stage .slide::after {
+    background: linear-gradient(180deg, #060b0c50, transparent 23%, transparent 48%, #070d1094 78%, #070d10e8);
+  }
+
+  #home .left {
+    background: none;
+  }
+
+  .hero-wordmark {
+    inset-block-start: auto;
+    inset-block-end: clamp(54px, 13%, 102px);
+    translate: none;
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  #home .stage .slide img.main {
+    object-position: var(--home-portrait-focus, 50%) center;
+  }
+}
+
+@media (max-width: 950px) and (orientation: landscape) and (hover: none) {
+  #home .stage .slide img.main {
+    object-position: center 27%;
+  }
+
+  .hero-wordmark {
+    inset-block-end: clamp(32px, 13%, 56px);
+    font-size: clamp(30px, 6vw, 49px);
+  }
+}
+
 .hero-scroll {
   position: absolute;
   z-index: 4;
