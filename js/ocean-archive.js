@@ -45,6 +45,7 @@
 名前も知らぬ　光の子
 
 夜のしじまに`},
+    {title:'青のまどろみ', src:'music/ocean-archive/ao-no-madoromi.m4a', emptyLyrics:'No lyric'},
     {title:'光の迷い子', src:'music/ocean-archive/hikari-no-mayoigo.m4a', lyrics:`ある夜　海に落ちてきた
 名前も知らない　光の子
 どこから来たのと　尋ねても
@@ -91,7 +92,7 @@
 
   function selectTrack(index, resume=!audio.paused && !ocean.hidden) {
     if(index===trackIndex)return;
-    const {title,src,lyrics:words}=tracks[index];
+    const {title,src,lyrics:words,emptyLyrics}=tracks[index];
     if(trackIndex>=0)buttons[trackIndex].setAttribute('aria-pressed','false');
     trackIndex=index;
     buttons[index].setAttribute('aria-pressed','true');
@@ -99,10 +100,11 @@
     audio.src=src;
     $('seaTrackNumber').textContent='OCEAN AUDIO · '+String(index+1).padStart(2,'0');
     $('seaTrackTitle').textContent=title;
-    lyricsCopy.replaceChildren(...(words?.split('\n\n') ?? ['歌詞は未掲載です。']).map(stanza=>{
+    lyricsCopy.replaceChildren(...(words?.split('\n\n') ?? [emptyLyrics ?? '歌詞は未掲載です。']).map(stanza=>{
       const paragraph=document.createElement('p');
       paragraph.textContent=stanza;
       if(!words)paragraph.className='sea-lyrics-empty';
+      if(emptyLyrics&&!words)paragraph.lang='en';
       return paragraph;
     }));
     lyricsCopy.scrollTop=0;
