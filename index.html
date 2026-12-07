@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-slideshow">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-cover-fade">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -400,6 +400,7 @@
 <div id="pageSweep" aria-hidden="true" hidden></div>
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong lang="en">OCEAN ARCHIVE</strong><br>▶ ENTER</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section>
 <section id="extraWorld" aria-labelledby="oceanArchiveHeading" hidden>
+  <div class="sea-art-fade" id="seaArtFade" aria-hidden="true"></div>
   <div class="sea-entry">
     <nav class="sea-entry-nav" aria-label="月のかけらとくらげの灯">
       <button class="extraBack" id="seaBack" type="button" aria-label="Extra archiveへ戻る">
@@ -549,7 +550,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=ocean-slideshow"></script>
+<script src="js/ocean-archive.js?v=ocean-cover-fade"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
