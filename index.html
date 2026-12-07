@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=music-tab">
+<link rel="stylesheet" href="css/ocean-archive.css?v=character-tab">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -401,19 +401,25 @@
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong lang="en">OCEAN ARCHIVE</strong><br>▶ ENTER</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section>
 <section id="extraWorld" aria-labelledby="oceanArchiveHeading" hidden>
   <div class="sea-entry">
-    <h1 id="oceanArchiveHeading">
-      <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
-    </h1>
     <nav class="sea-entry-nav" aria-label="月のかけらとくらげの灯">
       <button class="extraBack" id="seaBack" type="button" aria-label="Extra archiveへ戻る">
-        <span class="sea-back-full" aria-hidden="true">← Extra archive</span><span class="sea-back-short" aria-hidden="true">← Back</span>
+        <span class="sea-back-full" aria-hidden="true">← Extra archive</span><span class="sea-back-short" aria-hidden="true">←<span class="sea-back-word"> Back</span></span>
       </button>
       <button id="seaStoryOpen" type="button" aria-haspopup="dialog" aria-controls="seaStory" lang="en">Story</button>
       <button id="seaMusicOpen" type="button" aria-haspopup="dialog" aria-controls="seaMusic" lang="en">Music</button>
+      <button id="seaCharacterOpen" type="button" aria-haspopup="dialog" aria-controls="seaCharacter" lang="en">Character</button>
     </nav>
     <div class="seaContent">
       <p>EXTRA 01 / A WORLD APART</p>
+      <h1 id="oceanArchiveHeading">
+        <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
+      </h1>
       <p>海の底に眠る、もうひとつの物語。</p>
+    </div>
+    <div class="sea-art-controls" role="group" aria-label="トップ画像の切り替え">
+      <button id="seaArtPrev" type="button" aria-label="前のトップ画像">‹</button>
+      <span id="seaArtCount" aria-live="polite" aria-atomic="true">01 / 05</span>
+      <button id="seaArtNext" type="button" aria-label="次のトップ画像">›</button>
     </div>
   </div>
   <dialog class="sea-music" id="seaMusic" aria-label="Music" lang="ja">
@@ -486,6 +492,14 @@
     <p>やがて、小さな光に導かれるように、<br>いくつもの物語が巡り合う。</p>
     <p>月のかけらと海月の灯に秘められた、<br>まだ誰も知らない秘密とは――。</p>
   </dialog>
+  <dialog class="sea-character" id="seaCharacter" aria-labelledby="seaCharacterHeading">
+    <button id="seaCharacterClose" type="button" aria-label="Characterを閉じる" autofocus>×</button>
+    <h2 id="seaCharacterHeading" lang="en">Character</h2>
+    <figure>
+      <img src="images/underground/ocean-character-zeesh.webp" width="1536" height="1024" loading="lazy" alt="ゼーシュのキャラクター紹介イラスト">
+      <figcaption>ゼーシュ</figcaption>
+    </figure>
+  </dialog>
 </section>
 <div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
@@ -534,7 +548,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=music-tab"></script>
+<script src="js/ocean-archive.js?v=character-tab"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
