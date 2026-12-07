@@ -29,7 +29,7 @@
     settings:'M9 3h6v3l3 2 2-1 2 5-2 1v3l-3 2v3H9v-3l-3-2-2 1-2-5 2-1V8l3-2zm1 7v4h4v-4z',
     audio:'M4 9h4l4-4v14l-4-4H4z M15 9l3 3-3 3m3-9 5 6-5 6'
   };
-  const appNames = {cat:'CAT',games:'GAMES',private:'PRIVATE',music:'MUSIC',memo:'MEMO.txt',mail:'MAIL',trash:'TRASH',settings:'SETTINGS'};
+  const appNames = {cat:'CAT',games:'GAMES',private:'PRIVATE',music:'MUSIC',radio:'MIDORI FM',memo:'MEMO.txt',mail:'MAIL',trash:'TRASH',settings:'SETTINGS'};
   const icon = key => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');
@@ -48,7 +48,7 @@
   };
   const kitIcon = key => {
     const img=node('img','mos-kit-icon');
-    img.src=data.artwork+key+'.webp';
+    img.src=data.artwork+key+(key==='radio'?'.svg':'.webp');
     img.alt='';
     img.draggable=false;
     img.decoding='async';
@@ -70,7 +70,7 @@
   const settings = new Map(data.settings.map(setting => [setting.id,setting.initial]));
   const windows = new Map();
   let timer, stage, winArea, taskList, startButton, menu, badge, audioButton, activeWin, voice, drag;
-  let siteBgm, voiceWindow;
+  let siteBgm, voiceWindow, radioAudio;
   let layer = 0;
   let osMuted = false;
   let trashItems = [...data.trash];
@@ -90,6 +90,7 @@
     if (target && Object.hasOwn(data.messages,key)) target.textContent = data.messages[key];
     const src = data.voices[key];
     if (!src || osMuted || bgm.muted || !bgm.volume || !sfxEnabled) return;
+    radioAudio?.pause();
     voice?.pause();
     voice=new Audio(src);
     voiceWindow=target?.closest('.mos-window');
@@ -127,6 +128,7 @@
     clearTimeout(timer);
     if (wasDesktop) fx('shutdown');
     voice?.pause();
+    clearRadio();
     dialog.close();
     restoreSiteBgm();
     dialog.replaceChildren();
@@ -386,6 +388,7 @@
     enableDrag(state,bar);
     activate(state,true);
     renderApp(key,body);
+    if(key==='radio')place(state,state.x,state.y);
     fx(key==='mail'?'mail':['cat','private','music','trash'].includes(key)?'folder':'open');
     if(key==='mail')speak('mailOpen',panel);
   };
@@ -419,6 +422,7 @@
   }
 
   function removeApp(state){
+    if(state.key==='radio')clearRadio();
     if(voiceWindow===state.panel)voice?.pause();
     if(activeWin===state)activeWin=null;
     windows.delete(state.key);
@@ -467,6 +471,85 @@
     art.src=file.src;
     art.alt=file.alt||file.name;
     return art;
+  }
+
+  function clearRadio(){
+    if(!radioAudio)return;
+    radioAudio.pause();
+    radioAudio.removeAttribute('src');
+    radioAudio.load();
+    radioAudio=undefined;
+  }
+
+  function renderRadio(body){
+    const cover=node('img','mos-radio-cover');
+    cover.src=data.radio.artwork;
+    cover.alt='ミドリFM ネオン放送局';
+    cover.width=1200;
+    cover.height=675;
+    cover.decoding='async';
+
+    const player=node('section','mos-radio-player');
+    const meta=node('p','mos-radio-meta');
+    const title=node('h3','mos-radio-title','放送回を選択');
+    const status=statusNode('mos-radio-status');
+    const audio=radioAudio=node('audio','mos-radio-audio');
+    audio.controls=true;
+    audio.preload='none';
+    audio.hidden=true;
+    audio.setAttribute('aria-label','ミドリFMの再生プレーヤー');
+    audio.muted=bgm.muted;
+    audio.volume=bgm.volume;
+    audio.addEventListener('play',()=>{
+      if(radioAudio!==audio)return;
+      voice?.pause();
+      bgm.pause();
+    });
+    audio.addEventListener('playing',()=>{status.textContent='';});
+    audio.addEventListener('error',()=>{status.textContent='音源を読み込めませんでした。';});
+    player.append(meta,title,audio,status);
+
+    const list=node('ol','mos-radio-list');
+    list.setAttribute('aria-label','放送回一覧');
+    const pad=number=>String(number).padStart(2,'0');
+    let selected;
+    function select(episode,button,play=false){
+      if(episode.locked)return;
+      if(selected!==episode){
+        list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        button.setAttribute('aria-current','true');
+        selected=episode;
+        title.textContent=episode.title;
+        meta.textContent='EP '+pad(episode.number)+' / '+pad(data.radio.episodes.length);
+        audio.hidden=!episode.src;
+        status.textContent=episode.src?'':'音源公開待ち';
+        if(episode.src)audio.src=episode.src;
+        else if(audio.hasAttribute('src')){
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        }
+      }
+      if(play && episode.src)audio.play().catch(error=>{
+        if(error.name!=='AbortError')status.textContent='再生できませんでした。プレーヤーからもう一度お試しください。';
+      });
+    }
+    const entries=data.radio.episodes.map(episode=>{
+      const item=node('li');
+      const number=pad(episode.number);
+      const button=btn('',()=>select(episode,button,true),'mos-radio-episode');
+      button.disabled=episode.locked;
+      button.setAttribute('aria-label','第'+episode.number+'回 '+(episode.locked?'未解放':episode.title));
+      button.append(node('span','mos-radio-number',number));
+      if(episode.locked)button.append(icon('private'),node('span','','LOCKED'));
+      else button.append(node('span','',episode.src?'PLAY':'準備中'));
+      item.append(button);
+      list.append(item);
+      return {episode,button};
+    });
+    body.append(cover,player,list);
+    const first=entries.find(entry=>!entry.episode.locked);
+    if(first)select(first.episode,first.button);
   }
 
   function renderApp(key,body){
@@ -547,6 +630,9 @@
         sync();
         break;
       }
+      case 'radio':
+        renderRadio(body);
+        break;
       case 'memo':
         body.append(node('p','mos-kicker','NOTEPAD / MEMO.txt'),node('pre','mos-document',data.memo));
         break;
@@ -662,8 +748,15 @@
     }
   });
   for(const event of ['play','pause','emptied','error'])bgm.addEventListener(event,()=>{
+    if(event==='play' && !bgm.paused)radioAudio?.pause();
     const player=windows.get('music');
     if(player)player.sync?.();
+  });
+
+  bgm.addEventListener('volumechange',()=>{
+    if(!radioAudio)return;
+    radioAudio.muted=bgm.muted;
+    radioAudio.volume=bgm.volume;
   });
 
   dialog.addEventListener('click',event=>event.stopPropagation());
