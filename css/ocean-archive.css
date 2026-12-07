@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(12px, 2.4vh, 26px);
+  gap: clamp(9px, 2vh, 22px);
   padding: max(18px, env(safe-area-inset-top)) clamp(18px, 6vw, 105px)
     max(16px, env(safe-area-inset-bottom));
   color: #edfffa;
@@ -13,15 +13,16 @@
 }
 #extraWorld .seaContent {
   display: block;
-  width: min(100%, 34rem);
+  width: min(100%, 38rem);
   max-width: 100%;
   margin: auto 0;
   text-shadow: 0 2px 4px #00100e, 0 2px 13px #00100e;
 }
 #extraWorld .seaContent h1 {
-  font-size: clamp(2.75rem, 7.9vw, 7rem);
+  font-size: clamp(2.1rem, 5.5vw, 5rem);
+  text-wrap: balance;
   letter-spacing: .035em;
-  line-height: .98;
+  line-height: 1.14;
   color: #ecfffb;
 }
 #extraWorld .seaContent p {
@@ -44,7 +45,7 @@
   background: #b1f1e5;
 }
 #extraWorld #seaLine { min-height: 1.6em; margin: .55rem 0 0; }
-#extraWorld .seaFoot { color: #ccf1e9; text-shadow: 0 1px 5px #04110f; }
+
 @media (max-width: 640px) {
   #extraWorld:not([hidden]) {
     background:
@@ -53,7 +54,111 @@
       #081418 url('../images/underground/ocean-archive.webp') 57% 45% / cover no-repeat;
   }
   #extraWorld .seaContent { margin: auto 0 0; }
-  #extraWorld .seaContent h1 { font-size: clamp(2.7rem, 13.5vw, 4.25rem); }
+  #extraWorld .seaContent h1 { font-size: clamp(1.95rem, 8vw, 3.4rem); }
   #extraWorld .seaContent p { margin-block: .47rem; }
   #extraWorld #seaTalk { margin-top: .28rem; }
+}
+#extraWorld .sea-title-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(38svh, 410px);
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 2px 8px #020c15) drop-shadow(0 0 17px #8ddde563);
+}
+#extraWorld .sea-player {
+  --sea-cream: #f4fffa;
+  --sea-glow: #91dfd9;
+  position: relative;
+  width: min(100%, 23rem);
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: clamp(12px,2.3vh,22px);
+  padding: 11px 14px 13px;
+  color: var(--sea-cream);
+  background: linear-gradient(119deg,#071c2aef, #0b313ddd 61%,#102b38e8);
+  border: 1px solid #a0eeea69;
+  border-radius: 17px 17px 23px 17px;
+  box-shadow: 0 12px 30px #010c146b, inset 0 0 19px #90ded20d;
+  text-shadow: none;
+  font: 500 .75rem/1.4 system-ui,sans-serif;
+}
+.sea-player::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .68;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 83% 30%, #b5ffef90 0 1px,transparent 2px),
+    radial-gradient(circle at 93% 47%, #b5ffef80 0 2px,transparent 3px),
+    radial-gradient(circle at 88% 15%, #b5ffef50 0 3px,transparent 4px),
+    repeating-radial-gradient(ellipse at 110% 120%,transparent 0 11px,#9cfce51f 12px 13px,transparent 14px 21px);
+}
+.sea-player-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #adf6eb31;
+}
+.sea-player-emblem {
+  display: grid;
+  flex: 0 0 41px;
+  height: 41px;
+  place-items: center;
+  color: var(--sea-glow);
+  border: 1px solid #a1f3e280;
+  background: #a7efdd14;
+  border-radius: 50%;
+}
+.sea-player-emblem svg { width: 27px; height: 27px; }
+.sea-player-label { color: #a4e5e1; font: 700 .62rem/1.25 system-ui,sans-serif; letter-spacing: .19em; }
+#extraWorld #seaTrackTitle {
+  margin: .15em 0 0;
+  color: var(--sea-cream);
+  font: 600 clamp(.98rem,3.8vw,1.2rem)/1.35 'Yu Mincho',Georgia,serif;
+  letter-spacing: .08em;
+}
+.sea-player-controls { display: flex; gap: clamp(8px,3vw,14px); align-items: center; margin-top: 8px; }
+.sea-transport { display: flex; gap: 5px; }
+#extraWorld .sea-control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #92dfd88c;
+  border-radius: 50%;
+  color: #ddfffb;
+  background: #103946;
+  cursor: pointer;
+}
+#extraWorld #seaPlay { background: #96e7df; color: #072430; }
+#extraWorld .sea-control:is(:hover,:focus-visible):not(:disabled) { background: #d1fff8; color: #052631; }
+#extraWorld .sea-control:disabled { opacity: .48; cursor: default; }
+#extraWorld .sea-control svg { width: 21px; height: 21px; }
+#extraWorld :is(.sea-control,#seaVolume):focus-visible { outline: 2px solid #c9fff2; outline-offset: 2px; }
+.sea-volume {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: 7px;
+  color: #e4faf7;
+  font-variant-numeric: tabular-nums;
+}
+#seaVolume { grid-column: 1/-1; grid-row: 2; width: 100%; min-width: 0; height: 25px; margin: 0; accent-color: #95e2dd; }
+#seaVolumeReadout { grid-column: 2; grid-row: 1; min-width: 4ch; text-align: right; color: #a4e5e1; }
+#extraWorld .seaContent .sea-player-status { margin: .45rem 0 0; font-size: .75rem; }
+#extraWorld .sea-player-status[hidden], #extraWorld #seaLine:empty { display: none; }
+@media (max-width: 640px) {
+  #extraWorld .sea-title-art { max-height: min(34svh, 285px); }
+  #extraWorld .seaContent #seaTalk { margin-top: .65rem; }
 }
