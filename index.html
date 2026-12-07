@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=corner-logo">
+<link rel="stylesheet" href="css/ocean-archive.css?v=music-tab">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -405,71 +405,77 @@
       <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
     </h1>
     <nav class="sea-entry-nav" aria-label="月のかけらとくらげの灯">
-      <button class="extraBack" id="seaBack" type="button">← Extra archive</button>
+      <button class="extraBack" id="seaBack" type="button" aria-label="Extra archiveへ戻る">
+        <span class="sea-back-full" aria-hidden="true">← Extra archive</span><span class="sea-back-short" aria-hidden="true">← Back</span>
+      </button>
       <button id="seaStoryOpen" type="button" aria-haspopup="dialog" aria-controls="seaStory" lang="en">Story</button>
+      <button id="seaMusicOpen" type="button" aria-haspopup="dialog" aria-controls="seaMusic" lang="en">Music</button>
     </nav>
     <div class="seaContent">
       <p>EXTRA 01 / A WORLD APART</p>
       <p>海の底に眠る、もうひとつの物語。</p>
-      <section class="sea-player" aria-label="音楽プレイヤー">
-        <div class="sea-player-heading">
-          <span class="sea-player-emblem" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-              <path d="M3 12q3-3 6 0t6 0 6 0 6 0M3 17q3-3 6 0t6 0 6 0 6 0M3 22q3-3 6 0t6 0 6 0 6 0"/>
-              <path d="M25 5v4m-2-2h4"/>
-            </svg>
-          </span>
-          <div>
-            <span class="sea-player-label" id="seaTrackNumber" lang="en">OCEAN AUDIO · 01</span>
-            <h2 id="seaTrackTitle" aria-live="polite">くらげの灯</h2>
-          </div>
-        </div>
-        <div class="sea-visualizer" aria-hidden="true">
-          <svg viewBox="0 0 320 54" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="seaWaveColors">
-                <stop stop-color="#67d7ed" stop-opacity=".15"/>
-                <stop offset=".32" stop-color="#7ef4df"/>
-                <stop offset=".64" stop-color="#cab2ff"/>
-                <stop offset="1" stop-color="#8e82ea" stop-opacity=".2"/>
-              </linearGradient>
-            </defs>
-            <path class="sea-wave sea-wave-back" d="M0 29Q40 26 80 31T160 29T240 31T320 29"/>
-            <path class="sea-wave sea-wave-middle" d="M0 28Q40 32 80 26T160 29T240 24T320 28"/>
-            <path class="sea-wave sea-wave-front" d="M0 27Q40 25 80 29T160 25T240 28T320 27"/>
-            <g class="sea-visualizer-points">
-              <circle cx="51" cy="38" r="1.2"/><circle cx="102" cy="14" r="1.5"/>
-              <circle cx="164" cy="39" r="1"/><circle cx="219" cy="16" r="1.4"/><circle cx="266" cy="34" r="1.1"/>
-            </g>
-          </svg>
-        </div>
-        <div class="sea-player-lower">
-          <div class="sea-player-controls">
-            <div class="sea-transport">
-              <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-              </button>
-              <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
-              </button>
-            </div>
-            <div class="sea-volume">
-              <label for="seaVolume">音量</label>
-              <input id="seaVolume" type="range" min="0" max="100" value="20">
-              <output id="seaVolumeReadout" for="seaVolume">20%</output>
-            </div>
-          </div>
-          <section class="sea-lyrics" aria-labelledby="seaLyricsHeading">
-            <h3 id="seaLyricsHeading">歌詞</h3>
-            <div class="sea-lyrics-copy" id="seaLyricsCopy" role="region" aria-label="歌詞本文" tabindex="0"></div>
-          </section>
-        </div>
-        <div class="sea-track-list" id="seaTrackList" role="group" aria-label="収録曲"></div>
-        <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
-        <audio id="seaAudio" playsinline preload="none" hidden></audio>
-      </section>
     </div>
   </div>
+  <dialog class="sea-music" id="seaMusic" aria-label="Music" lang="ja">
+    <button id="seaMusicClose" type="button" aria-label="Musicを閉じる" autofocus>×</button>
+    <section class="sea-player" aria-label="音楽プレイヤー">
+      <div class="sea-player-heading">
+        <span class="sea-player-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+            <path d="M3 12q3-3 6 0t6 0 6 0 6 0M3 17q3-3 6 0t6 0 6 0 6 0M3 22q3-3 6 0t6 0 6 0 6 0"/>
+            <path d="M25 5v4m-2-2h4"/>
+          </svg>
+        </span>
+        <div>
+          <span class="sea-player-label" id="seaTrackNumber" lang="en">OCEAN AUDIO · 01</span>
+          <h2 id="seaTrackTitle" aria-live="polite">くらげの灯</h2>
+        </div>
+      </div>
+      <div class="sea-visualizer" aria-hidden="true">
+        <svg viewBox="0 0 320 54" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="seaWaveColors">
+              <stop stop-color="#67d7ed" stop-opacity=".15"/>
+              <stop offset=".32" stop-color="#7ef4df"/>
+              <stop offset=".64" stop-color="#cab2ff"/>
+              <stop offset="1" stop-color="#8e82ea" stop-opacity=".2"/>
+            </linearGradient>
+          </defs>
+          <path class="sea-wave sea-wave-back" d="M0 29Q40 26 80 31T160 29T240 31T320 29"/>
+          <path class="sea-wave sea-wave-middle" d="M0 28Q40 32 80 26T160 29T240 24T320 28"/>
+          <path class="sea-wave sea-wave-front" d="M0 27Q40 25 80 29T160 25T240 28T320 27"/>
+          <g class="sea-visualizer-points">
+            <circle cx="51" cy="38" r="1.2"/><circle cx="102" cy="14" r="1.5"/>
+            <circle cx="164" cy="39" r="1"/><circle cx="219" cy="16" r="1.4"/><circle cx="266" cy="34" r="1.1"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sea-player-lower">
+        <div class="sea-player-controls">
+          <div class="sea-transport">
+            <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="sea-volume">
+            <label for="seaVolume">音量</label>
+            <input id="seaVolume" type="range" min="0" max="100" value="20">
+            <output id="seaVolumeReadout" for="seaVolume">20%</output>
+          </div>
+        </div>
+        <section class="sea-lyrics" aria-labelledby="seaLyricsHeading">
+          <h3 id="seaLyricsHeading">歌詞</h3>
+          <div class="sea-lyrics-copy" id="seaLyricsCopy" role="region" aria-label="歌詞本文" tabindex="0"></div>
+        </section>
+      </div>
+      <div class="sea-track-list" id="seaTrackList" role="group" aria-label="収録曲"></div>
+      <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
+      <audio id="seaAudio" playsinline preload="none" hidden></audio>
+    </section>
+  </dialog>
   <dialog class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
     <button id="seaStoryClose" type="button" aria-label="Storyを閉じる" autofocus>×</button>
     <p class="sea-story-kicker">月のかけらとくらげの灯</p>
@@ -528,7 +534,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=lyrics-panel"></script>
+<script src="js/ocean-archive.js?v=music-tab"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
