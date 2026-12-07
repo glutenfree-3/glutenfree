@@ -73,6 +73,14 @@
   #extraWorld .seaContent { position: static; margin: auto 0 0; }
   #extraWorld .seaContent p { margin-block: .47rem; }
 }
+@media (max-width: 760px) and (orientation: portrait) {
+  #extraWorld:not([hidden]) {
+    background:
+      linear-gradient(180deg, #020d14a9, transparent 16%),
+      linear-gradient(0deg, #030d14fb, #05151da8 24%, transparent 59%),
+      #081418 var(--sea-art-image, url('../images/underground/ocean-archive.webp')) var(--sea-art-portrait-x,59%) var(--sea-art-y,45%) / cover no-repeat;
+  }
+}
 #extraWorld .sea-title-art {
   display: block;
   width: 100%;

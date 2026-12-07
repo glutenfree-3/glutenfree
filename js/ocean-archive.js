@@ -314,7 +314,12 @@
   $('extraReturn').addEventListener('click',closeExtra);
   selectTrack(0);
 
-  function diveSound(){if(!sfxEnabled || bgm.muted)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();c.resume().catch(()=>{});const t=c.currentTime;const master=c.createGain();master.gain.value=.55;master.connect(c.destination);const len=Math.floor(c.sampleRate*2.5),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let z=0;for(let i=0;i<len;i++){z=.96*z+.04*(Math.random()*2-1);d[i]=z*3}const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(1300,t);f.frequency.exponentialRampToValueAtTime(180,t+2.3);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.33,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+2.45);n.connect(f).connect(g).connect(master);n.start(t);for(let i=0;i<24;i++){const a=t+.06+i*.087+Math.random()*.045,o=c.createOscillator(),v=c.createGain(),freq=140+Math.random()*490;o.type='sine';o.frequency.setValueAtTime(freq,a);o.frequency.exponentialRampToValueAtTime(freq*(1.5+Math.random()),a+.14);v.gain.setValueAtTime(.001,a);v.gain.exponentialRampToValueAtTime(.10+Math.random()*.10,a+.026);v.gain.exponentialRampToValueAtTime(.001,a+.19);o.connect(v).connect(master);o.start(a);o.stop(a+.20)}setTimeout(()=>c.close().catch(()=>{}),2800)}catch(e){}}
+  const diveAudio=$('seaDiveAudio');
+  function diveSound() {
+    if(!sfxEnabled||bgm.muted)return;
+    diveAudio.currentTime=0;
+    diveAudio.play().catch(()=>{});
+  }
 
   $('enterSea').addEventListener('click',async ()=>{
     if(diving)return;
@@ -352,12 +357,13 @@
     }
   });
 
+  // Desktop positions preserve the wide composition. Portrait positions follow Zeesh's face.
   const topArt=[
-    ['ocean-archive.webp'],
-    ['ocean-top-01.webp','54%','50%'],
-    ['ocean-top-02.webp','53%','50%'],
-    ['ocean-top-03.webp','51%','47%'],
-    ['ocean-top-05.webp?v=8212ea69','54%','45%']
+    {file:'ocean-archive.webp', portraitX:'59%'},
+    {file:'ocean-top-01.webp', x:'54%', y:'50%', portraitX:'62%'},
+    {file:'ocean-top-02.webp', x:'53%', y:'50%', portraitX:'61%'},
+    {file:'ocean-top-03.webp', x:'51%', y:'47%', portraitX:'46%'},
+    {file:'ocean-top-05.webp?v=8212ea69', x:'54%', y:'45%', portraitX:'52%'}
   ];
   const artFadeLayer=$('seaArtFade');
   let artFade=null;
@@ -376,7 +382,7 @@
   function switchTopArt(step) {
     requestedArt=(requestedArt+step+topArt.length)%topArt.length;
     const index=requestedArt, request=++artRequest;
-    const [file,x,y]=topArt[index];
+    const {file,x,y,portraitX}=topArt[index];
     const image=new Image();
     image.onload=()=>{
       if(request!==artRequest)return;
@@ -392,7 +398,7 @@
       }
       selectedArt=index;
       ocean.style.setProperty('--sea-art-image',`url("${image.src}")`);
-      for(const [prop,value] of [['--sea-art-x',x],['--sea-art-y',y]]) {
+      for(const [prop,value] of [['--sea-art-x',x],['--sea-art-y',y],['--sea-art-portrait-x',portraitX]]) {
         if(value)ocean.style.setProperty(prop,value);
         else ocean.style.removeProperty(prop);
       }
