@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-zeesh-full">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-story-bgm">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=3">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
@@ -417,6 +417,10 @@
         <img class="sea-title-art" src="images/underground/ocean-archive-title.png" width="645" height="395" alt="月のかけらとくらげの灯">
       </h1>
       <p>海の底に眠る、もうひとつの物語。</p>
+      <button id="seaTopBgm" class="sea-top-bgm" type="button" aria-label="BGMを再生">
+        <span id="seaTopBgmIcon" aria-hidden="true">▶</span>
+        <span id="seaTopBgmText" aria-hidden="true">BGM 再生</span>
+      </button>
     </div>
   </div>
   <dialog class="sea-music" id="seaMusic" aria-label="Music" lang="ja">
@@ -478,13 +482,20 @@
   </dialog>
   <dialog class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
     <button id="seaStoryClose" type="button" aria-label="Storyを閉じる" autofocus>×</button>
-    <p class="sea-story-kicker">月のかけらとくらげの灯</p>
-    <h2 id="seaStoryHeading" lang="en">Story</h2>
-    <p>陽の光も届かない、深い深い海の底。</p>
-    <p>空から降る月のかけらと、<br>仄かに揺らめく海月の灯。</p>
-    <p>静寂のなか、ゼーシュは独り佇んでいました。</p>
-    <p>やがて、小さな光に導かれるように、<br>いくつもの物語が巡り合う。</p>
-    <p>月のかけらと海月の灯に秘められた、<br>まだ誰も知らない秘密とは――。</p>
+    <header class="sea-story-banner">
+      <img src="images/underground/ocean-story-background.webp" width="1216" height="832" loading="lazy" alt="">
+      <div class="sea-story-title">
+        <p class="sea-story-kicker">月のかけらとくらげの灯</p>
+        <h2 id="seaStoryHeading" lang="en">Story</h2>
+      </div>
+    </header>
+    <div class="sea-story-copy">
+      <p>陽の光も届かない、深い深い海の底。</p>
+      <p>空から降る月のかけらと、<br>仄かに揺らめく海月の灯。</p>
+      <p>静寂のなか、ゼーシュは独り佇んでいました。</p>
+      <p>やがて、小さな光に導かれるように、<br>いくつもの物語が巡り合う。</p>
+      <p>月のかけらと海月の灯に秘められた、<br>まだ誰も知らない秘密とは――。</p>
+    </div>
   </dialog>
   <dialog class="sea-character" id="seaCharacter" aria-label="Character">
     <button id="seaCharacterClose" type="button" aria-label="Characterを閉じる" autofocus>×</button>
@@ -538,7 +549,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=ocean-secret-moon"></script>
+<script src="js/ocean-archive.js?v=ocean-story-bgm"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

@@ -3,7 +3,7 @@
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
-  const status=$('seaPlayerStatus');
+  const status=$('seaPlayerStatus'), topBgm=$('seaTopBgm');
   const tracklist=$('seaTrackList'), lyricsCopy=$('seaLyricsCopy');
   const tracks=[
     {title:'くらげの灯', src:'music/track-06.mp3', lyrics:`水面を叩いた　雨の音
@@ -138,6 +138,9 @@
   function syncPlayer() {
     const playing=!audio.paused && !audio.ended;
     play.setAttribute('aria-label',playing?'一時停止':'再生');
+    topBgm.setAttribute('aria-label',playing?'BGMを停止':'BGMを再生');
+    $('seaTopBgmIcon').textContent=playing?'■':'▶';
+    $('seaTopBgmText').textContent=playing?'BGM 停止':'BGM 再生';
     play.innerHTML=playing
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
@@ -234,6 +237,11 @@
     if(ocean.hidden)return;
     if(audio.paused)startSea();
     else audio.pause();
+  });
+  topBgm.addEventListener('click',()=>{
+    if(ocean.hidden)return;
+    if(audio.paused||audio.ended)startSea();
+    else stopSea();
   });
   stop.addEventListener('click',()=>{
     stopSea();

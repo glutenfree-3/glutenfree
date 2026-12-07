@@ -254,22 +254,98 @@
   position: fixed;
   box-sizing: border-box;
   inset: 0;
-  width: min(calc(100% - 28px), 35rem);
+  width: min(calc(100% - 24px), 33rem);
   max-height: calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: auto;
-  padding: clamp(16px,4vw,30px);
+  padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #a0dce384;
-  border-top: 2px solid #a4ede3;
-  border-radius: 2px 17px 17px;
+  border: 1px solid #afc9c080;
+  border-radius: 17px;
   color: #edf4f7;
-  background:
-    linear-gradient(90deg,#030e19ba,#030e194f 28%,#030e194f 72%,#030e19ba),
-    #071624 url('../images/underground/ocean-story-background.webp') center / 100% 100% no-repeat;
-  text-shadow: 0 1px 5px #030c15, 0 2px 14px #030c15;
-  box-shadow: 0 18px 55px #020d18a3;
+  background: #071a22;
+  box-shadow: 0 18px 55px #020d18bb, inset 0 0 0 4px #92c9c212;
 }
+#extraWorld .sea-story-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(140px, 23svh, 220px);
+  padding: 22px 49px;
+  text-align: center;
+}
+#extraWorld .sea-story-banner img,
+#extraWorld .sea-story-banner::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#extraWorld .sea-story-banner img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 51%;
+}
+#extraWorld .sea-story-banner::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg,#071a22,transparent 42%), radial-gradient(ellipse at center,#04151d35,transparent 70%);
+  pointer-events: none;
+}
+#extraWorld #seaStoryClose { z-index: 1; }
+#extraWorld .sea-story-title { text-shadow: 0 1px 9px #01070c; }
+#extraWorld .sea-story-title h2 {
+  margin: .14em 0 0;
+  color: #f8f3e4;
+  font: 400 clamp(2rem,8vw,3.4rem)/1.05 Georgia,serif;
+  letter-spacing: .09em;
+}
+#extraWorld .sea-story-kicker {
+  margin: 0;
+  color: #d0ece6;
+  font: 500 clamp(.67rem,2.3vw,.83rem)/1.45 'Yu Mincho', Georgia,serif;
+  letter-spacing: .13em;
+}
+#extraWorld .sea-story-copy {
+  padding: 0 clamp(15px,6vw,37px) clamp(19px,4vh,32px);
+  text-align: center;
+}
+#extraWorld .sea-story-copy::before,
+#extraWorld .sea-story-copy::after {
+  content: '◇';
+  display: block;
+  width: min(9rem,65%);
+  margin: 0 auto .85rem;
+  color: #bcd6c6;
+  background: linear-gradient(90deg,transparent,#b5d4c99c 42%,transparent 42% 58%,#b5d4c99c 58%,transparent) center / 100% 1px no-repeat;
+  font: 400 .87rem/1.25 Georgia,serif;
+}
+#extraWorld .sea-story-copy::after { margin: .8rem auto 0; opacity: .8; }
+#extraWorld .sea-story-copy p {
+  margin: .72em 0 0;
+  color: #e5efef;
+  font: 400 clamp(.83rem,3vw,1.01rem)/1.68 'Yu Mincho', 'Noto Serif CJK JP', Georgia,serif;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+#extraWorld .sea-story-copy p:first-child { margin-top: 0; color: #f5ead1; }
+#extraWorld .sea-top-bgm {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: 40px;
+  margin-top: .15rem;
+  padding: .4rem .8rem;
+  color: #dbf7ed;
+  border: 1px solid #8acbc990;
+  border-radius: 5px;
+  background: #09252bdc;
+  font: 600 .75rem/1.3 system-ui,sans-serif;
+  cursor: pointer;
+}
+#extraWorld .sea-top-bgm:is(:hover,:focus-visible) { background: #b1f1e5; color: #081c24; }
+#extraWorld #seaTopBgmIcon { font-size: .78rem; min-width: 1em; }
 #extraWorld :is(.sea-music,.sea-character) {
   position: fixed;
   box-sizing: border-box;
@@ -307,9 +383,6 @@
   cursor: pointer;
 }
 #extraWorld :is(#seaStoryClose,#seaMusicClose,#seaCharacterClose):is(:hover,:focus-visible) { color: #0a1b26; background: #b1f1e5; }
-.sea-story > h2 { margin: .35em 0 .7em; font: 650 clamp(1.3rem,4vw,1.9rem)/1.25 'Yu Mincho',Georgia,serif; }
-.sea-story > p { margin: .65em 0 0; font: 400 clamp(.875rem,2.8vw,1.05rem)/1.75 'Yu Mincho',Georgia,serif; overflow-wrap: anywhere; }
-.sea-story > .sea-story-kicker { margin: 0; padding-inline-end: 2.5rem; color: #a4ede3; font: 700 .66rem/1.3 system-ui,sans-serif; letter-spacing: .13em; }
 #extraWorld .sea-track-list {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
