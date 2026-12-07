@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let heroRotation, openingImage, movieQuipTimer, exitVoice;
+  let heroRotation, openingImage, movieQuipTimer, exitVoice, recoveryTimedOut;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -45,7 +45,7 @@
   const clock=node('span','jack-clock');
   clock.setAttribute('aria-hidden','true');
   admin.append(node('strong','','管理人を呼ぶ'),node('small','','CALL ORIGINAL ADMIN'),clock);
-  admin.addEventListener('click',requestRecovery);
+  admin.addEventListener('click',()=>requestRecovery());
   document.querySelector('.site-header').append(admin);
   document.getElementById('home').append(hero);
   const layer=node('div','jack-effects');
@@ -142,8 +142,7 @@
     const remaining=deadline-Date.now();
     const seconds=Math.max(0,Math.ceil(remaining/1000));
     clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-    if(seconds===0)restoreImmediately(true,true,true);
-    else if(phase==='active' && remaining<=5000)updateTemporaryBgmReturn(1-remaining/5000);
+    if(seconds===0)requestRecovery(true);
   }
   function startClock(){
     deadline=Date.now()+config.durationMs;
@@ -151,6 +150,12 @@
     clockTimer=setInterval(updateClock,250);
     limitTimer=setTimeout(updateClock,config.durationMs);
   }
+  // The audio clock owns the handoff so a slow start never cuts off the final line.
+  bgm.addEventListener('ended',()=>{
+    if(!mode || !temporaryBgm)return;
+    if(phase==='active')restoreImmediately(true,true,true);
+    else if(phase==='recovery')finishRecovery();
+  });
   document.addEventListener('visibilitychange',updateClock);
   window.addEventListener('focus',updateClock);
 
@@ -465,22 +470,40 @@
     clearTimers(effectTimers);
     layer.replaceChildren();
   }
-  function requestRecovery(){
-    if(phase!=='active'||!mode||document.querySelector('dialog[open]'))return;
+  function finishRecovery(){
+    if(phase==='recovery')restoreImmediately(true,recoveryTimedOut,true);
+  }
+  function requestRecovery(timedOut=false){
+    if(phase!=='active'||!mode)return;
+    if(document.querySelector('dialog[open],#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])')){
+      if(timedOut)restoreImmediately(true,true,true);
+      return;
+    }
+    recoveryTimedOut=timedOut;
     runNumber++;
+    clearInterval(clockTimer);
+    clearTimeout(limitTimer);
     clearTimers(timers);
     stopEffects();
     stopVoice();
-    if(temporaryBgm)bgm.pause();
+    const playFinale=temporaryBgm && !bgm.paused && !bgm.ended && !bgm.error && !bgm.muted && bgm.volume>0;
     showOverlay('recovery','管理人による復旧');
     kicker.textContent='ADMIN ACCESS：MIDORI';
     headline.textContent='FORCED RECOVERY…';
     addLog('> REMOVING UNAUTHORIZED CAT…');
     artBox.append(asset(config.mascot,'jack-alert-cat'));
-    playTone('recovery');
-    later(()=>restoreImmediately(true,false,true),motion.matches?380:770);
     skip.focus();
+    if(playFinale){
+      if(bgm.currentTime<config.finaleStart)bgm.currentTime=config.finaleStart;
+      // Only a stalled or failed stream should reach this deadline.
+      const remaining=Number.isFinite(bgm.duration)?Math.max(0,bgm.duration-bgm.currentTime):10;
+      later(finishRecovery,Math.max(1600,(remaining+2)*1000));
+    }else{
+      playTone('recovery');
+      later(finishRecovery,motion.matches?380:770);
+    }
   }
+  bgm.addEventListener('error',finishRecovery);
   function showExitScreen(timedOut){
     showOverlay('exit-screen','ジョーカータイム終了');
     kicker.textContent=timedOut?'JOKER TIME 終了':'ADMIN ACCESS：MIDORI';
