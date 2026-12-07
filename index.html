@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=midori-fm-icon">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=kurage-light">
+<link rel="stylesheet" href="css/ocean-archive.css?v=three-tracks">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -414,8 +414,8 @@
             </svg>
           </span>
           <div>
-            <span class="sea-player-label" lang="en">OCEAN AUDIO · 01</span>
-            <h2 id="seaTrackTitle">くらげの灯</h2>
+            <span class="sea-player-label" id="seaTrackNumber" lang="en">OCEAN AUDIO · 01</span>
+            <h2 id="seaTrackTitle" aria-live="polite">くらげの灯</h2>
           </div>
         </div>
         <div class="sea-visualizer" aria-hidden="true">
@@ -452,22 +452,13 @@
             <output id="seaVolumeReadout" for="seaVolume">20%</output>
           </div>
         </div>
+        <div class="sea-track-list" id="seaTrackList" role="group" aria-label="収録曲"></div>
         <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
-        <audio id="seaAudio" src="music/track-06.mp3" loop playsinline preload="none" hidden></audio>
+        <audio id="seaAudio" loop playsinline preload="none" hidden></audio>
       </section>
-      <details class="sea-lyrics">
+      <details class="sea-lyrics" id="seaLyrics">
         <summary>歌詞を読む</summary>
-        <div class="sea-lyrics-copy">
-          <p>水面を叩いた　雨の音<br>遠い季節を　連れてくる</p>
-          <p>胸に咲くのは　くらげの灯<br>骨の隙間を　泳ぐ夢</p>
-          <p>ああ　幾千の夜を越え<br>なお消えぬ　声がある</p>
-          <p>眠れ　眠れ　月を　胸に抱き<br>我は唄わん　果てなき海を</p>
-          <p>燃える緋色の　髪を解き<br>冷たい潮に　身を委ね</p>
-          <p>もう一度だけ　空を見たい<br>もう一度だけ　声を聞きたい</p>
-          <p>眠れ　眠れ　蒼き淵よ<br>還れ　還れ　うたかたの子よ</p>
-          <p>千の悲しみ　胸に宿し<br>我は唄わん　終わらぬ海を</p>
-          <p>光は　ここにある</p>
-        </div>
+        <div class="sea-lyrics-copy" id="seaLyricsCopy"></div>
       </details>
       <div class="sea-entry-actions">
         <button id="seaTalk" type="button">波の音を聴く</button>
@@ -533,7 +524,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=hero-neon-logo"></script>
 <script src="js/part-01.js?v=ghost-level"></script>
-<script src="js/ocean-archive.js?v=kurage-light"></script>
+<script src="js/ocean-archive.js?v=three-tracks"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
