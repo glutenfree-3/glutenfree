@@ -45,7 +45,26 @@
 名前も知らぬ　光の子
 
 夜のしじまに`},
-    {title:'青のまどろみ', src:'music/ocean-archive/ao-no-madoromi.m4a'}
+    {title:'光の迷い子', src:'music/ocean-archive/hikari-no-mayoigo.m4a', lyrics:`ある夜　海に落ちてきた
+名前も知らない　光の子
+どこから来たのと　尋ねても
+小さく揺れるばかりでした
+
+ゆらゆら　ゆらめく
+蒼の向こう
+くらげがひとつ　灯をともす
+
+きらきら　こぼれる
+月の色
+光の迷い子　どこへゆく
+
+遠いお空を　知らぬまま
+くらげと光は　旅をする
+いつしかふたつの　小さな灯
+ひとつの夢を　見るのでした
+
+深い深い　海の底
+今夜もどこかで　灯がともる`}
   ];
   const buttons=tracks.map(({title},index)=>{
     const button=document.createElement('button');
@@ -318,17 +337,14 @@
     ['ocean-top-03.webp','51%','47%'],
     ['ocean-top-05.webp','54%','45%']
   ];
-  const artCount=$('seaArtCount'), artPlay=$('seaArtPlay'), artFadeLayer=$('seaArtFade');
+  const artFadeLayer=$('seaArtFade');
   let artFade=null;
-  let artTimer=0, autoplayArt=!reducedMotion.matches;
+  let artTimer=0;
 
   function syncArtRotation() {
     clearTimeout(artTimer);
     artTimer=0;
-    artPlay.textContent=autoplayArt?'⏸':'▶';
-    artPlay.setAttribute('aria-label',autoplayArt?'スライドショーを一時停止':'スライドショーを再生');
-    artCount.setAttribute('aria-live',autoplayArt?'off':'polite');
-    if(!autoplayArt||ocean.hidden||diving||document.hidden||story.open||music.open||character.open)return;
+    if(reducedMotion.matches||ocean.hidden||diving||document.hidden||story.open||music.open||character.open)return;
     artTimer=setTimeout(()=>{
       switchTopArt(1);
       syncArtRotation();
@@ -358,28 +374,16 @@
         if(value)ocean.style.setProperty(prop,value);
         else ocean.style.removeProperty(prop);
       }
-      artCount.textContent=String(index+1).padStart(2,'0')+' / '+String(topArt.length).padStart(2,'0');
     };
     image.onerror=()=>{if(request===artRequest)requestedArt=selectedArt;};
     image.src='images/underground/'+file;
   }
-  for(const [control,step] of [['seaArtPrev',-1],['seaArtNext',1]]) {
-    $(control).addEventListener('click',()=>{
-      switchTopArt(step);
-      syncArtRotation();
-    });
-  }
-  artPlay.addEventListener('click',()=>{
-    autoplayArt=!autoplayArt;
-    syncArtRotation();
-  });
   reducedMotion.addEventListener('change',()=>{
     if(reducedMotion.matches){
       artFade?.cancel();
       artFade=null;
       artFadeLayer.style.removeProperty('background');
     }
-    autoplayArt=!reducedMotion.matches;
     syncArtRotation();
   });
   document.addEventListener('visibilitychange',syncArtRotation);

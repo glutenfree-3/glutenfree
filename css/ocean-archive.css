@@ -353,28 +353,6 @@
   #extraWorld #seaBack { min-width: 40px; }
 }
 
-#extraWorld .sea-art-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: .1rem;
-  color: #ddf9f4;
-  background: #041c22cf;
-  border: 1px solid #8ae4d071;
-  border-radius: 6px;
-  font: 600 .72rem/1 system-ui,sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-#extraWorld .sea-art-controls button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font: 500 1.35rem/1 system-ui,sans-serif;
-  cursor: pointer;
-}
-#extraWorld .sea-art-controls button:is(:hover,:focus-visible) { color: #081c24; background: #b1f1e5; }
-
 #extraWorld .sea-character {
   width: min(56rem, calc(100% - 28px));
   padding: clamp(12px, 2.5vw, 24px);
@@ -399,10 +377,4 @@
   text-align: center;
   color: #c9f5ec;
   letter-spacing: .09em;
-}
-
-#extraWorld #seaArtPlay {
-  margin-inline-start: .25rem;
-  border-inline-start: 1px solid #8ae4d071;
-  font-size: .95rem;
 }

@@ -18,7 +18,8 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-cover-fade">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-silver-player">
+<link rel="stylesheet" href="css/ocean-silver-player.css?v=1">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -27,7 +28,7 @@
     <div class="brand-cluster">
       <div class="site-brand">
         <div class="logo">gluten<span class="g">free</span><span class="g">_</span></div>
-        <p class="brand-subtitle" lang="en">\\\art / lore / media</p>
+        <p class="brand-subtitle" lang="en">\\\AI art / lore / media</p>
       </div>
       <div class="brand-player">
         <div class="mini-player" role="group" aria-label="音楽プレイヤー">
@@ -73,7 +74,7 @@
 </div>
 <div class="hero-wordmark" aria-hidden="true">
   gluten<span>free_</span>
-  <p class="brand-subtitle" lang="en">\\\art / lore / media</p>
+  <p class="brand-subtitle" lang="en">\\\AI art / lore / media</p>
 </div>
 <a class="hero-scroll" href="#characters" aria-label="キャラクターセクションへ" lang="en">SCROLL <span aria-hidden="true">↓</span></a>
 </section>
@@ -417,23 +418,12 @@
       </h1>
       <p>海の底に眠る、もうひとつの物語。</p>
     </div>
-    <div class="sea-art-controls" role="group" aria-label="トップ画像の切り替え">
-      <button id="seaArtPrev" type="button" aria-label="前のトップ画像">‹</button>
-      <span id="seaArtCount" aria-live="off" aria-atomic="true">01 / 05</span>
-      <button id="seaArtNext" type="button" aria-label="次のトップ画像">›</button>
-      <button id="seaArtPlay" type="button" aria-label="スライドショーを一時停止">⏸</button>
-    </div>
   </div>
   <dialog class="sea-music" id="seaMusic" aria-label="Music" lang="ja">
     <button id="seaMusicClose" type="button" aria-label="Musicを閉じる" autofocus>×</button>
     <section class="sea-player" aria-label="音楽プレイヤー">
+      <div class="sea-silver-crown" aria-hidden="true"></div>
       <div class="sea-player-heading">
-        <span class="sea-player-emblem" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-            <path d="M3 12q3-3 6 0t6 0 6 0 6 0M3 17q3-3 6 0t6 0 6 0 6 0M3 22q3-3 6 0t6 0 6 0 6 0"/>
-            <path d="M25 5v4m-2-2h4"/>
-          </svg>
-        </span>
         <div>
           <span class="sea-player-label" id="seaTrackNumber" lang="en">OCEAN AUDIO · 01</span>
           <h2 id="seaTrackTitle" aria-live="polite">くらげの灯</h2>
@@ -445,8 +435,8 @@
             <linearGradient id="seaWaveColors">
               <stop stop-color="#67d7ed" stop-opacity=".15"/>
               <stop offset=".32" stop-color="#7ef4df"/>
-              <stop offset=".64" stop-color="#cab2ff"/>
-              <stop offset="1" stop-color="#8e82ea" stop-opacity=".2"/>
+              <stop offset=".64" stop-color="#dcf5eb"/>
+              <stop offset="1" stop-color="#45998e" stop-opacity=".2"/>
             </linearGradient>
           </defs>
           <path class="sea-wave sea-wave-back" d="M0 29Q40 26 80 31T160 29T240 31T320 29"/>
@@ -473,6 +463,7 @@
             <input id="seaVolume" type="range" min="0" max="100" value="20">
             <output id="seaVolumeReadout" for="seaVolume">20%</output>
           </div>
+          <div class="sea-silver-moon" aria-hidden="true">☾</div>
         </div>
         <section class="sea-lyrics" aria-labelledby="seaLyricsHeading">
           <h3 id="seaLyricsHeading">歌詞</h3>
@@ -480,6 +471,7 @@
         </section>
       </div>
       <div class="sea-track-list" id="seaTrackList" role="group" aria-label="収録曲"></div>
+      <div class="sea-silver-seal" aria-hidden="true"><span>☾</span></div>
       <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
       <audio id="seaAudio" playsinline preload="none" hidden></audio>
     </section>
@@ -550,7 +542,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=ocean-cover-fade"></script>
+<script src="js/ocean-archive.js?v=ocean-silver-player"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
