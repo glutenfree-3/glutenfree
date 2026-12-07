@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let heroRotation, openingImage, movieQuipTimer;
+  let heroRotation, openingImage, movieQuipTimer, exitVoice;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -107,6 +107,10 @@
     } catch {}
   }
   function stopVoice(){
+    if(exitVoice) {
+      exitVoice=null;
+      audioArchive.setVoiceDucking(1,1.7);
+    }
     if(voice){
       voice.pause();
       voice=null;
@@ -256,8 +260,18 @@
   }
   function renderHero(){
     const copy=node('div','jack-hero-copy');
+    const title=node('h1','jack-hero-title');
+    const {src,alt,width,height}=config.heroTitle;
+    const logo=asset(src,'jack-hero-title-logo',alt);
+    logo.width=width;
+    logo.height=height;
+    logo.addEventListener('error',()=>{
+      title.classList.remove('jack-hero-title');
+      title.textContent=alt;
+    },{once:true});
+    title.append(logo);
     copy.append(node('p','jack-hero-kicker','WELCOME TO MY WEBSITE!'),
-      node('h1','','翡彩の食い倒れ奇譚'),
+      title,
       node('p','jack-hero-message','「よう来たなぁ！ 美味いもん食うて、いっぱい遊んで、腹いっぱいになって帰りや〜！」'));
     const stamp=node('p','jack-hero-sticker','新・管理人');
     stamp.setAttribute('aria-hidden','true');
@@ -394,6 +408,7 @@
     overlay.close();
     artBox.replaceChildren();
     navigate('#home');
+    audioArchive.enableAnalysis();
     beginTemporaryBgm(config.theme);
     say(config.voices.enter);
     startClock();
@@ -471,10 +486,15 @@
     kicker.textContent=timedOut?'JOKER TIME 終了':'ADMIN ACCESS：MIDORI';
     headline.textContent='SYSTEM RESTORED';
     addLog('不正ユーザー（猫）の排除に成功しました。');
-    const cue=say(config.voices.exit);
-    cue?.addEventListener('ended',()=>{
+    const finish=()=>{
       if(phase==='exit-screen'&&voice===cue)restoreImmediately(false);
-    },{once:true});
+    };
+    const cue=say(config.voices.exit,finish);
+    if(cue){
+      exitVoice=cue;
+      audioArchive.setVoiceDucking(.36);
+      for(const event of ['ended','error'])cue.addEventListener(event,finish,{once:true});
+    }
     later(()=>restoreImmediately(false),cue?11500:1700);
     exit.focus();
   }

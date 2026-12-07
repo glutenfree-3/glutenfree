@@ -28,7 +28,8 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   fileSpectrum.setAttribute('aria-hidden', 'true');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let analyser;
-  let output;
+  let output, voiceGain;
+  let voiceLevel=1;
   let samples;
   let frequencies;
   let frame = 0;
@@ -209,7 +210,10 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
       node.fftSize = 2048;
       node.smoothingTimeConstant = .55;
       const gain = context.createGain();
-      context.createMediaElementSource(audio).connect(node).connect(gain).connect(context.destination);
+      const duck = context.createGain();
+      duck.gain.value = voiceLevel;
+      context.createMediaElementSource(audio).connect(node).connect(gain).connect(duck).connect(context.destination);
+      voiceGain = duck;
       analyser = node;
       output = gain;
       updateVolume();
@@ -219,6 +223,29 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
       setPlaying(root.dataset.playing === 'true');
     } catch {
       // Playback and the idle display still work without an analyser.
+    }
+  }
+
+  // Keep temporary voice ducking separate from user volume and mute.
+  function setVoiceDucking(level, duration = 0) {
+    const previous = voiceLevel;
+    voiceLevel = level;
+    if (!voiceGain) {
+      if (level < 1) enableAnalysis();
+      return;
+    }
+    const parameter = voiceGain.gain;
+    const now = voiceGain.context.currentTime;
+    if (duration > 0) {
+      if (parameter.cancelAndHoldAtTime) parameter.cancelAndHoldAtTime(now);
+      else {
+        parameter.cancelScheduledValues(now);
+        parameter.setValueAtTime(previous, now);
+      }
+      parameter.linearRampToValueAtTime(level, now + duration);
+    } else {
+      parameter.cancelScheduledValues(now);
+      parameter.setValueAtTime(level, now);
     }
   }
 
@@ -526,5 +553,5 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
   updateVolume();
-  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, setVoiceDucking, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }

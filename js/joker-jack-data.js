@@ -5,6 +5,7 @@ const jokerJackData = {
   front: null, // Defaults to the tile above. Optional replacement for the flip.
   back: 'images/joker-jack/card-back.svg',
   characterPoses: 'images/joker-jack/characters/',
+  heroTitle: {src:'images/joker-jack/hero/title-logo.png', alt:'翡彩の食い倒れ奇譚', width:1448, height:1086},
   heroSlides: [
     {src:'images/joker-jack/hero/hiiro-01.webp', alt:'紙吹雪の中で両腕を広げて笑う翡彩'},
     {src:'images/joker-jack/hero/hiiro-02.webp', alt:'猫たちに囲まれ、腰に手を当てて笑う翡彩'},

@@ -3,13 +3,22 @@
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(9px, 2vh, 22px);
-  padding: max(18px, env(safe-area-inset-top)) clamp(18px, 6vw, 105px)
-    max(16px, env(safe-area-inset-bottom));
+  padding: var(--sea-top-pad) clamp(18px, 6vw, 105px) var(--sea-bottom-pad);
+  --sea-top-pad: max(18px, env(safe-area-inset-top));
+  --sea-bottom-pad: max(16px, env(safe-area-inset-bottom));
   color: #edfffa;
   background:
     linear-gradient(90deg, #030e16f0, #03131a9e 26%, transparent 58%),
     linear-gradient(0deg, #020b12b0, transparent 37%),
     #081418 url('../images/underground/ocean-archive.webp') 56% 44% / cover no-repeat;
+}
+#extraWorld .sea-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: inherit;
+  width: 100%;
+  min-block-size: calc(100svh - var(--sea-top-pad) - var(--sea-bottom-pad));
 }
 #extraWorld .seaContent {
   display: block;
@@ -30,14 +39,14 @@
   overflow-wrap: anywhere;
 }
 #extraWorld .seaContent p:first-child { color: #a1eadb; font-size: clamp(.69rem,1.25vw,.95rem); }
-#extraWorld :is(.extraBack, #seaTalk) {
+#extraWorld :is(.extraBack, #seaTalk, #seaStoryJump) {
   flex: 0 0 auto;
   padding: .55em .85em;
   color: #e9fff7;
   background: #041c22cf;
   border: 1px solid #8ae4d095;
 }
-#extraWorld :is(.extraBack, #seaTalk):is(:hover, :focus-visible) {
+#extraWorld :is(.extraBack, #seaTalk, #seaStoryJump):is(:hover, :focus-visible) {
   color: #081c24;
   background: #b1f1e5;
 }
@@ -52,7 +61,6 @@
   }
   #extraWorld .seaContent { margin: auto 0 0; }
   #extraWorld .seaContent p { margin-block: .47rem; }
-  #extraWorld #seaTalk { margin-top: .28rem; }
 }
 #extraWorld .sea-title-art {
   display: block;
@@ -154,5 +162,69 @@
 #extraWorld .sea-player-status[hidden], #extraWorld #seaLine:empty { display: none; }
 @media (max-width: 640px) {
   #extraWorld .sea-title-art { width: min(100%, 55svh); }
-  #extraWorld .seaContent #seaTalk { margin-top: .65rem; }
 }
+.sea-visualizer {
+  --sea-energy: 0;
+  display: block;
+  height: 41px;
+  margin: 5px 0 0;
+  overflow: hidden;
+  border-bottom: 1px solid #b9affe30;
+  background: radial-gradient(ellipse at center,#3e41654f,transparent 75%);
+}
+.sea-visualizer svg { display: block; width: 100%; height: 100%; }
+.sea-wave { fill: none; stroke: url(#seaWaveColors); stroke-width: 1.1; }
+.sea-wave-back { opacity: .45; }
+.sea-wave-middle { opacity: .7; }
+.sea-wave-front { filter: drop-shadow(0 0 3px #9edcfe); }
+.sea-visualizer-points { fill: #d8d3ff; opacity: calc(.28 + var(--sea-energy) * .65); }
+#extraWorld .sea-lyrics {
+  width: min(100%,23rem);
+  box-sizing: border-box;
+  margin-top: .75rem;
+  color: #e8fdfb;
+  background: linear-gradient(135deg,#0a1d2bec,#17273ae8);
+  border: 1px solid #a0dce363;
+  border-radius: 11px;
+}
+#extraWorld .sea-lyrics summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .53rem .85rem;
+  cursor: pointer;
+  font: 650 .9rem/1.8 system-ui,sans-serif;
+}
+#extraWorld .sea-lyrics summary:focus-visible { outline: solid 2px #cbccff; outline-offset: 3px; }
+.sea-lyrics-copy {
+  padding: .2rem .9rem .55rem;
+  border-top: 1px solid #aeb6ef45;
+}
+#extraWorld .sea-lyrics-copy p,
+#extraWorld .sea-lyrics-copy p:first-child {
+  color: #e6effc;
+  font-size: clamp(.9rem,2.8vw,1rem);
+  line-height: 1.85;
+  letter-spacing: .02em;
+}
+.sea-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: .65rem; }
+#extraWorld .sea-entry-actions button { margin: 0; font-size: clamp(.78rem,3.6vw,.92rem); min-height: 44px; }
+#extraWorld #seaStoryJump { background: #153e457f; }
+#extraWorld #seaStoryJump:is(:hover,:focus-visible) { background: #b1f1e5; }
+#extraWorld #seaStoryJump span { color: currentColor; margin-left: .3em; }
+.sea-story {
+  box-sizing: border-box;
+  width: min(100%,37rem);
+  padding: clamp(18px,4vw,38px);
+  margin-block: 0 2.5rem;
+  border: 1px solid #a0dce384;
+  border-top: 2px solid #a4ede3;
+  border-radius: 2px 20px 20px;
+  color: #edf4f7;
+  background: radial-gradient(ellipse at 100% 0,#24475bf0,transparent 66%), #081923ed;
+  box-shadow: 0 18px 55px #020d18a3;
+  scroll-margin-block-start: max(14px,env(safe-area-inset-top));
+}
+.sea-story > h2 { margin: .3em 0 1em; font: 650 clamp(1.45rem,4vw,2.3rem)/1.25 'Yu Mincho',Georgia,serif; }
+.sea-story > h2:focus-visible { outline: 1px solid #a4ede3; outline-offset: 5px; }
+.sea-story > p { margin: 1em 0 0; font: 400 clamp(.88rem,2.8vw,1.08rem)/2 'Yu Mincho',Georgia,serif; overflow-wrap: anywhere; }
+.sea-story > .sea-story-kicker { margin: 0; color: #a4ede3; font: 700 .7rem/1.3 system-ui,sans-serif; letter-spacing: .17em; }
