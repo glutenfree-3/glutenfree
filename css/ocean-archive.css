@@ -254,47 +254,55 @@
   position: fixed;
   box-sizing: border-box;
   inset: 0;
-  width: min(calc(100% - 24px), 33rem);
-  max-height: calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 37rem);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: auto;
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #afc9c080;
-  border-radius: 17px;
+  border: 0;
+  border-radius: 0;
   color: #edf4f7;
-  background: #071a22;
-  box-shadow: 0 18px 55px #020d18bb, inset 0 0 0 4px #92c9c212;
+  background: #06171f;
+  box-shadow: none;
 }
-#extraWorld .sea-story-banner {
+#extraWorld .sea-story-page {
   position: relative;
   isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-height: min(42svh, clamp(182px, 51vw, 345px));
-  padding: 22px 49px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(35rem, calc(100dvh - 28px));
+  padding: clamp(40px, 8vh, 74px) clamp(16px, 7vw, 58px);
   text-align: center;
 }
-#extraWorld .sea-story-banner img,
-#extraWorld .sea-story-banner::after {
+#extraWorld .sea-story-art {
   position: absolute;
   inset: 0;
+  z-index: -2;
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: fill;
 }
-#extraWorld .sea-story-banner img {
-  z-index: -2;
-  object-fit: cover;
-  object-position: 50% 51%;
-}
-#extraWorld .sea-story-banner::after {
+#extraWorld .sea-story-page::before {
   content: "";
+  position: absolute;
+  inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg,#071a22,transparent 31%), radial-gradient(ellipse at center,#04151d35,transparent 70%);
   pointer-events: none;
+  background: radial-gradient(ellipse 58% 57% at 50% 52%,#06151c57 58%,transparent 100%);
+}
+@media (max-width: 520px) {
+  #extraWorld .sea-story-page::before {
+    background: radial-gradient(ellipse 65% 54% at 50% 52%,#06151c99 56%,transparent 100%);
+  }
 }
 #extraWorld #seaStoryClose { z-index: 1; }
-#extraWorld .sea-story-title { text-shadow: 0 1px 9px #01070c; }
+#extraWorld .sea-story-title {
+  margin: 0 0 clamp(13px, 2.8vh, 25px);
+  text-shadow: 0 1px 9px #01070c;
+}
 #extraWorld .sea-story-title h2 {
   margin: .14em 0 0;
   color: #f8f3e4;
@@ -308,20 +316,9 @@
   letter-spacing: .13em;
 }
 #extraWorld .sea-story-copy {
-  padding: 0 clamp(15px,6vw,37px) clamp(19px,4vh,32px);
   text-align: center;
+  text-shadow: 0 1px 4px #02090d, 0 0 12px #02090d;
 }
-#extraWorld .sea-story-copy::before,
-#extraWorld .sea-story-copy::after {
-  content: '◇';
-  display: block;
-  width: min(9rem,65%);
-  margin: 0 auto .85rem;
-  color: #bcd6c6;
-  background: linear-gradient(90deg,transparent,#b5d4c99c 42%,transparent 42% 58%,#b5d4c99c 58%,transparent) center / 100% 1px no-repeat;
-  font: 400 .87rem/1.25 Georgia,serif;
-}
-#extraWorld .sea-story-copy::after { margin: .8rem auto 0; opacity: .8; }
 #extraWorld .sea-story-copy p {
   margin: .72em 0 0;
   color: #e5efef;
