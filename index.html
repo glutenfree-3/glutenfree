@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=character-tab">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-slideshow">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -418,8 +418,9 @@
     </div>
     <div class="sea-art-controls" role="group" aria-label="トップ画像の切り替え">
       <button id="seaArtPrev" type="button" aria-label="前のトップ画像">‹</button>
-      <span id="seaArtCount" aria-live="polite" aria-atomic="true">01 / 05</span>
+      <span id="seaArtCount" aria-live="off" aria-atomic="true">01 / 05</span>
       <button id="seaArtNext" type="button" aria-label="次のトップ画像">›</button>
+      <button id="seaArtPlay" type="button" aria-label="スライドショーを一時停止">⏸</button>
     </div>
   </div>
   <dialog class="sea-music" id="seaMusic" aria-label="Music" lang="ja">
@@ -548,7 +549,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=character-tab"></script>
+<script src="js/ocean-archive.js?v=ocean-slideshow"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

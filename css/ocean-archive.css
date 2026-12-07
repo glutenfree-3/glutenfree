@@ -394,3 +394,9 @@
   color: #c9f5ec;
   letter-spacing: .09em;
 }
+
+#extraWorld #seaArtPlay {
+  margin-inline-start: .25rem;
+  border-inline-start: 1px solid #8ae4d071;
+  font-size: .95rem;
+}
