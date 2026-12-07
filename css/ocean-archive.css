@@ -14,6 +14,12 @@
     linear-gradient(0deg, #020b12b0, transparent 37%),
     #081418 var(--sea-art-image, url('../images/underground/ocean-archive.webp')) var(--sea-art-x,56%) var(--sea-art-y,44%) / cover no-repeat;
 }
+#extraWorld .sea-art-fade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 #extraWorld .sea-entry {
   position: relative;
   display: flex;

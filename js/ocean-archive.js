@@ -318,7 +318,8 @@
     ['ocean-top-03.webp','51%','47%'],
     ['ocean-top-05.webp','54%','45%']
   ];
-  const artCount=$('seaArtCount'), artPlay=$('seaArtPlay');
+  const artCount=$('seaArtCount'), artPlay=$('seaArtPlay'), artFadeLayer=$('seaArtFade');
+  let artFade=null;
   let artTimer=0, autoplayArt=!reducedMotion.matches;
 
   function syncArtRotation() {
@@ -331,7 +332,7 @@
     artTimer=setTimeout(()=>{
       switchTopArt(1);
       syncArtRotation();
-    },3000);
+    },7000);
   }
   let selectedArt=0, requestedArt=0, artRequest=0;
   function switchTopArt(step) {
@@ -341,6 +342,16 @@
     const image=new Image();
     image.onload=()=>{
       if(request!==artRequest)return;
+      if(index===selectedArt)return;
+      if(!reducedMotion.matches&&!ocean.hidden) {
+        artFade?.cancel();
+        artFadeLayer.style.background=getComputedStyle(ocean).background;
+        artFade=artFadeLayer.animate([{opacity:1},{opacity:0}],{duration:1050,easing:'ease-in-out'});
+        artFade.onfinish=()=>{
+          artFade=null;
+          artFadeLayer.style.removeProperty('background');
+        };
+      }
       selectedArt=index;
       ocean.style.setProperty('--sea-art-image',`url("${image.src}")`);
       for(const [prop,value] of [['--sea-art-x',x],['--sea-art-y',y]]) {
@@ -363,6 +374,11 @@
     syncArtRotation();
   });
   reducedMotion.addEventListener('change',()=>{
+    if(reducedMotion.matches){
+      artFade?.cancel();
+      artFade=null;
+      artFadeLayer.style.removeProperty('background');
+    }
     autoplayArt=!reducedMotion.matches;
     syncArtRotation();
   });
