@@ -3,7 +3,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(9px, 2vh, 22px);
-  padding: var(--sea-top-pad) clamp(18px, 6vw, 105px) var(--sea-bottom-pad);
+  padding: var(--sea-top-pad) var(--sea-inline-pad) var(--sea-bottom-pad);
+  --sea-inline-pad: clamp(18px, 6vw, 105px);
   --sea-top-pad: max(18px, env(safe-area-inset-top));
   --sea-bottom-pad: max(16px, env(safe-area-inset-bottom));
   color: #edfffa;
@@ -20,6 +21,7 @@
   width: 100%;
   min-block-size: calc(100svh - var(--sea-top-pad) - var(--sea-bottom-pad));
 }
+#extraWorld .sea-portrait { display: none; }
 #extraWorld .seaContent {
   display: block;
   width: min(100%, 38rem);
@@ -51,19 +53,24 @@
   background: #b1f1e5;
 }
 
-@media (max-width: 640px) {
-  #extraWorld:not([hidden]) {
+@media (max-width: 760px) {
+  #extraWorld:not([hidden]) { background: linear-gradient(#071822,#050f18 45%,#081b24); }
+  #extraWorld .sea-portrait {
+    display: block;
+    flex: 0 0 auto;
+    inline-size: calc(100% + 2 * var(--sea-inline-pad));
+    block-size: clamp(158px, 46vw, 285px);
+    margin-inline: calc(-1 * var(--sea-inline-pad));
     background:
-      linear-gradient(180deg, #020d14a9, transparent 21%),
-      linear-gradient(0deg, #030d14fb, #05151db8 27%, transparent 65%),
-      #081418 url('../images/underground/ocean-archive.webp') 57% 45% / cover no-repeat;
+      linear-gradient(0deg,#071822,transparent 25%),
+      #071822 url('../images/underground/ocean-archive.webp') 57% 27% / 174% auto no-repeat;
   }
-  #extraWorld .seaContent { margin: auto 0 0; }
+  #extraWorld .seaContent { margin: 0; }
   #extraWorld .seaContent p { margin-block: .47rem; }
 }
 #extraWorld .sea-title-art {
   display: block;
-  width: min(100%, 62svh);
+  width: min(100%, 62svh, 38vw);
   height: auto;
   /* Hide the clipped text at the top left without touching the star. */
   clip-path: polygon(0 2.15%, 45% 2.15%, 45% 0, 100% 0, 100% 100%, 0 100%);
@@ -180,8 +187,8 @@
 #seaVolumeReadout { grid-column: 2; grid-row: 1; min-width: 4ch; text-align: right; color: #a4e5e1; }
 #extraWorld .seaContent .sea-player-status { margin: .45rem 0 0; font-size: .75rem; }
 #extraWorld .sea-player-status[hidden] { display: none; }
-@media (max-width: 640px) {
-  #extraWorld .sea-title-art { width: min(100%, 55svh); }
+@media (max-width: 760px) {
+  #extraWorld .sea-title-art { width: min(100%, 66vw, 20rem); margin-inline: auto; }
 }
 .sea-visualizer {
   --sea-energy: 0;
