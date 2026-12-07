@@ -354,16 +354,25 @@
 }
 
 #extraWorld .sea-character {
-  width: min(58rem, calc(100% - 24px), calc((100dvh - 86px) * 1.5));
-  max-height: calc(100dvh - 20px);
-  padding: 49px 0 0;
+  --sea-character-inline-gap: max(12px, 1.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  --sea-character-block-gap: max(14px, 2dvh, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --sea-character-height: calc(100dvh - 2 * var(--sea-character-block-gap));
+  width: min(calc(100% - 2 * var(--sea-character-inline-gap)), calc(var(--sea-character-height) * 1.461538));
+  max-width: none;
+  max-height: var(--sea-character-height);
+  padding: 0;
   overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
-#extraWorld #seaCharacterClose { top: 0; right: 0; }
+#extraWorld #seaCharacterClose {
+  position: fixed;
+  top: max(9px, env(safe-area-inset-top));
+  right: max(9px, env(safe-area-inset-right));
+  z-index: 1;
+}
 #extraWorld .sea-character img {
   display: block;
   width: 100%;

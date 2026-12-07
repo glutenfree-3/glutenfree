@@ -158,7 +158,7 @@
   line-height: 1.72;
 }
 #extraWorld #seaMusic .sea-track-list {
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(5,minmax(0,1fr));
   gap: clamp(6px,1.35vw,14px);
   margin-top: clamp(9px,1.6vw,16px);
   padding-top: 0;
@@ -222,7 +222,9 @@
     padding: 9px 12px;
   }
   #extraWorld #seaMusic .sea-silver-moon { display: none; }
-  #extraWorld #seaMusic .sea-track-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #extraWorld #seaMusic .sea-track-list { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #extraWorld #seaMusic .sea-track-list button { grid-column: span 2; }
+  #extraWorld #seaMusic .sea-track-list button:nth-child(n+4) { grid-column: span 3; }
   #extraWorld #seaMusic .sea-lyrics-copy { block-size: clamp(7.8rem,24svh,12rem); }
   #extraWorld #seaMusic .sea-silver-seal { margin-top: .56rem; }
 }
