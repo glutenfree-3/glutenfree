@@ -18,6 +18,11 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const extrasArtwork = field('movieExtrasArtwork');
   const feedback = field('movieFeedback');
   const note = field('movieCreatorNote');
+  const noteText = field('movieNoteText');
+  const noteHeading = note.querySelector('h4');
+  const originalNoteHeading = noteHeading.textContent;
+  const originalNoteLang = noteHeading.lang;
+  let takeover;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const roster = new Map(characters.map(character => [character.name, character]));
   let items = [];
@@ -142,6 +147,14 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     else if (item.bottom > bounds.bottom) slots.scrollTop += item.bottom - bounds.bottom;
   }
 
+  function updateCreatorNote(item) {
+    noteHeading.textContent = takeover?.heading ?? originalNoteHeading;
+    noteHeading.lang = takeover ? 'ja' : originalNoteLang;
+    setOptional(noteText, !item || isLocked(item) ? '' :
+      takeover ? (takeover.notes[item.id] ?? takeover.fallback) : item.creatorNote);
+    note.hidden = noteText.hidden;
+  }
+
   function select(index, animate = false) {
     stopMovie();
     setFeedback();
@@ -157,8 +170,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     setOptional(field('movieCharacter'), locked ? '' : character?.displayName);
     setOptional(field('movieGenre'), locked ? '' : item.genre);
     setOptional(field('movieDescription'), locked ? '' : item.description);
-    setOptional(field('movieNoteText'), locked ? '' : item.creatorNote);
-    note.hidden = field('movieNoteText').hidden;
+    updateCreatorNote(item);
     field('movieAccess').hidden = !locked;
     previewPlay.hidden = locked;
     use.disabled = locked;
@@ -364,7 +376,11 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   function beginMovie(trigger) {
     const item = items[selectedIndex];
-    if (isLocked(item) || playback) return;
+    if (!item || isLocked(item) || playback) return;
+    if (takeover) {
+      takeover.onPlay();
+      return;
+    }
     const frame = document.createElement('iframe');
     const params = new URLSearchParams({
       autoplay: '1',
@@ -480,6 +496,11 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   return {
     close: stopMovie,
+    setTakeover(next) {
+      if (next) stopMovie();
+      takeover = next;
+      updateCreatorNote(items[selectedIndex]);
+    },
     isExpanded: () => preview.hasAttribute('data-expanded'),
     // A future unlock can supply the media after resolving the item's condition.
     unlock(id, media) {
