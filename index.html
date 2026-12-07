@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=midori-fm-icon">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=three-tracks">
+<link rel="stylesheet" href="css/ocean-archive.css?v=quiet-story">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -398,7 +398,10 @@
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong>OCEAN ARCHIVE</strong><br>▶ ENTER</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section>
 <section id="extraWorld" aria-labelledby="oceanArchiveHeading" hidden>
   <div class="sea-entry">
-    <button class="extraBack" id="seaBack" type="button">← Extra archive</button>
+    <nav class="sea-entry-nav" aria-label="Ocean Archive">
+      <button class="extraBack" id="seaBack" type="button">← Extra archive</button>
+      <button id="seaStoryOpen" type="button" aria-haspopup="dialog" aria-controls="seaStory">物語の紹介</button>
+    </nav>
     <div class="seaContent">
       <p>EXTRA 01 / A WORLD APART</p>
       <h1 id="oceanArchiveHeading">
@@ -462,20 +465,20 @@
       </details>
       <div class="sea-entry-actions">
         <button id="seaTalk" type="button">波の音を聴く</button>
-        <button id="seaStoryJump" type="button" aria-controls="seaStory">物語の紹介 <span aria-hidden="true">↓</span></button>
       </div>
       <p id="seaLine" aria-live="polite"></p>
     </div>
   </div>
-  <section class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
+  <dialog class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
+    <button id="seaStoryClose" type="button" aria-label="物語の紹介を閉じる" autofocus>×</button>
     <p class="sea-story-kicker" lang="en">OCEAN ARCHIVE / STORY</p>
-    <h2 id="seaStoryHeading" tabindex="-1">物語の紹介</h2>
+    <h2 id="seaStoryHeading">物語の紹介</h2>
     <p>陽の光も届かない、深い深い海の底。</p>
     <p>ゼーシュは、仄かに灯る海月たちとともに、独り静かに佇んでいる。</p>
     <p>遥か彼方の空から降り注ぐ、月のかけら。<br>それを包み込むように、淡く揺らめく海月の灯。</p>
     <p>なぜ月は海へと降り、海月は光を宿すのか。<br>そして、ゼーシュは何を想い、そこに在るのか。</p>
     <p>静寂に包まれた海の底には、まだ誰も知らない秘密が眠っている。</p>
-  </section>
+  </dialog>
 </section>
 <div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
@@ -524,7 +527,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=hero-neon-logo"></script>
 <script src="js/part-01.js?v=ghost-level"></script>
-<script src="js/ocean-archive.js?v=three-tracks"></script>
+<script src="js/ocean-archive.js?v=quiet-story"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
