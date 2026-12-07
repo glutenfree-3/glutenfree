@@ -271,7 +271,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: clamp(140px, 23svh, 220px);
+  min-height: min(42svh, clamp(182px, 51vw, 345px));
   padding: 22px 49px;
   text-align: center;
 }
@@ -290,7 +290,7 @@
 #extraWorld .sea-story-banner::after {
   content: "";
   z-index: -1;
-  background: linear-gradient(0deg,#071a22,transparent 42%), radial-gradient(ellipse at center,#04151d35,transparent 70%);
+  background: linear-gradient(0deg,#071a22,transparent 31%), radial-gradient(ellipse at center,#04151d35,transparent 70%);
   pointer-events: none;
 }
 #extraWorld #seaStoryClose { z-index: 1; }
