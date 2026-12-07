@@ -1,10 +1,10 @@
 const gfArtworkOrder = (() => {
   const home = [
-    {src:'images/visual-01.png?v=clean-rgb', name:'MORNING MODE', code:'01'},
-    {src:'images/visual-02.png?v=clean-rgb', name:'TACTICAL SIDE', code:'02'},
-    {src:'images/visual-03.png?v=clean-rgb', name:'DOUBLE STACK', code:'03'},
-    {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04'},
-    {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05'}
+    {src:'images/visual-01.png?v=clean-rgb', name:'MORNING MODE', code:'01', portraitFocus:'75%'},
+    {src:'images/visual-02.png?v=clean-rgb', name:'TACTICAL SIDE', code:'02', portraitFocus:'91%'},
+    {src:'images/visual-03.png?v=clean-rgb', name:'DOUBLE STACK', code:'03', portraitFocus:'84%'},
+    {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04', portraitFocus:'52%'},
+    {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05', portraitFocus:'72%'}
   ];
   const url = new URL('../data/artwork-order.json', document.currentScript.src);
   let request;
