@@ -57,6 +57,7 @@
     return button;
   });
   let trackIndex=-1;
+  const story=$('seaStory'), openStory=$('seaStoryOpen');
   const visualizer=ocean.querySelector('.sea-visualizer');
   const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
@@ -306,9 +307,19 @@
   });
 
   $('seaBack').addEventListener('click',openGate);
-  $('seaStoryJump').addEventListener('click',()=>{
-    $('seaStoryHeading').focus({preventScroll:true});
-    $('seaStory').scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+  openStory.addEventListener('click',()=>{
+    if(story.open)return;
+    story.showModal();
+  });
+  $('seaStoryClose').addEventListener('click',()=>story.close());
+  story.addEventListener('click',event=>{
+    if(event.target!==story)return;
+    const {left,right,top,bottom}=story.getBoundingClientRect();
+    if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom)story.close();
+  });
+  story.addEventListener('close',()=>{
+    if(ocean.hidden)return;
+    openStory.focus({preventScroll:true});
   });
   $('seaTalk').addEventListener('click',()=>{
     const lines=['遠くから、微かな旋律が聞こえる。','光の粒が、静かに漂っている。','ここにはまだ、知らない物語がある。'];
@@ -316,7 +327,7 @@
   });
 
   window.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&saved&&!diving)closeExtra();
+    if(event.key==='Escape'&&saved&&!diving&&!story.open)closeExtra();
   });
   window.addEventListener('keydown',event=>{
     if((saved||busy) && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(event.key) && event.target===document.body) {
