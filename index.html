@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>glutenfree_ / FAMICOM MODE</title>
 <link rel="stylesheet" href="css/part-01.css?v=one-page">
-<link rel="stylesheet" href="css/part-02.css?v=ocean-dive">
+<link rel="stylesheet" href="css/part-02.css?v=ocean-original">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=mobile-tab-fit">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=mail-voice">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hiiro-copy-fit">
-<link rel="stylesheet" href="css/ocean-archive.css?v=cinematic-dive">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-original">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -409,10 +409,7 @@
   </div>
   <div class="seaFoot">DEMO WORLD</div>
 </section>
-<div id="diveFX" hidden aria-hidden="true">
-  <canvas></canvas><div class="dive-arrival"></div><div class="dive-grain"></div>
-  <div class="dive-label"><span>EXTRA 01 <b>／</b> DESCENDING</span><span class="dive-rule"></span><strong>OCEAN ARCHIVE</strong></div>
-</div><audio id="bgm" preload="auto" playsinline></audio>
+<div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
   <section class="secret-screen" id="secretScreen" hidden>
     <header class="secret-heading">
@@ -458,8 +455,7 @@
 <script src="js/artwork-order.js?v=2"></script>
 <script src="js/movie-inventory.js?v=joker-jack"></script>
 <script src="js/joker-jack-data.js?v=exit-voice"></script>
-<script src="js/ocean-dive.js?v=cinematic-dive"></script>
-<script src="js/part-01.js?v=ocean-dive"></script>
+<script src="js/part-01.js?v=ocean-original"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
