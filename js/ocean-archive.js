@@ -57,7 +57,7 @@
     return button;
   });
   let trackIndex=-1;
-  const story=$('seaStory'), openStory=$('seaStoryOpen');
+  const story=$('seaStory'), music=$('seaMusic');
   const visualizer=ocean.querySelector('.sea-visualizer');
   const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
@@ -147,7 +147,7 @@
   }
 
   function canAnimate() {
-    return seaAnalyser && !audio.paused && !audio.muted && !ocean.hidden && !document.hidden && !reducedMotion.matches;
+    return seaAnalyser && !audio.paused && !audio.muted && music.open && !ocean.hidden && !document.hidden && !reducedMotion.matches;
   }
 
   function animateWaves(now) {
@@ -309,23 +309,28 @@
   });
 
   $('seaBack').addEventListener('click',openGate);
-  openStory.addEventListener('click',()=>{
-    if(story.open)return;
-    story.showModal();
-  });
-  $('seaStoryClose').addEventListener('click',()=>story.close());
-  story.addEventListener('click',event=>{
-    if(event.target!==story)return;
-    const {left,right,top,bottom}=story.getBoundingClientRect();
-    if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom)story.close();
-  });
-  story.addEventListener('close',()=>{
-    if(ocean.hidden)return;
-    openStory.focus({preventScroll:true});
-  });
+  function bindPanel(panel,opener,closer,onChange=()=>{}) {
+    opener.addEventListener('click',()=>{
+      if(panel.open)return;
+      panel.showModal();
+      onChange();
+    });
+    closer.addEventListener('click',()=>panel.close());
+    panel.addEventListener('click',event=>{
+      if(event.target!==panel)return;
+      const {left,right,top,bottom}=panel.getBoundingClientRect();
+      if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom)panel.close();
+    });
+    panel.addEventListener('close',()=>{
+      if(!ocean.hidden)opener.focus({preventScroll:true});
+      onChange();
+    });
+  }
+  bindPanel(story,$('seaStoryOpen'),$('seaStoryClose'));
+  bindPanel(music,$('seaMusicOpen'),$('seaMusicClose'),syncVisuals);
 
   window.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&saved&&!diving&&!story.open)closeExtra();
+    if(event.key==='Escape'&&saved&&!diving&&!story.open&&!music.open)closeExtra();
   });
   window.addEventListener('keydown',event=>{
     if((saved||busy) && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(event.key) && event.target===document.body) {
