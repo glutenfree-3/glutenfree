@@ -4,6 +4,7 @@
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus'), topBgm=$('seaTopBgm');
+  const seek=$('seaSeek'), elapsed=$('seaElapsed'), duration=$('seaDuration');
   const tracklist=$('seaTrackList'), lyricsCopy=$('seaLyricsCopy');
   const tracks=[
     {title:'くらげの灯', src:'music/track-06.mp3', lyrics:`水面を叩いた　雨の音
@@ -135,6 +136,24 @@
     else audio.volume=gain;
   }
 
+  function formatSeaTime(value) {
+    const seconds=Math.max(0,Math.floor(value));
+    return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  }
+
+  function syncTimeline() {
+    const length=audio.duration;
+    const ready=audio.readyState>=1 && audio.currentSrc===audio.src && Number.isFinite(length) && length>0;
+    const position=ready?Math.min(audio.currentTime,length):0;
+    seek.disabled=!ready;
+    seek.max=ready?Math.ceil(length):1;
+    seek.value=Math.floor(position);
+    elapsed.textContent=formatSeaTime(position);
+    duration.textContent=ready?formatSeaTime(length):'–:––';
+    if(ready)seek.setAttribute('aria-valuetext',elapsed.textContent+'、全長 '+duration.textContent);
+    else seek.removeAttribute('aria-valuetext');
+  }
+
   function syncPlayer() {
     const playing=!audio.paused && !audio.ended;
     play.setAttribute('aria-label',playing?'一時停止':'再生');
@@ -145,6 +164,7 @@
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
     stop.disabled=!playing && audio.currentTime===0;
+    syncTimeline();
   }
 
   function startSea(quiet=false) {
@@ -251,6 +271,12 @@
     seaLevel=Number(volume.value)/100;
     setLevel(seaLevel);
   });
+  seek.addEventListener('input',()=>{
+    if(seek.disabled)return;
+    audio.currentTime=Math.min(seek.valueAsNumber,audio.duration);
+    syncTimeline();
+  });
+  for(const event of ['loadedmetadata','durationchange','timeupdate','seeking','loadstart'])audio.addEventListener(event,syncTimeline);
   for(const event of ['play','pause','seeked','ended','emptied','error'])audio.addEventListener(event,syncPlayer);
   for(const event of ['playing','pause','ended','volumechange'])audio.addEventListener(event,syncVisuals);
   reducedMotion.addEventListener('change',syncVisuals);
@@ -320,6 +346,7 @@
     if(diving)return;
     diving=true;
     $('enterSea').disabled=true;
+    audio.preload='metadata';
     selectTrack(Math.floor(Math.random()*tracks.length), false);
     startSea(true);
     diveSound();

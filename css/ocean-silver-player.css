@@ -91,6 +91,33 @@
   border: 0;
   background: radial-gradient(ellipse at 50% 65%, #358b913e, transparent 71%);
 }
+#extraWorld #seaMusic .sea-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 12px);
+  margin: 0 .3rem .3rem;
+  color: #cee8e2;
+  font: 600 .73rem/1.2 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#extraWorld #seaMusic .sea-timeline span { min-width: 4ch; }
+#extraWorld #seaMusic #seaDuration { text-align: right; }
+#extraWorld #seaMusic #seaSeek {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  margin: 0;
+  accent-color: #9be3dd;
+  cursor: pointer;
+}
+#extraWorld #seaMusic #seaSeek:disabled { opacity: .48; cursor: default; }
+#extraWorld #seaMusic #seaSeek:focus-visible {
+  outline: 2px solid #c9fff2;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 #extraWorld #seaMusic .sea-player-lower {
   grid-template-columns: minmax(0,1fr) minmax(0,2.85fr);
   gap: clamp(8px,1.5vw,15px);
