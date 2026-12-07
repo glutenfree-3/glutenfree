@@ -65,7 +65,18 @@
 ひとつの夢を　見るのでした
 
 深い深い　海の底
-今夜もどこかで　灯がともる`}
+今夜もどこかで　灯がともる`},
+    {title:'お月さまには内緒', src:'music/ocean-archive/otsukisama-ni-wa-naisho.m4a', lyrics:`くらげがふわり　灯をともす
+小さな泡が　鐘を鳴らす
+今宵もひそかに　始まります
+海の底の　音楽会
+
+ゆらり　ゆらり　踊りましょう
+ぽろん　ころろん　奏でましょう
+お月さまには　内緒です
+
+最後の音は　泡になり
+深い海の　夢のなか`}
   ];
   const buttons=tracks.map(({title},index)=>{
     const button=document.createElement('button');
@@ -301,6 +312,7 @@
     if(diving)return;
     diving=true;
     $('enterSea').disabled=true;
+    selectTrack(Math.floor(Math.random()*tracks.length), false);
     startSea(true);
     diveSound();
     try {
