@@ -187,7 +187,7 @@
   min-height: 0;
   padding: clamp(9px, 1.25vw, 18px) clamp(12px, 2vw, 24px);
   overflow: auto;
-  scrollbar-color: #79934e #0d130b;
+  scrollbar-color: var(--archive-lyrics-scrollbar, #79934e #0d130b);
 }
 
 .archive-lyrics-tools {
@@ -209,7 +209,7 @@
 
 #pagePanel #archiveLyricsText {
   margin: 0;
-  color: #edf2e9;
+  color: var(--archive-lyrics-ink, #edf2e9);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: 500 clamp(.9rem, 1.25vw, 1.05rem)/1.8 system-ui, sans-serif;
@@ -235,14 +235,22 @@
 .archive-lyric-line[aria-current="true"] .archive-lyric-translation { color: var(--archive-highlight); }
 
 /* The Character screen owns the 2P toggle, even when the user moves to Music. */
+#pagePanel:has(> #characters.character-ui-inverted) #archiveLyricsPanel:has([data-lyric-clue]) {
+  --archive-lyrics-ink: #272332;
+  --archive-lyrics-scrollbar: #867393 #f2edf6;
+  --media-accent: #365718;
+  --archive-accent-wash: #e9f2e1;
+  --archive-rule: #dad0e1;
+  background: #fff;
+  border-inline-start-color: #bea8d1;
+}
 #pagePanel:has(> #characters.character-ui-inverted) #archiveLyricsText .archive-lyric-line[data-lyric-clue] {
-  color: #d7b9ff;
+  color: #66319b;
 }
 #pagePanel:has(> #characters.character-ui-inverted) #archiveLyricsText .archive-lyric-line[data-lyric-clue][aria-current="true"] {
-  color: #f1ddff;
-  background: #bd8afa28;
+  color: #4a2378;
+  background: #efe4fa;
 }
-
 
 .archive-visualizer {
   display: grid;
