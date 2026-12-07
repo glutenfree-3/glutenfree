@@ -21,6 +21,7 @@ const jokerJackData = {
   wordmark: 'hiiro',
   palette: '#35c9b5',
   durationMs: 120000,
+  finaleStart: 110.7, // Leave a beat of the song before the dialogue in the final mix.
   theme: {title:'わての天下', src:'audio/joker-jack/wate-no-tenka-finale.m4a', loop:false},
   voices: {
     reveal:'audio/joker-jack/fanfare.mp3',
