@@ -72,7 +72,7 @@
   --sea-cream: #f4fffa;
   --sea-glow: #91dfd9;
   position: relative;
-  width: min(100%, 23rem);
+  width: 100%;
   box-sizing: border-box;
   overflow: hidden;
   isolation: isolate;
@@ -124,8 +124,28 @@
   font: 600 clamp(.98rem,3.8vw,1.2rem)/1.35 'Yu Mincho',Georgia,serif;
   letter-spacing: .08em;
 }
-.sea-player-controls { display: flex; gap: clamp(8px,3vw,14px); align-items: center; margin-top: 8px; }
-.sea-transport { display: flex; gap: 5px; }
+.sea-player-lower {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,3fr);
+  gap: 8px;
+  margin-top: 9px;
+}
+.sea-player-controls {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 9px 4px;
+  border: 1px solid #adf6eb35;
+  border-radius: 9px;
+  background: #071d29a8;
+}
+.sea-transport { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 480px) {
+  .sea-transport { flex-direction: column; }
+  .sea-player-controls { gap: 8px; }
+}
 #extraWorld .sea-control {
   display: grid;
   place-items: center;
@@ -147,11 +167,12 @@
 #extraWorld :is(.sea-control,#seaVolume):focus-visible { outline: 2px solid #c9fff2; outline-offset: 2px; }
 .sea-volume {
   min-width: 0;
-  flex: 1;
+  width: min(100%, 8rem);
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
-  column-gap: 7px;
+  column-gap: 2px;
+  font-size: .69rem;
   color: #e4faf7;
   font-variant-numeric: tabular-nums;
 }
@@ -178,33 +199,41 @@
 .sea-wave-front { filter: drop-shadow(0 0 3px #9edcfe); }
 .sea-visualizer-points { fill: #d8d3ff; opacity: calc(.28 + var(--sea-energy) * .65); }
 #extraWorld .sea-lyrics {
-  width: min(100%,23rem);
+  min-width: 0;
   box-sizing: border-box;
-  margin-top: .75rem;
   color: #e8fdfb;
-  background: linear-gradient(135deg,#0a1d2bec,#17273ae8);
+  background: linear-gradient(135deg,#071825ed,#18283de8);
   border: 1px solid #a0dce363;
-  border-radius: 11px;
+  border-radius: 9px;
 }
-#extraWorld .sea-lyrics summary {
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: .53rem .85rem;
-  cursor: pointer;
-  font: 650 .9rem/1.8 system-ui,sans-serif;
+#extraWorld .sea-lyrics h3 {
+  margin: 0;
+  padding: .46rem .65rem;
+  border-bottom: 1px solid #aeb6ef45;
+  font: 700 .74rem/1.4 system-ui,sans-serif;
+  letter-spacing: .12em;
+  color: #b7e9e7;
 }
-#extraWorld .sea-lyrics summary:focus-visible { outline: solid 2px #cbccff; outline-offset: 3px; }
 .sea-lyrics-copy {
-  padding: .2rem .9rem .55rem;
-  border-top: 1px solid #aeb6ef45;
+  box-sizing: border-box;
+  block-size: clamp(9rem, 26svh, 15rem);
+  overflow-y: auto;
+  scrollbar-color: #70b6c2 #132839;
+  scrollbar-width: thin;
+  padding: .52rem .65rem .65rem;
 }
+#extraWorld .sea-lyrics-copy:focus-visible { outline: solid 2px #cbccff; outline-offset: -2px; }
 #extraWorld .sea-lyrics-copy p,
 #extraWorld .sea-lyrics-copy p:first-child {
+  margin: 0 0 .65em;
   color: #e6effc;
-  font-size: clamp(.9rem,2.8vw,1rem);
-  line-height: 1.85;
+  font-size: clamp(.83rem,2.7vw,1rem);
+  line-height: 1.75;
   letter-spacing: .02em;
+  white-space: pre-line;
 }
+#extraWorld .sea-lyrics-copy p:last-child { margin-bottom: 0; }
+#extraWorld .sea-lyrics-copy p.sea-lyrics-empty { color: #b2c4d9; }
 #extraWorld .sea-entry-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 #extraWorld .sea-entry-nav button { margin: 0; font-size: clamp(.78rem,3.6vw,.92rem); min-height: 44px; }
 #extraWorld #seaStoryOpen { background: #153e457f; }
@@ -278,5 +307,3 @@
 }
 #extraWorld .sea-track-list button:hover:not([aria-pressed="true"]) { color: #f2fffc; border-color: #aaefe8; }
 #extraWorld .sea-track-list button:focus-visible { outline: 2px solid #c9fff2; outline-offset: 2px; }
-#extraWorld .sea-lyrics[hidden] { display: none; }
-#extraWorld .sea-lyrics-copy p { white-space: pre-line; }

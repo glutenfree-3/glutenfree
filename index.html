@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=character-heading-invert">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=story-controls">
+<link rel="stylesheet" href="css/ocean-archive.css?v=lyrics-panel">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
 <body>
@@ -443,29 +443,31 @@
             </g>
           </svg>
         </div>
-        <div class="sea-player-controls">
-          <div class="sea-transport">
-            <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-            </button>
-            <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
-            </button>
+        <div class="sea-player-lower">
+          <div class="sea-player-controls">
+            <div class="sea-transport">
+              <button class="sea-control" id="seaPlay" type="button" aria-label="再生">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="sea-control" id="seaStop" type="button" aria-label="停止して曲の先頭に戻す" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="sea-volume">
+              <label for="seaVolume">音量</label>
+              <input id="seaVolume" type="range" min="0" max="100" value="20">
+              <output id="seaVolumeReadout" for="seaVolume">20%</output>
+            </div>
           </div>
-          <div class="sea-volume">
-            <label for="seaVolume">音量</label>
-            <input id="seaVolume" type="range" min="0" max="100" value="20">
-            <output id="seaVolumeReadout" for="seaVolume">20%</output>
-          </div>
+          <section class="sea-lyrics" aria-labelledby="seaLyricsHeading">
+            <h3 id="seaLyricsHeading">歌詞</h3>
+            <div class="sea-lyrics-copy" id="seaLyricsCopy" role="region" aria-label="歌詞本文" tabindex="0"></div>
+          </section>
         </div>
         <div class="sea-track-list" id="seaTrackList" role="group" aria-label="収録曲"></div>
         <p id="seaPlayerStatus" class="sea-player-status" role="status" hidden></p>
         <audio id="seaAudio" playsinline preload="none" hidden></audio>
       </section>
-      <details class="sea-lyrics" id="seaLyrics">
-        <summary>歌詞を読む</summary>
-        <div class="sea-lyrics-copy" id="seaLyricsCopy"></div>
-      </details>
     </div>
   </div>
   <dialog class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
@@ -526,7 +528,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/part-01.js?v=joker-finale-tail"></script>
-<script src="js/ocean-archive.js?v=story-controls"></script>
+<script src="js/ocean-archive.js?v=lyrics-panel"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

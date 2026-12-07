@@ -4,7 +4,7 @@
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus');
-  const tracklist=$('seaTrackList'), lyrics=$('seaLyrics'), lyricsCopy=$('seaLyricsCopy');
+  const tracklist=$('seaTrackList'), lyricsCopy=$('seaLyricsCopy');
   const tracks=[
     {title:'くらげの灯', src:'music/track-06.mp3', lyrics:`水面を叩いた　雨の音
 遠い季節を　連れてくる
@@ -80,13 +80,13 @@
     audio.src=src;
     $('seaTrackNumber').textContent='OCEAN AUDIO · '+String(index+1).padStart(2,'0');
     $('seaTrackTitle').textContent=title;
-    lyrics.hidden=!words;
-    if(!words)lyrics.open=false;
-    lyricsCopy.replaceChildren(...(words?.split('\n\n') ?? []).map(stanza=>{
+    lyricsCopy.replaceChildren(...(words?.split('\n\n') ?? ['歌詞は未掲載です。']).map(stanza=>{
       const paragraph=document.createElement('p');
       paragraph.textContent=stanza;
+      if(!words)paragraph.className='sea-lyrics-empty';
       return paragraph;
     }));
+    lyricsCopy.scrollTop=0;
     setStatus();
     syncPlayer();
     stopVisuals();
