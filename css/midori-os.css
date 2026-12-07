@@ -202,3 +202,10 @@ body:has(#midoriOs:modal) { overflow: hidden; }
 #midoriOs .mos-radio-number { font: .87rem/1 ArchivePixel,var(--mos-mono); }
 #midoriOs .mos-radio-episode[aria-current="true"] { color: #d9ffa9; border-color: var(--mos-neon); background: #263b22; }
 #midoriOs .mos-radio-episode:disabled { background: #131d19; }
+#midoriOs .mos-radio-answers { margin-top: 12px; border: 1px solid #3f5a43; background: #101f1c; font: .93rem/1.75 system-ui,sans-serif; }
+#midoriOs .mos-radio-answers summary { min-height: 44px; padding: 9px 12px; color: #ddffa5; cursor: pointer; }
+#midoriOs .mos-radio-answers summary:focus-visible { outline: 2px solid #b6f264; outline-offset: 2px; }
+#midoriOs .mos-radio-quotes { display: grid; gap: 8px; padding: 8px 10px 10px; }
+#midoriOs .mos-radio-quote { min-width: 0; padding: 8px 10px; background: #0b1513; border-inline-start: 2px solid var(--mos-speaker,var(--mos-neon)); }
+#midoriOs .mos-radio-quote h4 { margin: 0 0 3px; color: var(--mos-speaker,#b1e575); font-size: .85rem; }
+#midoriOs .mos-radio-quote blockquote { margin: 0; overflow-wrap: anywhere; }

@@ -509,6 +509,25 @@
     audio.addEventListener('error',()=>{status.textContent='音源を読み込めませんでした。';});
     player.append(meta,title,audio,status);
 
+    const answers=node('details','mos-radio-answers');
+    const summary=node('summary','','みんなの回答を読む');
+    const quotes=node('div','mos-radio-quotes');
+    answers.append(summary,quotes);
+    function updateAnswers(entries){
+      answers.hidden=!entries?.length;
+      answers.open=false;
+      quotes.replaceChildren();
+      for(const [speaker,text] of entries||[]){
+        const character=characters.find(character=>character.name===speaker);
+        const card=node('div','mos-radio-quote');
+        if(character?.color)card.style.setProperty('--mos-speaker',character.color);
+        const quote=node('blockquote');
+        quote.append(node('p','',text));
+        card.append(node('h4','',character?.displayName||speaker),quote);
+        quotes.append(card);
+      }
+    }
+
     const list=node('ol','mos-radio-list');
     list.setAttribute('aria-label','放送回一覧');
     const pad=number=>String(number).padStart(2,'0');
@@ -520,6 +539,7 @@
         button.setAttribute('aria-current','true');
         selected=episode;
         title.textContent=episode.title;
+        updateAnswers(episode.answers);
         meta.textContent='EP '+pad(episode.number)+' / '+pad(data.radio.episodes.length);
         audio.hidden=!episode.src;
         status.textContent=episode.src?'':'音源公開待ち';
@@ -547,7 +567,7 @@
       list.append(item);
       return {episode,button};
     });
-    body.append(cover,player,list);
+    body.append(cover,player,list,answers);
     const first=entries.find(entry=>!entry.episode.locked);
     if(first)select(first.episode,first.button);
   }
