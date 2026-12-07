@@ -4,6 +4,59 @@
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus');
+  const tracklist=$('seaTrackList'), lyrics=$('seaLyrics'), lyricsCopy=$('seaLyricsCopy');
+  const tracks=[
+    {title:'くらげの灯', src:'music/track-06.mp3', lyrics:`水面を叩いた　雨の音
+遠い季節を　連れてくる
+
+胸に咲くのは　くらげの灯
+骨の隙間を　泳ぐ夢
+
+ああ　幾千の夜を越え
+なお消えぬ　声がある
+
+眠れ　眠れ　月を　胸に抱き
+我は唄わん　果てなき海を
+
+燃える緋色の　髪を解き
+冷たい潮に　身を委ね
+
+もう一度だけ　空を見たい
+もう一度だけ　声を聞きたい
+
+眠れ　眠れ　蒼き淵よ
+還れ　還れ　うたかたの子よ
+
+千の悲しみ　胸に宿し
+我は唄わん　終わらぬ海を
+
+光は　ここにある`},
+    {title:'月のかけら', src:'music/ocean-archive/tsuki-no-kakera.m4a', lyrics:`空の果てから　ひとひら
+月のかけらが　降りました
+誰も知らない　海の底
+小さな灯が　ともりました
+
+ゆらり　ゆらり
+くらげのひ
+深い海の　夢のなか
+
+ひらり　ひらり
+月のかけら
+名前も知らぬ　光の子
+
+夜のしじまに`},
+    {title:'青のまどろみ', src:'music/ocean-archive/ao-no-madoromi.m4a'}
+  ];
+  const buttons=tracks.map(({title},index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=title;
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click',()=>selectTrack(index));
+    tracklist.append(button);
+    return button;
+  });
+  let trackIndex=-1;
   const visualizer=ocean.querySelector('.sea-visualizer');
   const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
@@ -14,6 +67,30 @@
   function setStatus(text='') {
     status.textContent=text;
     status.hidden=!text;
+  }
+
+  function selectTrack(index) {
+    if(index===trackIndex)return;
+    const wasPlaying=!audio.paused && !ocean.hidden;
+    const {title,src,lyrics:words}=tracks[index];
+    if(trackIndex>=0)buttons[trackIndex].setAttribute('aria-pressed','false');
+    trackIndex=index;
+    buttons[index].setAttribute('aria-pressed','true');
+    audio.pause();
+    audio.src=src;
+    $('seaTrackNumber').textContent='OCEAN AUDIO · '+String(index+1).padStart(2,'0');
+    $('seaTrackTitle').textContent=title;
+    lyrics.hidden=!words;
+    if(!words)lyrics.open=false;
+    lyricsCopy.replaceChildren(...(words?.split('\n\n') ?? []).map(stanza=>{
+      const paragraph=document.createElement('p');
+      paragraph.textContent=stanza;
+      return paragraph;
+    }));
+    setStatus();
+    syncPlayer();
+    stopVisuals();
+    if(wasPlaying)startSea();
   }
 
   function setLevel(level) {
@@ -134,7 +211,7 @@
     seaLevel=Number(volume.value)/100;
     setLevel(seaLevel);
   });
-  for(const event of ['play','pause','seeked','ended','error'])audio.addEventListener(event,syncPlayer);
+  for(const event of ['play','pause','seeked','ended','emptied','error'])audio.addEventListener(event,syncPlayer);
   for(const event of ['playing','pause','ended','volumechange'])audio.addEventListener(event,syncVisuals);
   reducedMotion.addEventListener('change',syncVisuals);
   document.addEventListener('visibilitychange',syncVisuals);
@@ -190,6 +267,7 @@
     if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();tap();}
   });
   $('extraReturn').addEventListener('click',closeExtra);
+  selectTrack(0);
 
   function diveSound(){if(!sfxEnabled || bgm.muted)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();c.resume().catch(()=>{});const t=c.currentTime;const master=c.createGain();master.gain.value=.55;master.connect(c.destination);const len=Math.floor(c.sampleRate*2.5),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let z=0;for(let i=0;i<len;i++){z=.96*z+.04*(Math.random()*2-1);d[i]=z*3}const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(1300,t);f.frequency.exponentialRampToValueAtTime(180,t+2.3);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.33,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+2.45);n.connect(f).connect(g).connect(master);n.start(t);for(let i=0;i<24;i++){const a=t+.06+i*.087+Math.random()*.045,o=c.createOscillator(),v=c.createGain(),freq=140+Math.random()*490;o.type='sine';o.frequency.setValueAtTime(freq,a);o.frequency.exponentialRampToValueAtTime(freq*(1.5+Math.random()),a+.14);v.gain.setValueAtTime(.001,a);v.gain.exponentialRampToValueAtTime(.10+Math.random()*.10,a+.026);v.gain.exponentialRampToValueAtTime(.001,a+.19);o.connect(v).connect(master);o.start(a);o.stop(a+.20)}setTimeout(()=>c.close().catch(()=>{}),2800)}catch(e){}}
 

@@ -228,3 +228,33 @@
 .sea-story > h2:focus-visible { outline: 1px solid #a4ede3; outline-offset: 5px; }
 .sea-story > p { margin: 1em 0 0; font: 400 clamp(.88rem,2.8vw,1.08rem)/2 'Yu Mincho',Georgia,serif; overflow-wrap: anywhere; }
 .sea-story > .sea-story-kicker { margin: 0; color: #a4ede3; font: 700 .7rem/1.3 system-ui,sans-serif; letter-spacing: .17em; }
+#extraWorld .sea-track-list {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  margin-top: .58rem;
+  padding-top: .55rem;
+  border-top: 1px solid #adf6eb31;
+}
+#extraWorld .sea-track-list button {
+  min-width: 0;
+  min-height: 42px;
+  padding: .25em .15em;
+  margin: 0;
+  color: #cfe9ef;
+  border: 1px solid #88c0cc61;
+  border-radius: 8px;
+  background: #0a2436a3;
+  font: 650 clamp(.64rem,2.75vw,.77rem)/1.35 system-ui,sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#extraWorld .sea-track-list button[aria-pressed="true"] {
+  background: #acf0e8;
+  border-color: #c7fff5;
+  color: #092b37;
+}
+#extraWorld .sea-track-list button:hover:not([aria-pressed="true"]) { color: #f2fffc; border-color: #aaefe8; }
+#extraWorld .sea-track-list button:focus-visible { outline: 2px solid #c9fff2; outline-offset: 2px; }
+#extraWorld .sea-lyrics[hidden] { display: none; }
+#extraWorld .sea-lyrics-copy p { white-space: pre-line; }
