@@ -1,28 +1,9 @@
 .midori-os-entry {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 16px;
+  justify-content: flex-end;
   padding: 7px max(16px, calc((100% - 1480px)/2));
   border-top: 1px solid #33402055;
   background: #080a09;
-}
-.site-art-credit {
-  min-width: 0;
-  margin: 0;
-  color: #d2ddca;
-  font: 400 .82rem/1.55 system-ui,sans-serif;
-  overflow-wrap: anywhere;
-}
-.site-art-credit span {
-  display: inline-block;
-  margin-inline-end: .55em;
-  padding: .04em .45em;
-  color: #e4f3d2;
-  border: 1px solid #6f8a4e;
-  font: 700 .7rem/1.5 Oxanium,system-ui,sans-serif;
-  letter-spacing: .08em;
-  white-space: nowrap;
 }
 #midoriTerminal {
   flex: 0 0 auto;

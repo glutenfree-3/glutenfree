@@ -18,6 +18,33 @@ body {
   border-bottom: 1px solid #52663b;
 }
 
+.site-header .site-art-credit {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: .3em;
+  margin: 0;
+  padding: .12em .43em .12em .2em;
+  border: 1px solid #596b47;
+  border-radius: 3px;
+  color: #e4f3d9;
+  font: 650 .69rem/1.3 Oxanium,system-ui,sans-serif;
+  white-space: nowrap;
+}
+.site-header .site-art-credit span { color: #c8ff46; font: 850 1em/1 system-ui,sans-serif; }
+[data-site-mode="joker"] .site-header .site-art-credit { border-color: #448878; }
+[data-site-mode="joker"] .site-header .site-art-credit span { color: #9cf1e2; }
+@media (min-width: 761px) and (max-width: 960px) {
+  .site-header .site-art-credit { position: absolute; inset: 5px max(170px,20vw) auto auto; }
+}
+@media (max-width: 760px) {
+  .site-header .site-art-credit {
+    position: absolute;
+    inset: 2px auto auto clamp(8px,3vw,18px);
+    font-size: .63rem;
+  }
+}
+
 #pageBrand {
   flex: none;
 }
