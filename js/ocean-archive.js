@@ -313,7 +313,6 @@
     ['ocean-top-01.webp','54%','50%'],
     ['ocean-top-02.webp','53%','50%'],
     ['ocean-top-03.webp','51%','47%'],
-    ['ocean-top-04.webp','52%','48%'],
     ['ocean-top-05.webp','54%','45%']
   ];
   const artCount=$('seaArtCount');
