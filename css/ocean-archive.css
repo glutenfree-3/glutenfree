@@ -354,27 +354,18 @@
 }
 
 #extraWorld .sea-character {
-  width: min(56rem, calc(100% - 28px));
-  padding: clamp(12px, 2.5vw, 24px);
-  border: 1px solid #a0dce384;
-  border-top: 2px solid #a4ede3;
-  background: #071c2a;
+  width: min(58rem, calc(100% - 24px), calc((100dvh - 86px) * 1.5));
+  max-height: calc(100dvh - 20px);
+  padding: 49px 0 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-#extraWorld .sea-character > h2 {
-  margin: 0 48px .7em 0;
-  font: 650 clamp(1.25rem, 4vw, 1.75rem)/1.4 Georgia,'Yu Mincho',serif;
-}
-#extraWorld .sea-character figure { margin: 0; }
+#extraWorld #seaCharacterClose { top: 0; right: 0; }
 #extraWorld .sea-character img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 68dvh;
-  object-fit: contain;
-}
-#extraWorld .sea-character figcaption {
-  margin-top: .65em;
-  text-align: center;
-  color: #c9f5ec;
-  letter-spacing: .09em;
 }
