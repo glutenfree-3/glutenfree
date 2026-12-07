@@ -513,6 +513,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
         line.className = 'archive-lyric-line';
         line.textContent = text;
         line.toggleAttribute('data-stanza', stanza);
+        if (track.lyricClues?.has(text)) line.setAttribute('data-lyric-clue', '');
         stanza = false;
         lyricCues.push({start, end, line});
         fragment.append(line);

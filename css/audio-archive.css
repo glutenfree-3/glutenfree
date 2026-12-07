@@ -234,6 +234,16 @@
 }
 .archive-lyric-line[aria-current="true"] .archive-lyric-translation { color: var(--archive-highlight); }
 
+/* The Character screen owns the 2P toggle, even when the user moves to Music. */
+#pagePanel:has(> #characters.character-ui-inverted) #archiveLyricsText .archive-lyric-line[data-lyric-clue] {
+  color: #d7b9ff;
+}
+#pagePanel:has(> #characters.character-ui-inverted) #archiveLyricsText .archive-lyric-line[data-lyric-clue][aria-current="true"] {
+  color: #f1ddff;
+  background: #bd8afa28;
+}
+
+
 .archive-visualizer {
   display: grid;
   gap: 5px;
