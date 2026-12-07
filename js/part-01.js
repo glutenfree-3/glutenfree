@@ -9,6 +9,31 @@ const tracks = [
     title:'GHOST PROTOCOL',
     accent:midoriAccent,
     lyricTiming:ghostProtocolTiming,
+    lyricClues: new Set([
+      // 2P palette.
+      '右　右　左　右',
+      // Character hold voices.
+      '愛想のねぇ顔に指を置いて',
+      '三秒経っても離さねぇ',
+      // Secret Select color sequence.
+      '緑が欠伸　橙が笑う',
+      '黄色が企み　紫が踊る',
+      '灰色の雨に翡翠が跳ねて',
+      '赤が燃えれば　やかましい',
+      // MIDORI_OS.
+      '四番目の傷　一番目の鍵',
+      '八番目には何がある？',
+      // Joker Time.
+      '道化師のカードを裏返せば',
+      '笑ってんのはどっちだろうな',
+      // Ocean Archive.
+      '頭上に刻まれたあの名前',
+      '五度叩けば綻びる',
+      '深い水底　逆さまの空',
+      // Burger Beat.
+      '鳴り始めから七秒目',
+      '音を殺せば息をする'
+    ]),
     lyrics:`……何探してんの？
 そこには何もねぇよ。
 
