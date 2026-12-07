@@ -1,6 +1,6 @@
 const burgerBeatData = {
   id: 'burger-beat',
-  ghostTrack: 'music/ghost-protocol.m4a',
+  ghostTrack: 'music/ghost-protocol.m4a?v=level-1db',
   track: 'music/track-03.m4a',
   chart: 'data/burger-beat-chart.json?v=chorus-onsets',
   assets: 'images/burger-beat/',
