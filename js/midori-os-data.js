@@ -14,6 +14,13 @@ const midoriOsData = {
     private1: 'audio/midori-os/privacy.mp3',
     private3: 'audio/midori-os/nakayoshi-koyoshi.mp3'
   },
+  radio: {
+    artwork: 'images/midori-os/radio-station.webp',
+    episodes: [
+      {number: 1, title: '好きなタイプ', src: null, locked: false},
+      ...Array.from({length: 9}, (_, index) => ({number: index + 2, locked: true}))
+    ]
+  },
   games: [
     ['PLAYER', 'MIDORI'], ['MAIN GENRE', 'FPS'], ['RANK', 'MASTER'],
     ['TOTAL PLAY TIME', '測定不能'], ['LAST LOGIN', '04:18 AM'], ['WIN RATE', '86.4%']
