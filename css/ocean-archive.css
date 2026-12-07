@@ -19,11 +19,8 @@
   text-shadow: 0 2px 4px #00100e, 0 2px 13px #00100e;
 }
 #extraWorld .seaContent h1 {
-  font-size: clamp(2.1rem, 5.5vw, 5rem);
-  text-wrap: balance;
-  letter-spacing: .035em;
-  line-height: 1.14;
-  color: #ecfffb;
+  margin: 0;
+  filter: drop-shadow(0 2px 8px #020c15) drop-shadow(0 0 17px #8ddde563);
 }
 #extraWorld .seaContent p {
   margin: .65rem 0;
@@ -54,18 +51,15 @@
       #081418 url('../images/underground/ocean-archive.webp') 57% 45% / cover no-repeat;
   }
   #extraWorld .seaContent { margin: auto 0 0; }
-  #extraWorld .seaContent h1 { font-size: clamp(1.95rem, 8vw, 3.4rem); }
   #extraWorld .seaContent p { margin-block: .47rem; }
   #extraWorld #seaTalk { margin-top: .28rem; }
 }
 #extraWorld .sea-title-art {
   display: block;
-  width: 100%;
+  width: min(100%, 62svh);
   height: auto;
-  max-height: min(38svh, 410px);
-  object-fit: contain;
-  object-position: left center;
-  filter: drop-shadow(0 2px 8px #020c15) drop-shadow(0 0 17px #8ddde563);
+  /* Hide the clipped text at the top left without touching the star. */
+  clip-path: polygon(0 2.15%, 45% 2.15%, 45% 0, 100% 0, 100% 100%, 0 100%);
 }
 #extraWorld .sea-player {
   --sea-cream: #f4fffa;
@@ -159,6 +153,6 @@
 #extraWorld .seaContent .sea-player-status { margin: .45rem 0 0; font-size: .75rem; }
 #extraWorld .sea-player-status[hidden], #extraWorld #seaLine:empty { display: none; }
 @media (max-width: 640px) {
-  #extraWorld .sea-title-art { max-height: min(34svh, 285px); }
+  #extraWorld .sea-title-art { width: min(100%, 55svh); }
   #extraWorld .seaContent #seaTalk { margin-top: .65rem; }
 }
