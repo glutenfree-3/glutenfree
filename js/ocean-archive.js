@@ -337,7 +337,7 @@
     ['ocean-top-01.webp','54%','50%'],
     ['ocean-top-02.webp','53%','50%'],
     ['ocean-top-03.webp','51%','47%'],
-    ['ocean-top-05.webp','54%','45%']
+    ['ocean-top-05.webp?v=8212ea69','54%','45%']
   ];
   const artFadeLayer=$('seaArtFade');
   let artFade=null;
