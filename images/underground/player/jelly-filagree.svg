@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 345" fill="none">
+<defs>
+ <linearGradient id="bell" x2="0" y2="1"><stop stop-color="#e6faff"/><stop offset=".46" stop-color="#69c0d0" stop-opacity=".68"/><stop offset="1" stop-color="#1f777c" stop-opacity=".2"/></linearGradient>
+ <linearGradient id="tail" x2="0" y2="1"><stop stop-color="#b9f0eb"/><stop offset=".52" stop-color="#65adbd" stop-opacity=".55"/><stop offset="1" stop-color="#71adbc" stop-opacity=".12"/></linearGradient>
+ <radialGradient id="bubble"><stop stop-color="#02181e" stop-opacity="0"/><stop offset=".73" stop-color="#4babba" stop-opacity=".15"/><stop offset="1" stop-color="#b8e8df" stop-opacity=".8"/></radialGradient>
+ <path id="bellShape" d="M18 98C14 89 22 68 42 54C58 40 77 34 96 38C115 42 126 56 129 68C132 79 124 80 118 77C114 86 105 85 99 79C94 91 84 91 77 85C69 98 59 98 53 92C46 104 37 104 31 99C25 105 21 104 18 98Z"/>
+</defs>
+<path d="M64 26C26 27 6 58 7 97c1 34 30 80 15 121C9 253 6 294 68 328M74 20C29 17 1 59 2 96c1 42 29 82 13 124C2 255 1 300 62 333" stroke="#c8c2ae" stroke-width="1.15" opacity=".62"/>
+<g stroke="url(#tail)" stroke-linecap="round">
+<path d="M38 92C48 157 0 165 15 210C27 248 56 244 57 294M49 89C60 130 39 153 35 177C27 217 52 231 53 253C55 285 37 299 49 323M65 83C77 134 46 170 62 192C91 226 71 261 72 285M77 78C94 136 65 149 81 184C97 219 64 248 87 283M98 73C120 116 82 138 93 165C107 198 101 206 88 232M112 71C135 98 110 121 111 145C114 169 127 187 115 222"/>
+<path d="M35 95C64 147 4 169 26 218C44 254 69 262 61 309C83 268 51 241 38 218C10 168 74 146 49 91m28-5c38 51-43 86-4 123c21 20 30 39 17 73c23-36 6-65-11-81c-36-32 41-73 11-119" fill="url(#tail)" fill-opacity=".43"/>
+</g>
+<use href="#bellShape" fill="url(#bell)" stroke="#c4ece9" stroke-width="1.1"/>
+<g stroke="#e3f6f1" stroke-width=".75" opacity=".7">
+<path d="M20 97Q34 58 82 42M32 99Q44 62 87 41M53 92Q58 58 91 41M77 84Q78 55 95 42M99 79Q98 50 100 44M117 76Q114 53 104 46"/>
+<path d="M20 91Q74 66 124 68M26 76Q57 51 108 48" opacity=".45"/>
+</g>
+<g fill="url(#bubble)" stroke="#a2d8db" stroke-width=".55"><circle cx="128" cy="25" r="8"/><circle cx="139" cy="50" r="3"/><circle cx="121" cy="164" r="5"/><circle cx="114" cy="260" r="6"/><circle cx="27" cy="284" r="4"/><circle cx="92" cy="314" r="8"/><circle cx="109" cy="297" r="3"/></g>
+<g fill="#d2eee2"><circle cx="126" cy="22" r="1.3"/><circle cx="112" cy="258" r="1"/><circle cx="90" cy="311" r="1.1"/></g>
+</svg>

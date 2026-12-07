@@ -1,0 +1,226 @@
+/* Music is a live interface. The silverwork and sea creatures are decorative SVG only. */
+#extraWorld #seaMusic {
+  --sea-metal-light: #ddd5c1;
+  --sea-metal-shadow: #a39f88;
+  --sea-ink: #061a20;
+  --sea-mint: #a9ece4;
+  width: min(55rem, calc(100% - 24px));
+  border: 1px solid #71928e;
+  border-radius: 30px 30px 34px 34px;
+  background: #061b21;
+  box-shadow: 0 18px 76px #010b10e8, 0 0 30px #2aa4a628;
+  scrollbar-color: #77aca7 #061b21;
+}
+#extraWorld #seaMusic::backdrop { background: #020f17ce; }
+#extraWorld #seaMusic .sea-player {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 6.5%, 56px) clamp(16px, 9%, 76px) clamp(17px, 4%, 35px);
+  background:
+    radial-gradient(ellipse at 50% 77%, #1e677155, transparent 62%),
+    radial-gradient(ellipse at 50% 0%, #1b5b6345, transparent 45%),
+    linear-gradient(140deg,#061719 3%,#092a30 58%,#06191f);
+  border: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 42px #000b10;
+  color: #eefaf5;
+}
+#extraWorld #seaMusic .sea-player::before,
+#extraWorld #seaMusic .sea-player::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #b5af936b;
+  border-radius: 23px 23px 29px 29px;
+  opacity: 1;
+  pointer-events: none;
+}
+#extraWorld #seaMusic .sea-player::before {
+  z-index: -2;
+  background:
+    url('../images/underground/player/jelly-filagree.svg') left 2% center / clamp(45px, 15%, 126px) auto no-repeat,
+    radial-gradient(circle at 19% 12%,#aeeae451 0 2px,transparent 3px),
+    radial-gradient(circle at 82% 68%,#aeeae445 0 1.5px,transparent 2.5px);
+}
+#extraWorld #seaMusic .sea-player::after {
+  z-index: -1;
+  background: url('../images/underground/player/jelly-filagree.svg') left 2% center / clamp(45px, 15%, 126px) auto no-repeat;
+  transform: scaleX(-1);
+}
+#extraWorld #seaMusic .sea-silver-crown {
+  position: absolute;
+  top: 7px;
+  left: 4%;
+  right: 4%;
+  aspect-ratio: 900/155;
+  z-index: -1;
+  background: url('../images/underground/player/silver-crown.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+#extraWorld #seaMusicClose {
+  top: 15px;
+  right: 15px;
+  border-color: var(--sea-metal-light);
+  color: #efe9d7;
+  background: #09262b;
+  box-shadow: 0 0 0 2px #06181b, 0 0 0 3px #858a7f;
+}
+#extraWorld #seaMusicClose:hover,
+#extraWorld #seaMusicClose:focus-visible { color: #06181b; background: var(--sea-mint); }
+#extraWorld #seaMusic .sea-player-heading {
+  justify-content: center;
+  margin-top: clamp(7px, 7vw, 67px);
+  padding: 0 16px;
+  border: 0;
+  text-align: center;
+}
+#extraWorld #seaMusic .sea-player-label {
+  color: #b7dad6;
+  font: 600 .66rem/1.4 Georgia,serif;
+  letter-spacing: .22em;
+}
+#extraWorld #seaMusic #seaTrackTitle {
+  color: #fcf6df;
+  font-size: clamp(1.15rem, 3.3vw, 1.8rem);
+  letter-spacing: .12em;
+  text-shadow: 0 0 16px #a2d8c66b;
+}
+#extraWorld #seaMusic .sea-visualizer {
+  height: clamp(30px, 6vw, 55px);
+  margin: 0 3%;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 65%, #358b913e, transparent 71%);
+}
+#extraWorld #seaMusic .sea-player-lower {
+  grid-template-columns: minmax(0,1fr) minmax(0,2.85fr);
+  gap: clamp(8px,1.5vw,15px);
+  margin-top: 2px;
+}
+#extraWorld #seaMusic :is(.sea-player-controls,.sea-lyrics) {
+  position: relative;
+  border: 1px solid var(--sea-metal-light);
+  border-radius: 13px;
+  background: linear-gradient(160deg,#082127f5,#092b31ed);
+  box-shadow: 0 0 0 2px #061b21, 0 0 0 3px #a6a08b99, inset 0 0 23px #0a11194d;
+}
+#extraWorld #seaMusic :is(.sea-player-controls,.sea-lyrics)::before,
+#extraWorld #seaMusic :is(.sea-player-controls,.sea-lyrics)::after {
+  content: "";
+  position: absolute;
+  width: clamp(20px, 5vw, 44px);
+  aspect-ratio: 54/50;
+  background: url('../images/underground/player/silver-corner.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+#extraWorld #seaMusic :is(.sea-player-controls,.sea-lyrics)::before { top: 2px; left: 2px; }
+#extraWorld #seaMusic :is(.sea-player-controls,.sea-lyrics)::after { bottom: 2px; right: 2px; transform: rotate(180deg); }
+#extraWorld #seaMusic .sea-player-controls {
+  gap: 15px;
+  padding: 17px clamp(5px, 1.4vw, 14px) 9px;
+}
+#extraWorld #seaMusic .sea-transport { flex-direction: row; gap: clamp(8px,1.2vw,13px); }
+#extraWorld #seaMusic .sea-control {
+  width: clamp(44px,5.5vw,58px);
+  height: clamp(44px,5.5vw,58px);
+  border: 1px solid var(--sea-metal-light);
+  background: radial-gradient(circle at 50% 55%,#15484d,#08262e 72%);
+  box-shadow: inset 0 0 0 2px #7581718c, 0 3px 9px #0008;
+  color: var(--sea-mint);
+}
+#extraWorld #seaMusic #seaPlay {
+  background: radial-gradient(circle at 46% 60%,#baf6ef,#76bdc2 74%);
+  color: #092932;
+}
+#extraWorld #seaMusic .sea-control:is(:focus-visible,:hover):not(:disabled) {
+  background: #d5f9eb;
+  color: #061f25;
+}
+#extraWorld #seaMusic .sea-control:disabled { opacity: .58; }
+#extraWorld #seaMusic .sea-volume { width: min(100%, 11rem); }
+#extraWorld #seaMusic #seaVolume { accent-color: #9be3dd; }
+#extraWorld #seaMusic .sea-silver-moon {
+  font: 400 clamp(2rem,5vw,3.7rem)/1 Georgia,serif;
+  color: #d5cfb7;
+  text-shadow: 0 0 16px #abd9bd71;
+}
+#extraWorld #seaMusic .sea-lyrics h3 {
+  padding: .63rem 1rem .44rem clamp(1.6rem, 5vw, 3.2rem);
+  border-color: #c5c0aa53;
+  color: #d7e7d8;
+}
+#extraWorld #seaMusic .sea-lyrics-copy {
+  block-size: clamp(9rem,28svh,15rem);
+  padding: .65rem clamp(.7rem,2.5vw,1.55rem);
+  scrollbar-color: #87d2ce #08272d;
+}
+#extraWorld #seaMusic .sea-lyrics-copy p {
+  color: #e9f0e8;
+  line-height: 1.72;
+}
+#extraWorld #seaMusic .sea-track-list {
+  gap: clamp(6px,1.35vw,14px);
+  margin-top: clamp(9px,1.6vw,16px);
+  padding-top: 0;
+  border: 0;
+}
+#extraWorld #seaMusic .sea-track-list button {
+  min-height: 44px;
+  border: 1px solid #cfccb2;
+  border-radius: 28px;
+  background: linear-gradient(0deg,#10383e,#0a252b);
+  box-shadow: inset 0 0 0 2px #b3ad8d49;
+  color: #ebf5ec;
+  font-size: clamp(.69rem,2.7vw,.9rem);
+}
+#extraWorld #seaMusic .sea-track-list button[aria-pressed="true"] {
+  border-color: #c8f7e9;
+  background: radial-gradient(ellipse at 50% 95%,#c3f5e9,#82d0cd 75%);
+  box-shadow: inset 0 0 0 2px #4b807b91, 0 0 15px #a1f3e868;
+  color: #08282e;
+}
+#extraWorld #seaMusic .sea-silver-seal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: .7rem auto 0;
+  width: min(87%,31rem);
+  color: #e7dec7;
+}
+#extraWorld #seaMusic .sea-silver-seal::before,
+#extraWorld #seaMusic .sea-silver-seal::after {
+  content: "";
+  flex: 1;
+  height: 5px;
+  border-block: 1px solid #d3c8a990;
+  border-radius: 50%;
+  background: linear-gradient(90deg,transparent,#73bbb574,transparent);
+}
+#extraWorld #seaMusic .sea-silver-seal span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d3c8a9;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #a5b09837;
+  font: 400 1.45rem/1 Georgia,serif;
+}
+@media (max-width: 600px) {
+  #extraWorld #seaMusic { border-radius: 23px; }
+  #extraWorld #seaMusic .sea-player { padding-inline: 17px; }
+  #extraWorld #seaMusic .sea-player::before,
+  #extraWorld #seaMusic .sea-player::after { background-position: left top 22px; }
+  #extraWorld #seaMusic .sea-player-heading { margin-top: clamp(23px, 10vw, 50px); }
+  #extraWorld #seaMusic .sea-player-lower { grid-template-columns: 1fr; }
+  #extraWorld #seaMusic .sea-player-controls {
+    grid-template-columns: auto minmax(0,1fr);
+    justify-items: center;
+    align-items: center;
+    gap: clamp(7px,3vw,15px);
+    padding: 9px 12px;
+  }
+  #extraWorld #seaMusic .sea-silver-moon { display: none; }
+  #extraWorld #seaMusic .sea-lyrics-copy { block-size: clamp(7.8rem,24svh,12rem); }
+  #extraWorld #seaMusic .sea-silver-seal { margin-top: .56rem; }
+}
