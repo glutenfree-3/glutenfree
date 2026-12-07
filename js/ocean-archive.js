@@ -57,7 +57,7 @@
     return button;
   });
   let trackIndex=-1;
-  const story=$('seaStory'), music=$('seaMusic');
+  const story=$('seaStory'), music=$('seaMusic'), character=$('seaCharacter');
   const visualizer=ocean.querySelector('.sea-visualizer');
   const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
@@ -308,6 +308,36 @@
     }
   });
 
+  const topArt=[
+    ['ocean-archive.webp'],
+    ['ocean-top-01.webp','54%','50%'],
+    ['ocean-top-02.webp','53%','50%'],
+    ['ocean-top-03.webp','51%','47%'],
+    ['ocean-top-04.webp','52%','48%']
+  ];
+  const artCount=$('seaArtCount');
+  let selectedArt=0, requestedArt=0, artRequest=0;
+  function switchTopArt(step) {
+    requestedArt=(requestedArt+step+topArt.length)%topArt.length;
+    const index=requestedArt, request=++artRequest;
+    const [file,x,y]=topArt[index];
+    const image=new Image();
+    image.onload=()=>{
+      if(request!==artRequest)return;
+      selectedArt=index;
+      ocean.style.setProperty('--sea-art-image',`url("${image.src}")`);
+      for(const [prop,value] of [['--sea-art-x',x],['--sea-art-y',y]]) {
+        if(value)ocean.style.setProperty(prop,value);
+        else ocean.style.removeProperty(prop);
+      }
+      artCount.textContent=String(index+1).padStart(2,'0')+' / '+String(topArt.length).padStart(2,'0');
+    };
+    image.onerror=()=>{if(request===artRequest)requestedArt=selectedArt;};
+    image.src='images/underground/'+file;
+  }
+  $('seaArtPrev').addEventListener('click',()=>switchTopArt(-1));
+  $('seaArtNext').addEventListener('click',()=>switchTopArt(1));
+
   $('seaBack').addEventListener('click',openGate);
   function bindPanel(panel,opener,closer,onChange=()=>{}) {
     opener.addEventListener('click',()=>{
@@ -328,9 +358,10 @@
   }
   bindPanel(story,$('seaStoryOpen'),$('seaStoryClose'));
   bindPanel(music,$('seaMusicOpen'),$('seaMusicClose'),syncVisuals);
+  bindPanel(character,$('seaCharacterOpen'),$('seaCharacterClose'));
 
   window.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&saved&&!diving&&!story.open&&!music.open)closeExtra();
+    if(event.key==='Escape'&&saved&&!diving&&!story.open&&!music.open&&!character.open)closeExtra();
   });
   window.addEventListener('keydown',event=>{
     if((saved||busy) && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(event.key) && event.target===document.body) {
