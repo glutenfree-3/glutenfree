@@ -2,18 +2,7 @@
   const $=id=>document.getElementById(id);
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
-  const play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
-  const secondary=new Audio();
-  secondary.preload='none';
-  secondary.playsInline=true;
-  const decks=[{media:$('seaAudio')},{media:secondary}];
-  let active=decks[0], audio=active.media, overlap, triedOverlap=false;
-  const fadeSeconds=3;
-  const rise=Array.from({length:9},(_,step)=>{
-    const x=step/8;
-    return x*x*(3-2*x);
-  });
-  const fall=rise.map(value=>1-value);
+  const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus');
   const tracklist=$('seaTrackList'), lyrics=$('seaLyrics'), lyricsCopy=$('seaLyricsCopy');
   const tracks=[
@@ -74,69 +63,21 @@
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let taps=0, last=0, busy=false, diving=false, saved=null;
-  let seaLevel, seaGain, seaAnalyser, graphInitialized=false, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false;
+  let seaLevel, seaGain, seaAnalyser, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false;
 
   function setStatus(text='') {
     status.textContent=text;
     status.hidden=!text;
   }
 
-  function nextTrackIndex() {
-    return (trackIndex+1)%tracks.length;
-  }
-
-  function loadDeck(deck,index,preload) {
-    if(deck.index===index && !deck.media.error)return;
-    deck.index=index;
-    deck.media.preload=preload;
-    deck.media.src=tracks[index].src;
-    if(preload==='auto')deck.media.load();
-  }
-
-  function setDeckGain(deck,value) {
-    if(!deck.gain)return;
-    const now=deck.gain.context.currentTime;
-    deck.gain.gain.cancelScheduledValues(now);
-    deck.gain.gain.setValueAtTime(value,now);
-  }
-
-  function prepareNext() {
-    if(!decks.every(deck=>deck.gain))return;
-    const standby=decks.find(deck=>deck!==active);
-    setDeckGain(standby,0);
-    loadDeck(standby,nextTrackIndex(),'auto');
-  }
-
-  function cancelOverlap() {
-    if(overlap) {
-      const {incoming}=overlap;
-      overlap=null;
-      incoming.media.pause();
-      incoming.media.currentTime=0;
-      setDeckGain(incoming,0);
-    }
-    setDeckGain(active,1);
-    triedOverlap=false;
-  }
-
-  function selectTrack(index,resume=!audio.paused && !ocean.hidden) {
+  function selectTrack(index, resume=!audio.paused && !ocean.hidden) {
     if(index===trackIndex)return;
-    cancelOverlap();
-    audio.pause();
-    loadDeck(active,index,'none');
-    audio.currentTime=0;
-    showTrack(index);
-    setStatus();
-    syncPlayer();
-    stopVisuals();
-    if(resume)startSea();
-  }
-
-  function showTrack(index) {
-    const {title,lyrics:words}=tracks[index];
+    const {title,src,lyrics:words}=tracks[index];
     if(trackIndex>=0)buttons[trackIndex].setAttribute('aria-pressed','false');
     trackIndex=index;
     buttons[index].setAttribute('aria-pressed','true');
+    audio.pause();
+    audio.src=src;
     $('seaTrackNumber').textContent='OCEAN AUDIO · '+String(index+1).padStart(2,'0');
     $('seaTrackTitle').textContent=title;
     lyrics.hidden=!words;
@@ -146,6 +87,10 @@
       paragraph.textContent=stanza;
       return paragraph;
     }));
+    setStatus();
+    syncPlayer();
+    stopVisuals();
+    if(resume)startSea();
   }
 
   function setLevel(level) {
@@ -172,90 +117,24 @@
     // A GainNode also makes the slider work on devices that ignore media.volume.
     try {
       const context=AC();
-      if(!graphInitialized) {
-        graphInitialized=true;
+      if(!seaGain) {
         const gain=context.createGain();
         const analyser=context.createAnalyser();
         analyser.fftSize=512;
         analyser.smoothingTimeConstant=.9;
-        gain.connect(analyser).connect(context.destination);
-        for(const deck of decks) {
-          try {
-            const fader=context.createGain();
-            fader.gain.value=deck===active?1:0;
-            context.createMediaElementSource(deck.media).connect(fader).connect(gain);
-            deck.gain=fader;
-            deck.media.volume=1;
-          } catch {
-            // The active element can still carry the playlist on its own.
-          }
-        }
-        if(active.gain) {
-          seaAnalyser=analyser;
-          bands=new Uint8Array(analyser.frequencyBinCount);
-          seaGain=gain;
-        }
+        context.createMediaElementSource(audio).connect(gain).connect(analyser).connect(context.destination);
+        seaAnalyser=analyser;
+        bands=new Uint8Array(analyser.frequencyBinCount);
+        seaGain=gain;
+        audio.volume=1;
       }
       if(context.state==='suspended' || context.state==='interrupted')context.resume().catch(()=>{});
     } catch {}
     setLevel(seaLevel ?? bgm.volume);
-    for(const deck of decks)deck.media.muted=bgm.muted;
-    if(!quiet)prepareNext();
-    const playingDeck=active;
+    audio.muted=bgm.muted;
     return audio.play().catch(error=>{
-      if(playingDeck===active && !quiet && !ocean.hidden && error.name!=='AbortError')setStatus('再生ボタンを押して音楽を聴く');
+      if(!quiet && !ocean.hidden && error.name!=='AbortError')setStatus('再生ボタンを押して音楽を聴く');
     });
-  }
-
-  function tryOverlap() {
-    if(triedOverlap||!decks.every(deck=>deck.gain)||audio.paused||audio.seeking||ocean.hidden)return;
-    const remaining=audio.duration-audio.currentTime;
-    if(!(remaining>0 && remaining<=fadeSeconds))return;
-    triedOverlap=true;
-    const outgoing=active;
-    const incoming=decks.find(deck=>deck!==outgoing);
-    const index=nextTrackIndex();
-    loadDeck(incoming,index,'auto');
-    const blend=overlap={outgoing,incoming,index,started:false};
-    incoming.media.currentTime=0;
-    setDeckGain(incoming,0);
-    incoming.media.play().then(()=>{
-      if(overlap!==blend)return;
-      if(audio.paused||audio.ended||ocean.hidden){cancelOverlap();return;}
-      const now=seaGain.context.currentTime;
-      const duration=Math.max(.02,audio.duration-audio.currentTime);
-      for(const [deck,curve] of [[outgoing,fall],[incoming,rise]]) {
-        // Reset just before scheduling the pair of complementary curves.
-        deck.gain.gain.cancelScheduledValues(now);
-        deck.gain.gain.setValueAtTime(curve[0],now);
-        for(let step=1;step<curve.length;step++) {
-          deck.gain.gain.linearRampToValueAtTime(curve[step],now+duration*step/(curve.length-1));
-        }
-      }
-      blend.started=true;
-    }).catch(()=>{
-      if(overlap===blend) {
-        cancelOverlap();
-        triedOverlap=true;
-      }
-    });
-  }
-
-  function advanceTrack() {
-    if(ocean.hidden)return;
-    if(overlap?.started && !overlap.incoming.media.paused && !overlap.incoming.media.error) {
-      const {outgoing,incoming,index}=overlap;
-      overlap=null;
-      active=incoming;
-      audio=active.media;
-      setDeckGain(outgoing,0);
-      setDeckGain(incoming,1);
-      triedOverlap=false;
-      showTrack(index);
-      syncPlayer();
-      syncVisuals();
-      prepareNext();
-    }else selectTrack(nextTrackIndex(),true);
   }
 
   function stopVisuals() {
@@ -312,7 +191,6 @@
   }
 
   function stopSea() {
-    cancelOverlap();
     audio.pause();
     audio.currentTime=0;
     setStatus();
@@ -323,10 +201,7 @@
   play.addEventListener('click',()=>{
     if(ocean.hidden)return;
     if(audio.paused)startSea();
-    else {
-      audio.pause();
-      cancelOverlap();
-    }
+    else audio.pause();
   });
   stop.addEventListener('click',()=>{
     stopSea();
@@ -336,26 +211,18 @@
     seaLevel=Number(volume.value)/100;
     setLevel(seaLevel);
   });
-  for(const deck of decks) {
-    const {media}=deck;
-    for(const event of ['play','pause','seeked','emptied','error'])media.addEventListener(event,()=>{
-      if(deck===active)syncPlayer();
-    });
-    for(const event of ['playing','pause','volumechange'])media.addEventListener(event,()=>{
-      if(deck===active)syncVisuals();
-    });
-    media.addEventListener('timeupdate',()=>{if(deck===active)tryOverlap();});
-    media.addEventListener('ended',()=>{if(deck===active)advanceTrack();});
-    media.addEventListener('playing',()=>{if(deck===active)setStatus();});
-    media.addEventListener('error',()=>{
-      if(deck===active && !ocean.hidden)setStatus('音源を読み込めませんでした。');
-    });
-  }
+  for(const event of ['play','pause','seeked','ended','emptied','error'])audio.addEventListener(event,syncPlayer);
+  for(const event of ['playing','pause','ended','volumechange'])audio.addEventListener(event,syncVisuals);
   reducedMotion.addEventListener('change',syncVisuals);
   document.addEventListener('visibilitychange',syncVisuals);
-  bgm.addEventListener('volumechange',()=>{
-    for(const deck of decks)deck.media.muted=bgm.muted;
+  audio.addEventListener('playing',()=>setStatus());
+  audio.addEventListener('ended',()=>{
+    if(!ocean.hidden)selectTrack((trackIndex+1)%tracks.length,true);
   });
+  audio.addEventListener('error',()=>{
+    if(!ocean.hidden)setStatus('音源を読み込めませんでした。');
+  });
+  bgm.addEventListener('volumechange',()=>{audio.muted=bgm.muted;});
 
   function openGate() {
     if(movieAudioState)movieInventory.close();
