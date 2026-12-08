@@ -552,11 +552,16 @@
     block-size: max(240px, calc(100svh - var(--header-height) - 265px));
   }
 
-  .character-display:not([hidden]) { display: block; }
+  .character-display:not([hidden]) {
+    position: relative;
+    display: block;
+  }
+
   .character-pose-bar:not(:empty) {
-    display: flex;
-    justify-content: flex-end;
-    padding-block: 5px 3px;
+    position: absolute;
+    z-index: 2;
+    inset-block-start: clamp(14px, 3svh, 26px);
+    inset-inline-end: clamp(3px, 1vw, 9px);
   }
 
   #character .character-pose-bar #characterPoseToggle {
@@ -566,13 +571,18 @@
     border-color: color-mix(in srgb, var(--character-accent) 40%, #111614);
     border-inline-start: 3px solid var(--character-accent);
     color: var(--character-accent);
-    background: #111614;
+    background: rgb(17 22 20 / .74);
     touch-action: manipulation;
   }
 
   #character .character-pose-bar #characterPoseToggle[aria-pressed="true"] {
     color: #0a0e0a;
-    background: var(--character-accent);
+    background: color-mix(in srgb, var(--character-accent) 76%, transparent);
+  }
+
+  /* On desktop the heading already inverts the button it contains. */
+  .character-ui-inverted #character .character-pose-bar #characterPoseToggle {
+    filter: invert(1);
   }
 
   .character-introduction {
