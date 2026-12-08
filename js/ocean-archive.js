@@ -327,7 +327,7 @@
     if(!reducedMotion.matches)diveVideo.preload='auto';
     syncArtRotation();
     stopSea();
-    $('enterSea').focus({preventScroll:true});
+    archiveOptions[0].focus({preventScroll:true});
   }
 
   function closeExtra() {

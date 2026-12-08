@@ -205,26 +205,26 @@
 
 .extra-portal-preview { display: none; }
 
-.extra-portal-enter {
+.extra-ocean-enter {
   position: absolute;
-  z-index: 1;
-  inset: 0;
-  padding: 0;
+  z-index: 3;
+  inset-inline-end: clamp(11px, 2vw, 21px);
+  inset-block-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
   border: 0;
+  border-bottom: 1px solid var(--extra-frame);
   background: transparent;
-  touch-action: manipulation;
-}
-
-#extraGate .extra-portal-enter:focus-visible { outline-offset: -5px; }
-
-.extra-portal-open-hint {
   color: var(--extra-accent);
-  font: 650 .78rem/1.3 system-ui, sans-serif;
-  letter-spacing: .12em;
+  font: 400 clamp(.95rem, 2.1vw, 1.18rem)/1.2 var(--extra-serif);
+  letter-spacing: .07em;
+  text-shadow: 0 1px 6px #030c12;
 }
 
-.extra-portal-open-hint span { margin-inline-start: 4px; }
-.extra-portal:has(.extra-portal-enter:is(:hover,:focus-visible)) .extra-portal-open-hint { color: #fff; }
+.extra-ocean-enter:is(:hover,:focus-visible) { border-color: currentColor; color: #fff; }
+.extra-ocean-enter:disabled { opacity: .55; }
 
 #extraReturn:hover { background: var(--extra-return-hover); }
 #extraGate button:not(:disabled) { cursor: pointer; }
@@ -237,6 +237,11 @@
   color: var(--extra-ink);
   font-size: .68rem;
   text-shadow: 0 1px 8px #000;
+}
+
+#extraOceanPortal .extra-portal-credit {
+  right: auto;
+  left: clamp(12px, 2vw, 19px);
 }
 
 .extra-archives-locked {
@@ -383,7 +388,7 @@
   #extraGate .extra-portal-preview {
     position: absolute;
     z-index: 2;
-    inset: 9px 9px auto auto;
+    inset: 0;
     display: block;
     margin: 0;
     padding: 0;
@@ -392,9 +397,10 @@
     touch-action: manipulation;
   }
 
-  #extraGate #extraFlowerPreview { inset: 0; }
-
   .extra-portal-preview span {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
     display: inline-grid;
     place-items: center;
     min-height: 36px;
@@ -403,12 +409,6 @@
     background: #081a23cc;
     color: #d9fbf6;
     font: 600 .68rem/1.3 system-ui,sans-serif;
-  }
-
-  #extraFlowerPreview span {
-    position: absolute;
-    inset-block-start: 10px;
-    inset-inline-end: 10px;
   }
 
   .extra-portal-preview[aria-pressed="true"] span {
