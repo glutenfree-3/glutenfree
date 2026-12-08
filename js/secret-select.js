@@ -2,7 +2,6 @@
   const secret = {
     id: 'secret-select',
     command: ['Midori', 'Dai', 'Kotobuki', 'Sho', 'Tsukumo', 'Hiiro', 'Gaku'],
-    preview: 'images/secret-art/preview.webp?v=collage-quick',
     tones: [523, 659, 784, 988, 1319]
   };
   // The palette runs from lime through cool hues, then around to the warm hues.
@@ -25,6 +24,9 @@
   const raceTrack = document.getElementById('secretRaceTrack');
   const racePause = document.getElementById('secretRacePause');
   const raceSources = secret.command.map(name => 'images/characters/gallery/' + name.toLowerCase() + '.webp');
+  const portraitSource = name => 'images/secret-art/' + name.toLowerCase() + '.webp?v=collage-quick';
+  const portraitSources = secret.command.map(portraitSource);
+  const detailNames = secret.command.map(name => rosterByName.get(name).displayName);
   const zoomButton = document.getElementById('secretZoomButton');
   const artBack = document.getElementById('secretArtBack');
   const artSkip = document.getElementById('secretArtSkip');
@@ -212,7 +214,7 @@
       const entry = document.createElement('div');
       entry.className = 'secret-art-entry';
       const image = document.createElement('img');
-      image.src = 'images/secret-art/' + name + '.webp?v=collage-quick';
+      image.src = portraitSource(name);
       image.alt = '';
       image.draggable = false;
       image.style.setProperty('--idle-duration', idle + 'ms');
@@ -347,14 +349,7 @@
     racePause.setAttribute('aria-label', paused ? '走る動きを再開' : '走る動きを一時停止');
   });
   zoomButton.addEventListener('click', () => {
-    if (activeReward === '2') {
-      gfOpenArtSequence(raceSources, 0, zoomButton);
-      return;
-    }
-    const source = matchMedia('(orientation: portrait)').matches
-      ? 'images/secret-art/preview-portrait.webp?v=collage-quick'
-      : secret.preview;
-    gfOpenArt(source);
+    gfOpenArtSequence(activeReward === '2' ? raceSources : portraitSources, 0, zoomButton, detailNames);
   });
 
   function backToSelect() {

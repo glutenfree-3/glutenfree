@@ -19,9 +19,9 @@ function gfOpenArt(src) {
   playInterfaceSound('open');
 }
 
-function gfOpenArtSequence(sources, index, trigger) {
+function gfOpenArtSequence(sources, index, trigger, labels) {
   if (!sources.length) return;
-  gfArtSequence = {sources,index,trigger};
+  gfArtSequence = {sources,index,trigger,labels};
   gfArtPointer = undefined;
   gfArtBackdropPress = undefined;
   gfArtWheel = {time: 0, distance: 0, moved: false};
@@ -33,10 +33,10 @@ function gfOpenArtSequence(sources, index, trigger) {
 }
 
 function gfShowArtFrame(direction = 0) {
-  const {sources,index} = gfArtSequence;
+  const {sources,index,labels} = gfArtSequence;
   gfArtTransition?.cancel();
   gfArtImage.src = sources[index];
-  gfArtImage.alt = '制作素材 ' + (index + 1);
+  gfArtImage.alt = labels?.[index] || '制作素材 ' + (index + 1);
   gfArtCount.textContent = (index + 1) + ' / ' + sources.length;
   if (direction && !gfArtMotion.matches) {
     gfArtTransition = gfArtImage.animate(

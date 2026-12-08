@@ -435,6 +435,7 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 }
 
 #gfViewer #gfArtNavigation button {
+  z-index: 1;
   top: 50%;
   transform: translateY(-50%);
   min-width: 44px;
@@ -444,6 +445,7 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
   background: #080b08c9;
   color: #edf2e9;
   font: 2rem/1 system-ui, sans-serif;
+  touch-action: manipulation;
 }
 
 #gfViewer #gfArtPrev { inset-inline: 8px auto; }
