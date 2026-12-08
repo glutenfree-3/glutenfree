@@ -50,18 +50,6 @@
   overflow-wrap: anywhere;
 }
 #extraWorld .seaContent p:first-child { color: #a1eadb; font-size: clamp(.69rem,1.25vw,.95rem); }
-#extraWorld :is(.extraBack, #seaStoryOpen, #seaMusicOpen, #seaCharacterOpen) {
-  flex: 0 0 auto;
-  padding: .55em .85em;
-  color: #e9fff7;
-  background: #041c22cf;
-  border: 1px solid #8ae4d095;
-}
-#extraWorld :is(.extraBack, #seaStoryOpen, #seaMusicOpen, #seaCharacterOpen):is(:hover, :focus-visible) {
-  color: #081c24;
-  background: #b1f1e5;
-}
-
 @media (max-width: 760px) {
   #extraWorld:not([hidden]) {
     --sea-logo-size: clamp(62px, 21vw, 108px);
@@ -252,13 +240,70 @@
 }
 #extraWorld .sea-lyrics-copy p:last-child { margin-bottom: 0; }
 #extraWorld .sea-lyrics-copy p.sea-lyrics-empty { color: #b2c4d9; }
-#extraWorld .sea-entry-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; max-inline-size: 100%; }
-@media (max-width: 760px) {
-  #extraWorld .sea-entry-nav { max-inline-size: calc(100% - var(--sea-logo-size) - 8px); }
+@font-face {
+  font-family: "Ocean Hand";
+  src: url("../fonts/allura-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
 }
-#extraWorld .sea-entry-nav button { margin: 0; font-size: clamp(.78rem,3.6vw,.92rem); min-height: 44px; }
-#extraWorld :is(#seaStoryOpen,#seaMusicOpen,#seaCharacterOpen) { background: #153e457f; }
-#extraWorld :is(#seaStoryOpen,#seaMusicOpen,#seaCharacterOpen):is(:hover,:focus-visible) { background: #b1f1e5; }
+
+#extraWorld .sea-entry-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(7px, 1.5vw, 22px);
+  max-inline-size: 100%;
+}
+
+#extraWorld .sea-entry-nav button {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 3px .18em 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #edfff9;
+  font: 400 clamp(1.22rem, 4.2vw, 1.9rem)/1 "Ocean Hand", "URW Chancery L", cursive;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #02141a, 0 0 10px #02141a;
+  cursor: pointer;
+}
+
+#extraWorld .sea-entry-nav button::after {
+  content: "";
+  position: absolute;
+  inset-inline: .18em;
+  inset-block-end: 5px;
+  height: 1px;
+  background: #c7f4e5a6;
+}
+
+#extraWorld .sea-entry-nav button:is(:hover, :focus-visible) {
+  color: #c4fff0;
+}
+
+#extraWorld .sea-entry-nav button:focus-visible {
+  outline: 0;
+}
+
+#extraWorld .sea-entry-nav button:is(:hover, :focus-visible)::after {
+  background: currentColor;
+}
+
+#extraWorld .sea-entry-nav button:focus-visible::after {
+  height: 2px;
+}
+
+@media (max-width: 760px) {
+  #extraWorld .sea-entry-nav {
+    gap: clamp(4px, 1.3vw, 9px);
+    max-inline-size: calc(100% - var(--sea-logo-size) - 8px);
+  }
+  #extraWorld .sea-entry-nav button { font-size: clamp(1.22rem, 5.5vw, 1.62rem); }
+}
 #extraWorld .sea-story {
   position: fixed;
   box-sizing: border-box;
@@ -419,17 +464,21 @@
 #extraWorld .sea-track-list button:focus-visible { outline: 2px solid #c9fff2; outline-offset: 2px; }
 
 #extraWorld .sea-back-short { display: none; }
-@media (max-width: 480px) {
+@media (max-width: 675px) {
   #extraWorld .sea-back-full { display: none; }
   #extraWorld .sea-back-short { display: inline; }
-  #extraWorld .sea-entry-nav :is(.extraBack,#seaStoryOpen,#seaMusicOpen,#seaCharacterOpen) { padding-inline: .65em; }
+}
+
+@media (max-width: 570px) {
+  #extraWorld .sea-back-word { display: none; }
+  #extraWorld #seaBack { min-width: 32px; font-family: Georgia, serif; }
 }
 
 @media (max-width: 420px) {
-  #extraWorld .sea-back-word { display: none; }
-  #extraWorld .sea-entry-nav { gap: 4px; }
-  #extraWorld .sea-entry-nav :is(.extraBack,#seaStoryOpen,#seaMusicOpen,#seaCharacterOpen) { padding-inline: .44em; }
-  #extraWorld #seaBack { min-width: 40px; }
+  #extraWorld .sea-entry-nav button {
+    font-size: clamp(1.05rem, 5vw, 1.28rem);
+    padding-inline: 3px;
+  }
 }
 
 #extraWorld .sea-character {
