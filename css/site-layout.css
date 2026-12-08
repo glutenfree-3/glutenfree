@@ -32,16 +32,19 @@ body {
   white-space: nowrap;
 }
 .site-header .site-art-credit span { color: #c8ff46; font: 850 1em/1 system-ui,sans-serif; }
+.site-header .site-art-credit--mobile { display: none; }
 [data-site-mode="joker"] .site-header .site-art-credit { border-color: #448878; }
 [data-site-mode="joker"] .site-header .site-art-credit span { color: #9cf1e2; }
 @media (min-width: 761px) and (max-width: 960px) {
   .site-header .site-art-credit { position: absolute; inset: 5px max(170px,20vw) auto auto; }
 }
 @media (max-width: 760px) {
-  .site-header .site-art-credit {
-    position: absolute;
-    inset: 2px auto auto clamp(8px,3vw,18px);
-    font-size: .63rem;
+  .site-header > .site-art-credit { display: none; }
+  .site-header .site-art-credit--mobile {
+    display: inline-flex;
+    justify-self: start;
+    padding-block: 0;
+    font-size: .56rem;
   }
 }
 
@@ -681,7 +684,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
 @media (max-width: 760px) {
   body {
-    --header-height: 126px;
+    --header-height: 112px;
     --tab-height: 32px;
   }
 
@@ -692,13 +695,17 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
     align-items: center;
     justify-content: stretch;
     gap: 4px;
-    padding: 22px clamp(8px, 3vw, 18px) 4px;
+    padding: 6px clamp(8px, 3vw, 18px) 4px;
   }
 
   #pageBrand { align-self: start; }
 
   #pageBrand .brand-cluster { gap: clamp(5px, 1.65vw, 8px); }
-  #pageBrand .site-brand { flex: none; }
+  #pageBrand .site-brand {
+    display: grid;
+    flex: none;
+    gap: 2px;
+  }
   #pageBrand .brand-player {
     flex: 1 1 0;
     width: auto;
