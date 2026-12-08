@@ -371,7 +371,7 @@
   background: linear-gradient(0deg, #06141af2, #06141a20 88%);
 }
 
-.extra-ocean-summary {
+.extra-archive-summary {
   margin: clamp(12px, 2vw, 20px) 0 0;
   padding-inline-start: 13px;
   border-inline-start: 1px solid var(--extra-frame);
@@ -379,14 +379,14 @@
   font-family: var(--extra-serif);
 }
 
-.extra-ocean-summary h2 {
+.extra-archive-summary h2 {
   margin: 0 0 7px;
   color: var(--extra-accent);
   font-size: .83rem;
   letter-spacing: .14em;
 }
 
-.extra-ocean-summary p {
+.extra-archive-summary p {
   margin: 0;
   font-size: clamp(.86rem, 1.5vw, .98rem);
   line-height: 1.85;
