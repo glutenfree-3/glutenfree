@@ -4,6 +4,8 @@ const characterStatusData = [
     nameJa: "雨水 翠",
     nameEn: "AMAMI MIDORI",
     color: "#C4FF00",
+    style: ["見極め・一撃型", "大振りに見えて、判断は冷静。"],
+    aside: "猫が通ると戦闘は一時停止。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 78 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 70 },
@@ -19,6 +21,8 @@ const characterStatusData = [
     nameJa: "火縅 橙",
     nameEn: "HIODOSHI DAI",
     color: "#FF7A1A",
+    style: ["前衛・パワー型", "黒鉄の大剣で仲間の前に立つ。"],
+    aside: "注射の待合室でだけ借りてきた猫。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 96 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 88 },
@@ -34,6 +38,8 @@ const characterStatusData = [
     nameJa: "寿 与司郎",
     nameEn: "KOTOBUKI YOSHIRO",
     color: "#D6B13A",
+    style: ["双銃・技巧型", "経験値で戦いの流れを読む。"],
+    aside: "お茶請けが出ると話が長い。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 74 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 69 },
@@ -49,6 +55,8 @@ const characterStatusData = [
     nameJa: "音花 菖",
     nameEn: "OTOKA SHO",
     color: "#9E4DFF",
+    style: ["連撃・スピード型", "軽い身のこなしでテンポを握る。"],
+    aside: "勝利ポーズは可愛いよりかっこよく。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 68 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 60 },
@@ -64,6 +72,8 @@ const characterStatusData = [
     nameJa: "月雲",
     nameEn: "TSUKUMO",
     color: "#6FA7C8",
+    style: ["広域・制圧型", "雨と蛇腹剣で場を支配する。"],
+    aside: "降水確率は本人に聞いた方が早い。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 94 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 91 },
@@ -79,6 +89,8 @@ const characterStatusData = [
     nameJa: "翡彩",
     nameEn: "HIIRO",
     color: "#22B8B0",
+    style: ["幻惑・かく乱型", "変化と身軽さで相手を翻弄。"],
+    aside: "たけのこご飯の匂いで任務中断。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 76 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 67 },
@@ -94,6 +106,8 @@ const characterStatusData = [
     nameJa: "赫空",
     nameEn: "GAKU",
     color: "#E4432A",
+    style: ["火焔・突破型", "神力で一気に押し切る。"],
+    aside: "火の神なのにこたつから出ない。",
     stats: [
       { key: "power",        labelJa: "攻撃力",   labelEn: "POWER",         value: 98 },
       { key: "defense",      labelJa: "防御力",   labelEn: "DEFENSE",       value: 90 },
@@ -109,6 +123,10 @@ function createCharacterStatus(panel) {
   const chart = panel.querySelector('.status-plot');
   const title = panel.querySelector('title');
   const description = panel.querySelector('desc');
+  const unit = panel.querySelector('#statusUnit');
+  const styleName = panel.querySelector('#statusStyle');
+  const assessment = panel.querySelector('#statusAssessment');
+  const aside = panel.querySelector('#statusAside');
   const charactersById = new Map(characterStatusData.map(character => [character.id, character]));
   const svgNamespace = 'http://www.w3.org/2000/svg';
   const [centerX, centerY] = [195, 123];
@@ -122,7 +140,7 @@ function createCharacterStatus(panel) {
     return element;
   }
 
-  function draw({nameJa, color, stats}) {
+  function draw({nameJa, color, stats, style, aside: note}, index) {
     const angles = stats.map((_, axis) => -Math.PI / 2 + axis * 2 * Math.PI / stats.length);
     const point = (axis, distance) => [
       centerX + Math.cos(angles[axis]) * distance,
@@ -135,6 +153,9 @@ function createCharacterStatus(panel) {
     const graph = document.createDocumentFragment();
 
     panel.style.setProperty('--status-accent', color);
+    unit.textContent = 'UNIT ' + String(index + 1).padStart(2, '0');
+    [styleName.textContent, assessment.textContent] = style;
+    aside.textContent = note;
     title.textContent = nameJa + 'の能力値';
     description.textContent = '0〜100の7軸。' + stats.map(stat => stat.labelJa + ' ' + stat.value).join('、') + '。';
 
@@ -174,7 +195,7 @@ function createCharacterStatus(panel) {
       const character = charactersById.get(id);
       if (!character || character === activeCharacter) return;
       activeCharacter = character;
-      draw(character);
+      draw(character, characterStatusData.indexOf(character));
     }
   };
 }
