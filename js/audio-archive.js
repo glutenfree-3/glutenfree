@@ -1,4 +1,4 @@
-function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, playEffect = () => {} }) {
+function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, initialVolume = audio.volume, playEffect = () => {} }) {
   const element = id => document.getElementById(id);
   const title = element('soundTestTitle');
   const play = element('soundTestPlay');
@@ -39,7 +39,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   let themedAccent;
   let temporaryTrack;
   let active = false;
-  let softwareVolume;
+  audio.volume = initialVolume;
+  let softwareVolume = Math.abs(audio.volume - initialVolume) > .005 ? initialVolume : undefined;
+  const voiceDucks = new Map();
   let live = false;
   const waveModeKey = 'glutenfree:archive-wave-mode';
   const waveInputs = [...waveModes.querySelectorAll('input')];
@@ -180,6 +182,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
     audio.volume = value;
     softwareVolume = Math.abs(audio.volume - value) > .005 ? value : undefined;
     if (value > 0 && audio.muted) audio.muted = false;
+    if (softwareVolume !== undefined) enableAnalysis();
     updateVolume();
   });
 
@@ -229,6 +232,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   // Keep temporary voice ducking separate from user volume and mute.
   function setVoiceDucking(level, duration = 0) {
     const previous = voiceLevel;
+    if (previous === level) return;
     voiceLevel = level;
     if (!voiceGain) {
       if (level < 1) enableAnalysis();
@@ -247,6 +251,33 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
       parameter.cancelScheduledValues(now);
       parameter.setValueAtTime(level, now);
     }
+  }
+
+  // Every audible clip owns its duck until it stops, even if it is interrupted.
+  function watchVoiceDucking(clip, {level = .4, release = .5} = {}) {
+    const quietEvents = ['pause', 'ended', 'error', 'emptied', 'waiting', 'abort'];
+    const clear = () => {
+      if (!voiceDucks.delete(clip)) return;
+      setVoiceDucking(Math.min(1, ...voiceDucks.values()), release);
+    };
+    const begin = () => {
+      if (clip.paused || clip.ended || clip.muted || !clip.volume || clip.readyState < 2) return;
+      voiceDucks.set(clip, level);
+      setVoiceDucking(Math.min(...voiceDucks.values()), .12);
+    };
+    const checkVolume = () => {
+      if (clip.muted || !clip.volume) clear();
+      else if (!clip.paused && !clip.ended && clip.readyState >= 3) begin();
+    };
+    clip.addEventListener('playing', begin);
+    clip.addEventListener('volumechange', checkVolume);
+    for (const event of quietEvents) clip.addEventListener(event, clear);
+    return () => {
+      clear();
+      clip.removeEventListener('playing', begin);
+      clip.removeEventListener('volumechange', checkVolume);
+      for (const event of quietEvents) clip.removeEventListener(event, clear);
+    };
   }
 
   function surface(canvas) {
@@ -554,5 +585,5 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, p
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
   updateVolume();
-  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, setVoiceDucking, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, watchVoiceDucking, needsSoftwareVolume: () => softwareVolume !== undefined, volumeLevel: () => softwareVolume ?? audio.volume, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }

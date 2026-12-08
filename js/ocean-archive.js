@@ -179,7 +179,7 @@
       }
       if(context.state==='suspended' || context.state==='interrupted')context.resume().catch(()=>{});
     } catch {}
-    setLevel(seaLevel ?? bgm.volume);
+    setLevel(seaLevel ?? audioArchive.volumeLevel());
     audio.muted=bgm.muted;
     return audio.play().catch(error=>{
       if(!quiet && !ocean.hidden && error.name!=='AbortError')setStatus('再生ボタンを押して音楽を聴く');
