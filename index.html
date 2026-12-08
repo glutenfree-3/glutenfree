@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-lyrics-mincho">
+<link rel="stylesheet" href="css/ocean-archive.css?v=character-arrows">
 <link rel="stylesheet" href="css/extra-archive.css?v=compact-archive">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
@@ -597,6 +597,12 @@
   </dialog>
   <dialog class="sea-character" id="seaCharacter" aria-label="Character">
     <button id="seaCharacterClose" type="button" aria-label="Characterを閉じる" autofocus>×</button>
+    <button type="button" class="sea-character-arrow sea-character-arrow-prev" id="seaCharacterPrev" aria-label="前のキャラクター">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M18 7 9 16l9 9m-9-9h14"/><circle cx="24.5" cy="16" r="1"/></svg>
+    </button>
+    <button type="button" class="sea-character-arrow sea-character-arrow-next" id="seaCharacterNext" aria-label="次のキャラクター">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path d="m14 7 9 9-9 9m9-9H9"/><circle cx="7.5" cy="16" r="1"/></svg>
+    </button>
     <div class="sea-character-tabs" role="tablist" aria-label="キャラクターを選ぶ">
       <button id="seaZeeshTab" type="button" role="tab" aria-selected="true" aria-controls="seaZeeshCard" lang="en">ZEESH</button>
       <button id="seaBernTab" type="button" role="tab" aria-selected="false" aria-controls="seaBernCard" tabindex="-1" lang="en">BERN</button>
@@ -657,7 +663,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=continuous-signal"></script>
-<script src="js/ocean-archive.js?v=separate-ocean-entry"></script>
+<script src="js/ocean-archive.js?v=character-arrows"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

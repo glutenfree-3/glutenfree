@@ -515,6 +515,70 @@
   right: max(9px, env(safe-area-inset-right));
   z-index: 1;
 }
+
+#extraWorld .sea-character-arrow {
+  position: fixed;
+  inset-block-start: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5vw, 62px);
+  height: clamp(44px, 5vw, 62px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #dbfff3;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#extraWorld .sea-character-arrow-prev {
+  inset-inline-start: max(clamp(2px, 3.1vw, 58px), env(safe-area-inset-left));
+}
+
+#extraWorld .sea-character-arrow-next {
+  inset-inline-end: max(clamp(2px, 3.1vw, 58px), env(safe-area-inset-right));
+}
+
+#extraWorld .sea-character-arrow::before {
+  content: "";
+  position: absolute;
+  width: 66%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid #94c7c4ac;
+  border-radius: 5px;
+  background: #061d26bf;
+  box-shadow: inset 0 0 10px #b9ebf137, 0 0 14px #0b2a37;
+}
+
+#extraWorld .sea-character-arrow svg {
+  position: relative;
+  width: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#extraWorld .sea-character-arrow svg circle { fill: currentColor; stroke: none; }
+#extraWorld .sea-character-arrow:is(:hover,:focus-visible)::before {
+  border-color: #dcfff6;
+  background: #123844;
+}
+
+#extraWorld .sea-character-arrow:focus-visible {
+  outline: 1px solid #a9f1e5;
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  #extraWorld .sea-character-arrow-prev { inset-inline-start: max(1px, env(safe-area-inset-left)); }
+  #extraWorld .sea-character-arrow-next { inset-inline-end: max(1px, env(safe-area-inset-right)); }
+}
+
 #extraWorld .sea-character img {
   display: block;
   width: 100%;
