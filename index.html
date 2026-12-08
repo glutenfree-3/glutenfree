@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
 <link rel="stylesheet" href="css/ocean-archive.css?v=ocean-story-full-art">
+<link rel="stylesheet" href="css/extra-archive.css?v=world-window">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
@@ -416,7 +417,40 @@
 </footer>
 <dialog id="midoriOs" aria-label="ターミナル"></dialog>
 <div id="pageSweep" aria-hidden="true" hidden></div>
-<section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section><section id="extraGate" hidden><button class="extraBack" id="extraReturn">◀ MAIN WORLD</button><p>GLUTENFREE / SECRET ARCHIVE</p><h1>EXTRA MODE</h1><p>★ ACHIEVEMENT UNLOCKED / UNKNOWN WORLD</p><div class="extraCards"><button id="enterSea">EXTRA 01<br><strong lang="en">OCEAN ARCHIVE</strong><br>▶ ENTER</button><button disabled>EXTRA 02<br>LOCKED / ???</button><button disabled>EXTRA 03<br>LOCKED / ???</button></div><p>SELECT A WORLD</p></section>
+<section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section>
+<section id="extraGate" aria-labelledby="extraArchiveHeading" hidden>
+  <header class="extra-archive-bar">
+    <div class="extra-archive-bar-inner">
+      <span class="extra-archive-mark" lang="en">gluten<span>free_</span></span>
+      <button id="extraReturn" type="button" lang="en">← MAIN WORLD</button>
+    </div>
+  </header>
+  <div class="extra-archive-content">
+    <header class="extra-archive-title">
+      <span class="extra-archive-label" lang="en">GLUTENFREE / SECRET ARCHIVE</span>
+      <h1 id="extraArchiveHeading" lang="en">Seacret Archive<span>-EXTRA MODE-</span></h1>
+      <p>別の世界へ、静かに降りていく。</p>
+    </header>
+    <article class="extra-portal" aria-labelledby="extraOceanTitle">
+      <img class="extra-portal-art" src="images/underground/ocean-archive.webp" alt="" width="1920" height="1088" loading="lazy" decoding="async">
+      <div class="extra-portal-frame" aria-hidden="true"></div>
+      <div class="extra-portal-info">
+        <span class="extra-archive-label" lang="en">EXTRA 01 / UNLOCKED</span>
+        <h2 id="extraOceanTitle" lang="en">OCEAN<br>ARCHIVE</h2>
+        <p>月のかけらとくらげの灯</p>
+        <button id="enterSea" type="button">海の世界へ入る</button>
+      </div>
+      <span class="extra-portal-credit" lang="en">EXTRA 01 ／ AI ART</span>
+    </article>
+    <ul class="extra-archives-locked" aria-label="未解放の世界" lang="en">
+      <li class="extra-locked-cover">
+        <img src="images/underground/extra-02-cover.webp" width="1216" height="832" alt="" loading="lazy" decoding="async">
+        <span>EXTRA 02</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg><span>LOCKED</span>
+      </li>
+      <li><span>EXTRA 03</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg><span>LOCKED</span></li>
+    </ul>
+  </div>
+</section>
 <section id="extraWorld" aria-labelledby="oceanArchiveHeading" hidden>
   <div class="sea-art-fade" id="seaArtFade" aria-hidden="true"></div>
   <div class="sea-entry">
@@ -564,14 +598,14 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=track-signal"></script>
+<script src="js/audio-archive.js?v=continuous-signal"></script>
 <script src="js/archive-lyric-timing.js?v=click-click-bang"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/artwork-order.js?v=home-mobile-focus"></script>
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=gallery-thumb-sync"></script>
+<script src="js/part-01.js?v=continuous-signal"></script>
 <script src="js/ocean-archive.js?v=bgm-balance"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
