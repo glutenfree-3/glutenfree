@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
 <link rel="stylesheet" href="css/ocean-archive.css?v=ocean-lyrics-mincho">
-<link rel="stylesheet" href="css/extra-archive.css?v=side-archive-menu">
+<link rel="stylesheet" href="css/extra-archive.css?v=separate-ocean-entry">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
@@ -430,14 +430,13 @@
   <div class="extra-archive-content">
     <header class="extra-archive-title">
       <span class="extra-archive-label" lang="en">GLUTENFREE / SECRET ARCHIVE</span>
-      <h1 id="extraArchiveHeading" lang="en">Seacret Archive<span>-EXTRA MODE-</span></h1>
+      <h1 id="extraArchiveHeading" lang="en">Secret Archive <span>-EXTRA MODE-</span></h1>
       <p>別の世界へ、静かに降りていく。</p>
     </header>
     <div class="extra-archive-deck">
     <article class="extra-portal" id="extraOceanPortal" aria-labelledby="extraOceanTitle">
       <img class="extra-portal-art" src="images/underground/ocean-archive.webp" alt="" width="1920" height="1088" loading="lazy" decoding="async">
       <div class="extra-portal-frame" aria-hidden="true"></div>
-      <button class="extra-portal-enter" id="enterSea" type="button" aria-label="海の世界へ入る"></button>
       <button class="extra-portal-preview" type="button" id="extraOceanPreview" aria-label="青のまどろみを試聴" aria-pressed="false">
         <span aria-hidden="true">♪ 試聴</span>
       </button>
@@ -445,9 +444,9 @@
         <span class="extra-archive-label" lang="en">EXTRA 01 / UNLOCKED</span>
         <h2 id="extraOceanTitle" lang="en">OCEAN<br>ARCHIVE</h2>
         <p>月のかけらとくらげの灯</p>
-        <span class="extra-portal-open-hint" aria-hidden="true">海の世界へ <span>↗</span></span>
       </div>
       <span class="extra-portal-credit" lang="en">EXTRA 01 ／ AI ART</span>
+      <button class="extra-ocean-enter" id="enterSea" type="button" aria-label="海の世界へ入る" lang="en">Enter →</button>
     </article>
     <article class="extra-portal extra-portal-flower" id="extraFlowerPortal" aria-labelledby="extraFlowerTitle" hidden>
       <img class="extra-portal-art" src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
@@ -659,7 +658,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=continuous-signal"></script>
-<script src="js/ocean-archive.js?v=side-archive-menu"></script>
+<script src="js/ocean-archive.js?v=separate-ocean-entry"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
