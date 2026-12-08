@@ -94,7 +94,8 @@
     return button;
   });
   let trackIndex=-1;
-  const story=$('seaStory'), music=$('seaMusic'), character=$('seaCharacter');
+  const story=$('seaStory'), music=$('seaMusic'), character=$('seaCharacter'), gallery=$('seaGallery');
+  const oceanPanelOpen=()=>[story,music,character,gallery].some(panel=>panel.open);
   const visualizer=ocean.querySelector('.sea-visualizer');
   const wavePaths=[...visualizer.querySelectorAll('.sea-wave')];
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
@@ -538,7 +539,7 @@
   function syncArtRotation() {
     clearTimeout(artTimer);
     artTimer=0;
-    if(reducedMotion.matches||ocean.hidden||diving||document.hidden||story.open||music.open||character.open)return;
+    if(reducedMotion.matches||ocean.hidden||diving||document.hidden||oceanPanelOpen())return;
     artTimer=setTimeout(()=>{
       switchTopArt(1);
       syncArtRotation();
@@ -613,6 +614,29 @@
   bindPanel(music,$('seaMusicOpen'),$('seaMusicClose'),syncVisuals);
   bindPanel(character,$('seaCharacterOpen'),$('seaCharacterClose'));
 
+  let galleryIndex=0;
+  const galleryArt=$('seaGalleryArt'), galleryCount=$('seaGalleryCount');
+  function showGalleryArt(index) {
+    const count=topArt.length;
+    galleryIndex=(index+count)%count;
+    galleryArt.src='images/underground/'+topArt[galleryIndex].file;
+    galleryArt.alt='海のイラスト '+(galleryIndex+1);
+    galleryCount.textContent=[galleryIndex+1,count].map(n=>String(n).padStart(2,'0')).join(' / ');
+  }
+  const stepGallery=step=>showGalleryArt(galleryIndex+step);
+  bindPanel(gallery,$('seaGalleryOpen'),$('seaGalleryClose'),()=>{
+    if(gallery.open)showGalleryArt(selectedArt);
+  });
+  $('seaGalleryPrev').addEventListener('click',()=>stepGallery(-1));
+  $('seaGalleryNext').addEventListener('click',()=>stepGallery(1));
+  bindHeroSwipe(gallery.querySelector('.sea-gallery-stage'),stepGallery);
+  gallery.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
+      !['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    stepGallery(event.key==='ArrowLeft'?-1:1);
+  });
+
   const characterTabs=[...character.querySelectorAll('[role="tab"]')];
   let characterIndex=0;
   function selectCharacterCard(index, focus=false) {
@@ -652,7 +676,7 @@
   });
 
   window.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&saved&&!diving&&!story.open&&!music.open&&!character.open)closeExtra();
+    if(event.key==='Escape'&&saved&&!diving&&!oceanPanelOpen())closeExtra();
   });
   window.addEventListener('keydown',event=>{
     if((saved||busy) && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(event.key) && event.target===document.body) {
