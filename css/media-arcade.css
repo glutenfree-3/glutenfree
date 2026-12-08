@@ -272,6 +272,7 @@
   scrollbar-color: color-mix(in srgb, var(--character-accent, #c8ff46) 65%, #263222) #141d12;
   scrollbar-width: thin;
   overscroll-behavior-inline: contain;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
 }
 

@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=header-audio">
 <link rel="stylesheet" href="css/character-wheel.css?v=gallery-total">
-<link rel="stylesheet" href="css/world.css?v=three-columns">
-<link rel="stylesheet" href="css/media-arcade.css?v=gallery-thumb-reel">
+<link rel="stylesheet" href="css/world.css?v=chapter-title-bars">
+<link rel="stylesheet" href="css/media-arcade.css?v=gallery-thumb-sync">
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
 <link rel="stylesheet" href="css/audio-archive.css?v=ghost-2p-white-lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
@@ -350,9 +350,18 @@
   </header>
   <section id="worldArchive" aria-label="世界観">
     <nav class="world-index" aria-label="世界観の目次">
-      <a href="#world-world" lang="en" aria-current="location">WORLD</a>
-      <a href="#world-exorcer" lang="en">EXCER</a>
-      <a href="#world-anomaly" lang="en">ANOMARY</a>
+      <a href="#world-world" aria-current="location">
+        <span class="world-index-compact" lang="en">WORLD</span>
+        <span class="world-index-heading"><strong lang="en">THE UNSEEN</strong><small lang="ja">世界観</small></span>
+      </a>
+      <a href="#world-exorcer">
+        <span class="world-index-compact" lang="en">EXCER</span>
+        <span class="world-index-heading"><strong lang="en">EXCER</strong><small lang="ja">異祓士（いふつし）</small></span>
+      </a>
+      <a href="#world-anomaly">
+        <span class="world-index-compact" lang="en">ANOMARY</span>
+        <span class="world-index-heading"><strong lang="en">ANOMARY</strong><small lang="ja">ならざるもの</small></span>
+      </a>
     </nav>
     <div class="world-chapters">
       <article class="world-chapter" id="world-world" aria-labelledby="world-heading-world" tabindex="-1">
@@ -562,7 +571,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=gallery-thumb-reel"></script>
+<script src="js/part-01.js?v=gallery-thumb-sync"></script>
 <script src="js/ocean-archive.js?v=bgm-balance"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
