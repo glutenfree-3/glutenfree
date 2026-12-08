@@ -59,6 +59,8 @@
   text-decoration: underline;
 }
 
+.world-index-heading { display: none; }
+
 .world-chapters {
   display: grid;
   min-width: 0;
@@ -198,7 +200,7 @@
 @media (min-width: 961px) {
   #worldArchive {
     --world-column-gap: clamp(12px, 1.6vw, 26px);
-    --world-index-height: 56px;
+    --world-index-height: 82px;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
@@ -218,7 +220,26 @@
   }
 
   .world-index a {
-    justify-content: center;
+    justify-content: flex-start;
+    padding-inline: clamp(14px, 1.55vw, 25px);
+  }
+
+  .world-index-compact { display: none; }
+
+  .world-index-heading {
+    display: grid;
+    gap: 3px;
+  }
+
+  .world-index-heading strong {
+    color: var(--world-accent);
+    font: italic 900 clamp(1.55rem, 2.65vw, 2.6rem)/1 Oxanium, system-ui, sans-serif;
+    letter-spacing: -.04em;
+  }
+
+  .world-index-heading small {
+    color: #e6f1e3;
+    font: 400 clamp(.82rem, 1vw, .98rem)/1.15 DotGothic16, system-ui, sans-serif;
   }
 
   .world-chapter,
@@ -242,7 +263,7 @@
   }
 
   .world-title {
-    align-self: end;
+    align-self: stretch;
   }
 
   #world-exorcer .world-title,
@@ -255,9 +276,15 @@
     width: clamp(90px, 11vw, 158px);
   }
 
-  #worldArchive .world-title h3,
-  #worldArchive #world-heading-world {
-    font-size: clamp(2rem, 3vw, 3.1rem);
+  /* The visible desktop headings are in the title bars. Keep each article labeled. */
+  #worldArchive .world-title :is(h3, .world-subtitle) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .world-log {

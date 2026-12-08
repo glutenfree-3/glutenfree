@@ -906,6 +906,8 @@ let galleryIndex=0;
 let galleryDrag;
 let galleryCoastTimer;
 let suppressGalleryClick=false;
+let channelDrag;
+let suppressChannelClick=false;
 const galleryVisuals=[];
 const galleryButtons=[];
 let galleryUploads=[];
@@ -943,6 +945,7 @@ function renderCharacterGallery(){
   const nextIndex=galleryRenderedCharacter===key?galleryIndex:0;
   galleryRenderedCharacter=key;
   clearTimeout(galleryCoastTimer);
+  resetChannelDrag();
   galleryCharacter.value=key;
   const illustration='images/characters/gallery/'+key+'.webp';
   if(characterGalleryImage.getAttribute('src')!==illustration)characterGalleryImage.src=illustration;
@@ -1041,33 +1044,54 @@ function handleGalleryArrows(event){
 galleryArcade.addEventListener('keydown',handleGalleryArrows);
 galleryChannels.addEventListener('keydown',handleGalleryArrows);
 
-// Touch uses native horizontal scroll. Mouse drag mirrors Movie Extras.
-let channelDrag;
-let suppressChannelClick=false;
+// Handle the swipe even when every thumbnail fits and the strip cannot scroll.
+function resetChannelDrag(){
+  const drag=channelDrag;
+  channelDrag=undefined;
+  galleryChannels.removeAttribute('data-dragging');
+  if(drag && galleryChannels.hasPointerCapture(drag.id))galleryChannels.releasePointerCapture(drag.id);
+}
+
 galleryChannels.addEventListener('pointerdown',event=>{
-  if(event.pointerType!=='mouse' || event.button!==0)return;
+  if(!event.isPrimary || event.button!==0)return;
   suppressChannelClick=false;
-  if(!event.target.closest('button') || galleryChannels.scrollWidth<=galleryChannels.clientWidth)return;
+  if(galleryButtons.length<2 || !event.target.closest('button'))return;
   clearTimeout(galleryCoastTimer);
-  channelDrag={id:event.pointerId,x:event.clientX,left:galleryChannels.scrollLeft,moving:false};
+  const stride=galleryButtons[1].offsetLeft-galleryButtons[0].offsetLeft;
+  channelDrag={id:event.pointerId,x:event.clientX,y:event.clientY,start:galleryIndex,stride:Math.max(48,stride),steps:0,moving:false};
 });
-galleryChannels.addEventListener('pointermove',event=>{
-  if(channelDrag?.id!==event.pointerId)return;
-  const distance=channelDrag.x-event.clientX;
-  if(!channelDrag.moving && Math.abs(distance)<7)return;
-  if(!channelDrag.moving){
-    channelDrag.moving=suppressChannelClick=true;
+function updateChannelDrag(event){
+  const drag=channelDrag;
+  const distance=drag.x-event.clientX;
+  if(!drag.moving){
+    const vertical=Math.abs(drag.y-event.clientY);
+    if(Math.max(Math.abs(distance),vertical)<8)return;
+    if(vertical>=Math.abs(distance)){resetChannelDrag();return;}
+    drag.moving=suppressChannelClick=true;
     galleryChannels.setPointerCapture(event.pointerId);
     galleryChannels.setAttribute('data-dragging','');
   }
-  event.preventDefault();
-  galleryChannels.scrollLeft=channelDrag.left+distance;
+  const progress=distance/drag.stride;
+  const steps=Math.sign(progress)*Math.floor(Math.abs(progress)+.5);
+  if(steps!==drag.steps){
+    drag.steps=steps;
+    showGalleryArtwork(drag.start+steps,false);
+  }
+  followGalleryChannel(galleryIndex+progress-steps,'instant');
+}
+galleryChannels.addEventListener('pointermove',event=>{
+  if(channelDrag?.id===event.pointerId)updateChannelDrag(event);
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
   galleryChannels.addEventListener(type,event=>{
-    if(channelDrag?.id!==event.pointerId || (type==='pointerleave' && channelDrag.moving))return;
-    channelDrag=undefined;
-    galleryChannels.removeAttribute('data-dragging');
+    const drag=channelDrag;
+    if(drag?.id!==event.pointerId || (type==='pointerleave' && drag.moving))return;
+    if(type==='lostpointercapture' && event.target!==galleryChannels)return;
+    if(type==='pointerup' && drag.moving)updateChannelDrag(event);
+    resetChannelDrag();
+    if(!drag.moving)return;
+    followGalleryChannel(galleryIndex,galleryReducedMotion.matches?'instant':'smooth');
+    if(type==='pointerup' && drag.steps)playInterfaceSound(drag.steps<0?'previous':'next');
   });
 }
 galleryChannels.addEventListener('click',event=>{
@@ -1361,7 +1385,10 @@ function activateCharacterDetailTab(index,interactive=true){
   characterWheel.hidden=showGallery;
   characterPoseToggle.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
-  if(!showGallery)galleryChannels.hidden=true;
+  if(!showGallery){
+    resetChannelDrag();
+    galleryChannels.hidden=true;
+  }
   if(showGallery){
     renderCharacterGallery();
     loadGalleryUploads();
