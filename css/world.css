@@ -133,7 +133,7 @@
   width: 32px;
   height: 32px;
   padding: 4px;
-  margin-bottom: 10px;
+  margin: 0 auto 10px;
   color: var(--chapter-accent);
   fill: none;
   stroke: currentColor;
@@ -142,10 +142,6 @@
   stroke-linejoin: round;
   border: 1px solid color-mix(in srgb, var(--chapter-accent) 38%, transparent);
   background: #152018c9;
-}
-
-#world-exorcer .world-chapter-icon {
-  margin-inline-start: auto;
 }
 
 #worldArchive .world-title h3 {
@@ -267,10 +263,6 @@
     margin-bottom: 0;
   }
 
-  #world-exorcer .world-chapter-icon {
-    margin-inline-start: 0;
-  }
-
   /* The visible desktop headings are in the title bars. Keep each article labeled. */
   #worldArchive .world-title :is(h3, .world-subtitle) {
     position: absolute;
@@ -284,6 +276,16 @@
 
   .world-log {
     padding: 0;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .world-chapter { padding-top: calc(clamp(16px, 2.5vw, 38px) + 32px); }
+  .world-title { position: static; }
+  .world-chapter-icon {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 14px;
   }
 }
 
@@ -332,9 +334,5 @@
   #world-exorcer .world-log {
     grid-area: auto;
     text-align: start;
-  }
-
-  #world-exorcer .world-chapter-icon {
-    margin-inline-start: 0;
   }
 }
