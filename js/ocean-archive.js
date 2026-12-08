@@ -400,7 +400,7 @@
       if(context.state!=='running')context.resume().catch(()=>{});
       const start=context.currentTime;
       const master=context.createGain();
-      master.gain.value=.16;
+      master.gain.value=.55;
       master.connect(context.destination);
       const buffer=context.createBuffer(1,Math.floor(context.sampleRate*2.5),context.sampleRate);
       const samples=buffer.getChannelData(0);
