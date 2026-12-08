@@ -7,6 +7,7 @@
   const diveFadeIn=420, diveHold=1500, diveFadeOut=650;
   const openingCueOffset=.14; // Skip only the near-silent lead-in on entry.
   const portalPreviewGain=.10;
+  const portalFadeMs=330;
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus'), topBgm=$('seaTopBgm');
   const seek=$('seaSeek'), elapsed=$('seaElapsed'), duration=$('seaDuration');
@@ -94,6 +95,7 @@
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let taps=0, last=0, busy=false, diving=false, saved=null;
   let seaLevel, seaGain, seaAnalyser, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false, previewing=false;
+  let previewFadeTimer=0, previewFadeFrame=0;
 
   function setStatus(text='') {
     status.textContent=text;
@@ -130,7 +132,11 @@
     readout.value=value+'%';
     volume.setAttribute('aria-valuetext',value+'パーセント');
     const gain=audible?level*(previewing?portalPreviewGain:1):0;
-    if(seaGain)seaGain.gain.value=gain;
+    if(seaGain){
+      const now=seaGain.context.currentTime;
+      seaGain.gain.cancelScheduledValues(now);
+      seaGain.gain.setValueAtTime(gain,now);
+    }
     else audio.volume=gain;
   }
 
@@ -166,6 +172,7 @@
   }
 
   function startSea(quiet=false, preview=false) {
+    cancelPortalFade();
     audible=!quiet;
     previewing=preview;
     // A GainNode also makes the slider work on devices that ignore media.volume.
@@ -245,6 +252,7 @@
   }
 
   function stopSea() {
+    cancelPortalFade();
     previewing=false;
     audio.pause();
     audio.currentTime=0;
@@ -346,19 +354,43 @@
   $('extraReturn').addEventListener('click',closeExtra);
   selectTrack(openingTrack);
 
-  function stopPortalPreview() {
-    if(previewing)stopSea();
+  function cancelPortalFade() {
+    clearTimeout(previewFadeTimer);
+    cancelAnimationFrame(previewFadeFrame);
+    previewFadeTimer=previewFadeFrame=0;
+  }
+
+  function fadePortalPreview() {
+    if(!previewing||previewFadeTimer)return;
+    if(audio.paused){stopSea();return;}
+    if(seaGain){
+      const now=seaGain.context.currentTime;
+      const gain=seaGain.gain;
+      const from=gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(from,now);
+      gain.linearRampToValueAtTime(0,now+portalFadeMs/1000);
+    }else{
+      const from=audio.volume, start=performance.now();
+      const fade=now=>{
+        const remaining=Math.max(0,1-(now-start)/portalFadeMs);
+        audio.volume=from*remaining;
+        if(remaining)previewFadeFrame=requestAnimationFrame(fade);
+      };
+      previewFadeFrame=requestAnimationFrame(fade);
+    }
+    previewFadeTimer=setTimeout(stopSea,portalFadeMs);
   }
   oceanPortal.addEventListener('pointerenter',event=>{
     const level=seaLevel ?? audioArchive.volumeLevel();
     if(event.pointerType!=='mouse'||gate.hidden||diving||bgm.muted||!level)return;
     selectTrack(openingTrack,false);
-    audio.currentTime=openingCueOffset;
+    if(!previewing||audio.paused)audio.currentTime=openingCueOffset;
     startSea(false,true);
   });
-  oceanPortal.addEventListener('pointerleave',stopPortalPreview);
+  oceanPortal.addEventListener('pointerleave',fadePortalPreview);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)stopPortalPreview();
+    if(document.hidden&&previewing)stopSea();
   });
 
   function playDiveBubbles() {
