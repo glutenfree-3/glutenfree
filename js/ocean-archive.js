@@ -599,6 +599,31 @@
   bindPanel(music,$('seaMusicOpen'),$('seaMusicClose'),syncVisuals);
   bindPanel(character,$('seaCharacterOpen'),$('seaCharacterClose'));
 
+  const characterTabs=[...character.querySelectorAll('[role="tab"]')];
+  function selectCharacterCard(index, focus=false) {
+    characterTabs.forEach((tab,i)=>{
+      const selected=i===index;
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex=selected?0:-1;
+      $(tab.getAttribute('aria-controls')).hidden=!selected;
+    });
+    if(focus)characterTabs[index].focus();
+  }
+  characterTabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>selectCharacterCard(index));
+    tab.addEventListener('keydown',event=>{
+      const count=characterTabs.length;
+      let next;
+      if(event.key==='ArrowRight')next=(index+1)%count;
+      else if(event.key==='ArrowLeft')next=(index-1+count)%count;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=count-1;
+      else return;
+      event.preventDefault();
+      selectCharacterCard(next,true);
+    });
+  });
+
   window.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&saved&&!diving&&!story.open&&!music.open&&!character.open)closeExtra();
   });
