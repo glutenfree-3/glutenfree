@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
 <link rel="stylesheet" href="css/site-layout.css?v=compact-mobile-brand">
-<link rel="stylesheet" href="css/character-wheel.css?v=gallery-total">
+<link rel="stylesheet" href="css/character-wheel.css?v=arcade-status">
 <link rel="stylesheet" href="css/world.css?v=world-matching-cards">
 <link rel="stylesheet" href="css/media-arcade.css?v=gallery-thumb-sync">
 <link rel="stylesheet" href="css/movie-inventory.css?v=secret-art-detail">
@@ -121,17 +121,37 @@
         </div>
         <div class="character-detail-panel" id="characterIntroText" role="tabpanel" aria-labelledby="characterProfileTab" tabindex="0"></div>
         <div class="character-detail-panel" id="characterStatus" role="tabpanel" aria-labelledby="characterStatusTab" tabindex="0" hidden>
-          <svg class="status-radar" viewBox="0 0 390 246" role="img" aria-labelledby="statusRadarTitle" aria-describedby="statusRadarDescription" lang="ja">
-            <title id="statusRadarTitle"></title>
-            <desc id="statusRadarDescription"></desc>
-            <defs>
-              <linearGradient id="statusRadarFill" x1="0%" y1="0%" x2="85%" y2="100%">
-                <stop offset="0%" stop-opacity=".42"></stop>
-                <stop offset="100%" stop-opacity=".10"></stop>
-              </linearGradient>
-            </defs>
-            <g class="status-plot"></g>
-          </svg>
+          <div class="status-hud">
+            <div class="status-hud-header" lang="en">
+              <span>BATTLE DATA</span>
+              <span id="statusUnit"></span>
+            </div>
+            <div class="status-hud-body">
+              <div class="status-radar-frame">
+                <svg class="status-radar" viewBox="35 0 320 246" role="img" aria-labelledby="statusRadarTitle" aria-describedby="statusRadarDescription" lang="ja">
+                  <title id="statusRadarTitle"></title>
+                  <desc id="statusRadarDescription"></desc>
+                  <defs>
+                    <linearGradient id="statusRadarFill" x1="0%" y1="0%" x2="85%" y2="100%">
+                      <stop offset="0%" stop-opacity=".48"></stop>
+                      <stop offset="100%" stop-opacity=".13"></stop>
+                    </linearGradient>
+                  </defs>
+                  <g class="status-plot"></g>
+                </svg>
+              </div>
+              <dl class="status-readout" lang="ja">
+                <div class="status-card status-card--style">
+                  <dt>戦闘スタイル</dt>
+                  <dd><strong id="statusStyle"></strong><span id="statusAssessment"></span></dd>
+                </div>
+                <div class="status-card status-card--note">
+                  <dt>どうでもいい情報</dt>
+                  <dd id="statusAside"></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
         </div>
         <div class="character-detail-panel" id="characterEntity" role="tabpanel" aria-labelledby="characterEntityTab" hidden>
           <button type="button" id="characterEntityEnlarge" aria-label="イラストを拡大" disabled>
@@ -658,7 +678,7 @@
 </dialog>
 <script src="js/audio-archive.js?v=continuous-signal"></script>
 <script src="js/archive-lyric-timing.js?v=click-click-bang"></script>
-<script src="js/character-status.js?v=radar-only"></script>
+<script src="js/character-status.js?v=arcade-status"></script>
 <script src="js/artwork-order.js?v=home-mobile-focus"></script>
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
