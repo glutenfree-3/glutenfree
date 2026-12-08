@@ -304,6 +304,13 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  .site-header .mini-player {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .mini-player-note {
   flex: none;
   color: #c9ff97;

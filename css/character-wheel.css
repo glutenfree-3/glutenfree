@@ -214,11 +214,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .character-slot img { transition: filter .22s ease; }
-  .character-slot[aria-current] img { animation: character-stage-idle 3.6s ease-in-out infinite; }
-}
-
-@keyframes character-stage-idle {
-  50% { transform: translateY(-4px); }
 }
 
 @media (min-width: 901px) {

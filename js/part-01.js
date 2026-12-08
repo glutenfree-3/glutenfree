@@ -509,7 +509,8 @@ homeVisuals.forEach(v=>{
   const d=document.createElement('div');
   d.className='slide';
   if(v.portraitFocus)d.style.setProperty('--home-portrait-focus',v.portraitFocus);
-  d.innerHTML=`<img class="main" src="${v.src}" alt="${v.name}"><img class="blur" src="${v.src}" alt="">`;
+  const source=v.displaySrc??v.src;
+  d.innerHTML=`<img class="main" src="${source}" alt="${v.name}"><img class="blur" src="${source}" alt="">`;
   stage.appendChild(d);
 });
 let slides=[...stage.querySelectorAll('.slide')];
