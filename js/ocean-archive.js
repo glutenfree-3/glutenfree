@@ -3,17 +3,16 @@
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const oceanPortal=$('extraOceanPortal'), oceanSummary=$('extraOceanSummary');
-  const flowerPortal=$('extraFlowerPortal'), flowerSummary=$('extraFlowerSummary'), flowerPreviewButton=$('extraFlowerPreview');
+  const flowerPortal=$('extraFlowerPortal'), flowerSummary=$('extraFlowerSummary');
   const archiveOptions=[...gate.querySelectorAll('button[data-archive-option]')];
-  const flowerAudio=new Audio();
-  const flowerSource='music/flower-archive/fiorene.m4a';
-  const previewButton=$('extraOceanPreview');
+  const archiveAudio=new Audio();
+  archiveAudio.loop=true;
+  archiveAudio.preload='auto';
   const diveVideo=$('oceanDiveVideo');
   const diveFadeIn=420, diveHold=1500, diveFadeOut=650;
   const openingCueOffset=.14; // Skip only the near-silent lead-in on entry.
-  const portalPreviewGain=.8;
-  const portalFadeMs=330;
-  let flowerFadeFrame=0, flowerGain, flowerPreviewMode='';
+  const archiveBgmGain=.8;
+  let archiveGain, archiveBgmQuiet=false;
   const audio=$('seaAudio'), play=$('seaPlay'), stop=$('seaStop'), volume=$('seaVolume'), readout=$('seaVolumeReadout');
   const status=$('seaPlayerStatus'), topBgm=$('seaTopBgm');
   const seek=$('seaSeek'), elapsed=$('seaElapsed'), duration=$('seaDuration');
@@ -84,6 +83,7 @@
 深い海の　夢のなか`}
   ];
   const openingTrack=Math.max(0,tracks.findIndex(track=>track.opening));
+  const archiveSources={ocean:tracks[openingTrack].src,flower:'music/flower-archive/fiorene.m4a'};
   const buttons=tracks.map(({title},index)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -100,8 +100,7 @@
   const restPaths=wavePaths.map(path=>path.getAttribute('d'));
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let taps=0, last=0, busy=false, diving=false, saved=null;
-  let seaLevel, seaGain, seaAnalyser, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false, previewing=false;
-  let previewFadeTimer=0, previewFadeFrame=0;
+  let seaLevel, seaGain, seaAnalyser, bands, waveFrame=0, lastWaveAt=0, waveEnergy=0, audible=false;
 
   function setStatus(text='') {
     status.textContent=text;
@@ -137,8 +136,7 @@
     volume.value=value;
     readout.value=value+'%';
     volume.setAttribute('aria-valuetext',value+'パーセント');
-    const previewGain=previewing?portalPreviewGain:1;
-    const gain=audible?level*previewGain:0;
+    const gain=audible?level:0;
     if(seaGain){
       const now=seaGain.context.currentTime;
       seaGain.gain.cancelScheduledValues(now);
@@ -178,11 +176,8 @@
     syncTimeline();
   }
 
-  function startSea(quiet=false, preview=false) {
-    cancelPortalFade();
+  function startSea(quiet=false) {
     audible=!quiet;
-    previewing=preview;
-    updatePreviewButton(preview==='tap');
     // A GainNode also makes the slider work on devices that ignore media.volume.
     try {
       const context=AC();
@@ -199,10 +194,9 @@
       }
       if(context.state==='suspended' || context.state==='interrupted')context.resume().catch(()=>{});
     } catch {}
-    setLevel(preview?audioArchive.volumeLevel():(seaLevel ?? audioArchive.volumeLevel()));
+    setLevel(seaLevel ?? audioArchive.volumeLevel());
     audio.muted=bgm.muted;
     return audio.play().catch(error=>{
-      if(preview&&previewing===preview&&error.name!=='AbortError')stopSea();
       if(!quiet && !ocean.hidden && error.name!=='AbortError')setStatus('再生ボタンを押して音楽を聴く');
     });
   }
@@ -261,9 +255,6 @@
   }
 
   function stopSea() {
-    cancelPortalFade();
-    previewing=false;
-    updatePreviewButton(false);
     audio.pause();
     audio.currentTime=0;
     setStatus();
@@ -301,7 +292,6 @@
   document.addEventListener('visibilitychange',syncVisuals);
   audio.addEventListener('playing',()=>setStatus());
   audio.addEventListener('ended',()=>{
-    if(previewing){stopSea();return;}
     if(ocean.hidden||!audio.ended)return;
     const next=Math.floor(Math.random()*tracks.length);
     if(next===trackIndex){
@@ -314,19 +304,23 @@
   });
   bgm.addEventListener('volumechange',()=>{
     audio.muted=bgm.muted;
-    if(bgm.muted||!audioArchive.volumeLevel())stopFlowerPreview();
+    syncArchiveBgmLevel();
   });
 
-  function openGate() {
+  function rememberMainBgm() {
     if(movieAudioState)movieInventory.close();
     if(!saved){saved={playing:!bgm.paused};bgm.pause();}
+  }
+
+  function openGate() {
+    rememberMainBgm();
+    stopSea();
     boot.hidden=ocean.hidden=true;
     showExtraArchive('ocean');
     gate.hidden=false;
-    if(matchMedia('(any-hover: hover)').matches)prepareFlowerAudio();
+    startArchiveBgm('ocean');
     if(!reducedMotion.matches)diveVideo.preload='auto';
     syncArtRotation();
-    stopSea();
     archiveOptions[0].focus({preventScroll:true});
   }
 
@@ -334,7 +328,7 @@
     gate.hidden=ocean.hidden=boot.hidden=true;
     syncArtRotation();
     stopSea();
-    stopFlowerPreview();
+    stopArchiveBgm();
     if(saved?.playing)playTrack();
     saved=null;
     logo.focus({preventScroll:true});
@@ -344,6 +338,9 @@
     if(busy)return;
     busy=true;
     boot.hidden=false;
+    rememberMainBgm();
+    // Start under the unlock gesture, keeping the track silent during the boot overlay.
+    startArchiveBgm('ocean',true);
     $('bootText').textContent='';
     for(const line of ['> SYSTEM SCANNING...','> UNKNOWN DATA FOUND.','> MOUNTING SECRET WORLD...','> ACCESS GRANTED.']){
       const row=document.createElement('div');
@@ -351,6 +348,7 @@
       $('bootText').append(row);
       try{retroClick();}catch{}
       await new Promise(resolve=>setTimeout(resolve,350));
+      if(boot.hidden){busy=false;return;}
     }
     openGate();
     busy=false;
@@ -373,8 +371,6 @@
 
   function showExtraArchive(name) {
     const flower=name==='flower';
-    if(flower)fadePortalPreview();
-    else fadeFlowerPreview();
     gate.dataset.archive=name;
     oceanPortal.hidden=flower;
     flowerPortal.hidden=!flower;
@@ -386,160 +382,50 @@
   }
 
   archiveOptions.forEach(button=>{
-    const name=button.dataset.archiveOption;
-    button.addEventListener('pointerenter',event=>{
-      if(event.pointerType!=='mouse'||gate.hidden||diving)return;
-      showExtraArchive(name);
-      if(name==='flower')startFlowerPreview('hover');
-      else startPortalPreview('hover');
-    });
-    button.addEventListener('pointerleave',event=>{
-      if(event.pointerType!=='mouse')return;
-      if(name==='flower'&&flowerPreviewMode==='hover')fadeFlowerPreview();
-      if(name==='ocean'&&previewing==='hover')fadePortalPreview();
-    });
     button.addEventListener('click',()=>{
-      if(!gate.hidden&&!diving)showExtraArchive(name);
+      if(gate.hidden||diving)return;
+      const name=button.dataset.archiveOption;
+      showExtraArchive(name);
+      startArchiveBgm(name);
     });
   });
 
-  function prepareFlowerAudio() {
-    if(flowerAudio.getAttribute('src'))return;
-    flowerAudio.preload='auto';
-    flowerAudio.src=flowerSource;
+  function syncArchiveBgmLevel() {
+    const gain=archiveBgmQuiet?0:audioArchive.volumeLevel()*archiveBgmGain;
+    archiveAudio.muted=bgm.muted||(!archiveGain&&!gain);
+    if(archiveGain)archiveGain.gain.value=gain;
+    else archiveAudio.volume=gain;
   }
 
-  function stopFlowerPreview() {
-    cancelAnimationFrame(flowerFadeFrame);
-    flowerFadeFrame=0;
-    flowerPreviewMode='';
-    setPreviewLabel(flowerPreviewButton,false);
-    flowerAudio.pause();
-    if(flowerAudio.currentTime)flowerAudio.currentTime=0;
-  }
-
-  function setFlowerLevel(level) {
-    if(flowerGain)flowerGain.gain.value=level;
-    else flowerAudio.volume=level;
-  }
-
-  function startFlowerPreview(source) {
-    const level=audioArchive.volumeLevel();
-    if(gate.hidden||flowerPortal.hidden||diving||bgm.muted||!level)return;
-    cancelAnimationFrame(flowerFadeFrame);
-    flowerFadeFrame=0;
-    if(previewing)stopSea();
-    prepareFlowerAudio();
-    flowerPreviewMode=source;
-    setPreviewLabel(flowerPreviewButton,source==='tap');
+  function startArchiveBgm(name,quiet=false) {
+    const source=archiveSources[name];
+    const changed=archiveAudio.getAttribute('src')!==source;
+    const revealing=archiveBgmQuiet&&!quiet;
+    archiveBgmQuiet=quiet;
     try {
       const context=AC();
       if(context.state!=='running')context.resume().catch(()=>{});
-      if(!flowerGain){
+      if(!archiveGain){
         const gain=context.createGain();
-        context.createMediaElementSource(flowerAudio).connect(gain).connect(context.destination);
-        flowerAudio.volume=1;
-        flowerGain=gain;
+        context.createMediaElementSource(archiveAudio).connect(gain).connect(context.destination);
+        archiveGain=gain;
+        archiveAudio.volume=1;
       }
     } catch {}
-    setFlowerLevel(level*portalPreviewGain);
-    if(flowerAudio.paused) {
-      flowerAudio.currentTime=.18;
-      flowerAudio.play().catch(error=>{
-        if(flowerPreviewMode===source&&error.name!=='AbortError')stopFlowerPreview();
-      });
+    if(changed){
+      archiveAudio.pause();
+      archiveAudio.src=source;
     }
+    if(changed||revealing)archiveAudio.currentTime=name==='ocean'?openingCueOffset:.18;
+    syncArchiveBgmLevel();
+    if(archiveAudio.paused)archiveAudio.play().catch(()=>{});
   }
 
-  function fadeFlowerPreview() {
-    if(!flowerPreviewMode||flowerFadeFrame)return;
-    setPreviewLabel(flowerPreviewButton,false);
-    if(flowerAudio.paused){stopFlowerPreview();return;}
-    const from=flowerGain?.gain.value ?? flowerAudio.volume, start=performance.now();
-    const fade=now=>{
-      const remaining=Math.max(0,1-(now-start)/portalFadeMs);
-      setFlowerLevel(from*remaining);
-      if(remaining)flowerFadeFrame=requestAnimationFrame(fade);
-      else stopFlowerPreview();
-    };
-    flowerFadeFrame=requestAnimationFrame(fade);
+  function stopArchiveBgm() {
+    archiveAudio.pause();
+    archiveAudio.currentTime=0;
+    archiveBgmQuiet=false;
   }
-
-  flowerPortal.addEventListener('pointerenter',event=>{
-    if(event.pointerType==='mouse'&&flowerPreviewMode!=='tap')startFlowerPreview('hover');
-  });
-  flowerPortal.addEventListener('pointerleave',event=>{
-    if(event.pointerType==='mouse'&&flowerPreviewMode==='hover')fadeFlowerPreview();
-  });
-  flowerPreviewButton.addEventListener('click',event=>{
-    if(event.pointerType==='mouse'&&event.detail)return;
-    if(flowerPreviewMode==='tap'&&!flowerFadeFrame)fadeFlowerPreview();
-    else startFlowerPreview('tap');
-  });
-  flowerAudio.addEventListener('ended',stopFlowerPreview);
-
-  function cancelPortalFade() {
-    clearTimeout(previewFadeTimer);
-    cancelAnimationFrame(previewFadeFrame);
-    previewFadeTimer=previewFadeFrame=0;
-  }
-
-  function setPreviewLabel(button,playing) {
-    button.setAttribute('aria-pressed',String(playing));
-    button.querySelector('span').textContent=playing?'■ 停止':'♪ 試聴';
-  }
-
-  function updatePreviewButton(playing) {
-    setPreviewLabel(previewButton,playing);
-  }
-
-  function fadePortalPreview() {
-    if(!previewing||previewFadeTimer)return;
-    updatePreviewButton(false);
-    if(audio.paused){stopSea();return;}
-    if(seaGain){
-      const now=seaGain.context.currentTime;
-      const gain=seaGain.gain;
-      const from=gain.value;
-      gain.cancelScheduledValues(now);
-      gain.setValueAtTime(from,now);
-      gain.linearRampToValueAtTime(0,now+portalFadeMs/1000);
-    }else{
-      const from=audio.volume, start=performance.now();
-      const fade=now=>{
-        const remaining=Math.max(0,1-(now-start)/portalFadeMs);
-        audio.volume=from*remaining;
-        if(remaining)previewFadeFrame=requestAnimationFrame(fade);
-      };
-      previewFadeFrame=requestAnimationFrame(fade);
-    }
-    previewFadeTimer=setTimeout(stopSea,portalFadeMs);
-  }
-  function startPortalPreview(source) {
-    const level=audioArchive.volumeLevel();
-    if(gate.hidden||oceanPortal.hidden||diving||bgm.muted||!level)return;
-    stopFlowerPreview();
-    selectTrack(openingTrack,false);
-    if(!previewing||audio.paused)audio.currentTime=openingCueOffset;
-    startSea(false,source);
-  }
-
-  oceanPortal.addEventListener('pointerenter',event=>{
-    if(event.pointerType==='mouse'&&previewing!=='tap')startPortalPreview('hover');
-  });
-  oceanPortal.addEventListener('pointerleave',()=>{
-    if(previewing==='hover')fadePortalPreview();
-  });
-  previewButton.addEventListener('click',event=>{
-    if(event.pointerType==='mouse'&&event.detail)return;
-    if(previewing==='tap'&&!previewFadeTimer)fadePortalPreview();
-    else startPortalPreview('tap');
-  });
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden)return;
-    if(previewing)stopSea();
-    stopFlowerPreview();
-  });
 
   function playDiveBubbles() {
     if(!sfxEnabled||bgm.muted)return;
@@ -594,7 +480,7 @@
   $('enterSea').addEventListener('click',async ()=>{
     if(diving)return;
     diving=true;
-    stopFlowerPreview();
+    stopArchiveBgm();
     $('enterSea').disabled=true;
     audio.preload='metadata';
     selectTrack(openingTrack,false);
