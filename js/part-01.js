@@ -1324,6 +1324,18 @@ window.addEventListener('keydown',event=>{
 const characterWheel=document.getElementById('characterWheel');
 const characterLine=document.querySelector('.character-connector span');
 const characterPoseToggle=document.getElementById('characterPoseToggle');
+const characterPoseHeading=characterPoseToggle.parentElement;
+const characterPoseBar=document.getElementById('characterPoseBar');
+const characterCompactLayout=matchMedia('(max-width: 900px)');
+function placeCharacterPoseToggle(){
+  const target=characterCompactLayout.matches?characterPoseBar:characterPoseHeading;
+  if(characterPoseToggle.parentElement===target)return;
+  const restoreFocus=document.activeElement===characterPoseToggle;
+  target.append(characterPoseToggle);
+  if(restoreFocus&&!characterPoseToggle.hidden)characterPoseToggle.focus({preventScroll:true});
+}
+characterCompactLayout.addEventListener('change',placeCharacterPoseToggle);
+placeCharacterPoseToggle();
 const characterRoster=document.getElementById('roster');
 const characters=[
   {name:'Midori',quote:'「手短に頼むわ。ゲームの途中なんで。」',displayName:'雨水 翠',roman:'USUI MIDORI',profileId:'midoriProfile',role:'異祓士・寿の第二弟子',weapon:'巨大なハンマー',color:midoriAccent},
@@ -1382,6 +1394,7 @@ function activateCharacterDetailTab(index,interactive=true){
   const showGallery=index===characterGalleryTabIndex;
   document.getElementById('characterRosterPosition').hidden=showGallery;
   characterWheel.hidden=showGallery;
+  document.getElementById('characterDisplay').hidden=showGallery;
   characterPoseToggle.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
   if(!showGallery){
