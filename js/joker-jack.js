@@ -7,6 +7,7 @@
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
   let heroRotation, openingImage, movieQuipTimer, releaseVoiceDuck, recoveryTimedOut;
+  let originalActionPose;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -386,6 +387,7 @@
     mode=true;
     phase='active';
     const previousTab=characterDetailTabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true');
+    originalActionPose=characterPoseToggle.getAttribute('aria-pressed')==='true';
     root.dataset.siteMode='joker';
     activateCharacterDetailTab(0,false);
     restored.push(()=>activateCharacterDetailTab(Math.max(previousTab,0),false));
@@ -545,6 +547,7 @@
       hero.replaceChildren();
       admin.hidden=true;
       characterColorInputs='';
+      characterPoseToggle.setAttribute('aria-pressed',String(originalActionPose));
       updateCharacterPose();
       updateCharacterIntro();
       audioArchive.setAccentOverride();
