@@ -308,8 +308,9 @@
   position: fixed;
   box-sizing: border-box;
   inset: 0;
-  width: min(calc(100% - 24px), 37rem);
-  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --sea-story-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), clamp(22rem, calc(var(--sea-story-height) * 12 / 19), 34rem));
+  max-height: var(--sea-story-height);
   margin: auto;
   padding: 0;
   overflow: auto;
@@ -326,7 +327,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(35rem, calc(100dvh - 28px));
+  box-sizing: border-box;
+  aspect-ratio: 12 / 19;
   padding: clamp(40px, 8vh, 74px) clamp(16px, 7vw, 58px);
   text-align: center;
 }
@@ -337,7 +339,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
 }
 #extraWorld .sea-story-page::before {
   content: "";
@@ -485,7 +487,8 @@
   --sea-character-inline-gap: max(12px, 1.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
   --sea-character-block-gap: max(14px, 2dvh, env(safe-area-inset-top), env(safe-area-inset-bottom));
   --sea-character-height: calc(100dvh - 2 * var(--sea-character-block-gap));
-  width: min(calc(100% - 2 * var(--sea-character-inline-gap)), calc(var(--sea-character-height) * 1.461538));
+  --sea-character-tabs-height: 52px;
+  width: min(calc(100% - 2 * var(--sea-character-inline-gap)), calc((var(--sea-character-height) - var(--sea-character-tabs-height)) * 1.461538));
   max-width: none;
   max-height: var(--sea-character-height);
   padding: 0;
@@ -505,6 +508,40 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+#extraWorld .sea-character-tabs {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 38px);
+  height: var(--sea-character-tabs-height);
+}
+
+#extraWorld .sea-character-tabs button {
+  min-height: 44px;
+  min-width: 72px;
+  border: 0;
+  border-bottom: 1px solid #a5e0dd4f;
+  background: transparent;
+  color: #abcbc9;
+  font: 400 clamp(.83rem, 2vw, 1.1rem)/1 Georgia, serif;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+
+#extraWorld .sea-character-tabs button:is(:hover, :focus-visible, [aria-selected="true"]) {
+  border-color: #d8fff3;
+  color: #effff9;
+}
+
+#extraWorld .sea-character-tabs button[aria-selected="true"] {
+  box-shadow: 0 1px #d8fff37a;
+}
+
+#extraWorld .sea-character-tabs button:focus-visible {
+  outline: 1px solid #d8fff3;
+  outline-offset: 3px;
 }
 
 /* Keep the lightweight CSS dive as a fallback until the video has started. */

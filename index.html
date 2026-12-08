@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-script-nav">
+<link rel="stylesheet" href="css/ocean-archive.css?v=zeesh-bern-story">
 <link rel="stylesheet" href="css/extra-archive.css?v=touch-preview">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
@@ -544,7 +544,7 @@
   <dialog class="sea-story" id="seaStory" aria-labelledby="seaStoryHeading">
     <button id="seaStoryClose" type="button" aria-label="Storyを閉じる" autofocus>×</button>
     <div class="sea-story-page">
-      <img class="sea-story-art" src="images/underground/ocean-story-background.webp" width="1216" height="832" loading="lazy" alt="">
+      <img class="sea-story-art" src="images/underground/ocean-story-background.webp?v=portrait-story" width="768" height="1216" loading="lazy" alt="">
       <header class="sea-story-title">
         <p class="sea-story-kicker">月のかけらとくらげの灯</p>
         <h2 id="seaStoryHeading" lang="en">Story</h2>
@@ -560,7 +560,16 @@
   </dialog>
   <dialog class="sea-character" id="seaCharacter" aria-label="Character">
     <button id="seaCharacterClose" type="button" aria-label="Characterを閉じる" autofocus>×</button>
-    <img src="images/underground/ocean-character-zeesh.webp?v=bebf796a" width="1824" height="1248" loading="lazy" alt="ゼーシュのキャラクター紹介イラスト">
+    <div class="sea-character-tabs" role="tablist" aria-label="キャラクターを選ぶ">
+      <button id="seaZeeshTab" type="button" role="tab" aria-selected="true" aria-controls="seaZeeshCard" lang="en">ZEESH</button>
+      <button id="seaBernTab" type="button" role="tab" aria-selected="false" aria-controls="seaBernCard" tabindex="-1" lang="en">BERN</button>
+    </div>
+    <div id="seaZeeshCard" class="sea-character-card" role="tabpanel" aria-labelledby="seaZeeshTab">
+      <img src="images/underground/ocean-character-zeesh.webp?v=zeesh-and-bern" width="2432" height="1664" loading="lazy" decoding="async" alt="ゼーシュのキャラクター紹介イラスト">
+    </div>
+    <div id="seaBernCard" class="sea-character-card" role="tabpanel" aria-labelledby="seaBernTab" hidden>
+      <img src="images/underground/ocean-character-bern.webp" width="2432" height="1664" loading="lazy" decoding="async" alt="ベルンのキャラクター紹介イラスト">
+    </div>
   </dialog>
 </section>
 <div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><video id="oceanDiveVideo" src="video/ocean-archive/bubble-dive.mp4?v=bubble-hq" preload="none" muted playsinline disablepictureinpicture tabindex="-1"></video><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
@@ -611,7 +620,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=continuous-signal"></script>
-<script src="js/ocean-archive.js?v=touch-preview"></script>
+<script src="js/ocean-archive.js?v=zeesh-bern-story"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
