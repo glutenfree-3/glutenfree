@@ -6,7 +6,6 @@
   const judgements={PERFECT:1000,GREAT:700,GOOD:300,MISS:0};
   const achievementKey='glutenfree:achievement:'+data.id;
   const recordsKey='glutenfree:burger-beat:records';
-  const launch=document.getElementById('burgerBeatLaunch');
   const asset=name=>data.assets+name;
   const characterPortrait=(id,expression='normal')=>asset(data.portraitFolder+id+'/'+expression+'.webp');
   const storage={
@@ -17,7 +16,6 @@
     try{ return JSON.parse(storage.get(recordsKey))||{}; }catch{return {};}
   }
   let discovered=storage.get(achievementKey)==='true';
-  launch.hidden=!discovered;
   const dialog=document.createElement('dialog');
   dialog.id='burgerBeat';
   dialog.setAttribute('aria-label','Double Stack Attack! — Burger Beat');
@@ -270,10 +268,10 @@
   function isInArchive(control){
     return Boolean(control?.closest('#music')||activeSection==='music');
   }
-  function open(unlocking,control){
+  function open(control){
     if(!isInArchive(control)||dialog.open||document.querySelector('dialog[open]')||temporaryBgm||movieAudioState)return;
     if(document.querySelector('#extraGate:not([hidden]),#extraWorld:not([hidden]),#extraBoot:not([hidden])'))return;
-    previousFocus=document.activeElement;
+    previousFocus=control??document.activeElement;
     saved={index:currentTrack,time:bgm.currentTime,playing:!bgm.paused&&!bgm.ended};
     bgm.pause();
     characterVoice.pause();
@@ -288,10 +286,9 @@
     try{AC().resume().catch(()=>{});}catch{}
     dialog.showModal();
     document.body.classList.add('bb-open');
-    if(unlocking&&!discovered){
+    if(!discovered){
       discovered=true;
       storage.set(achievementKey,'true');
-      launch.hidden=false;
       document.dispatchEvent(new CustomEvent('site:secret-unlocked',{detail:{id:data.id}}));
       screen('boot');
       mode='boot';
@@ -319,7 +316,7 @@
     if(Math.abs(bgm.currentTime-snapshot.time)>.01)bgm.currentTime=snapshot.time;
     if(snapshot.playing)playTrack();
     if(keepLocation&&location.hash!=='#music')navigate('#music');
-    if(keepLocation)(previousFocus?.isConnected?previousFocus:launch).focus({preventScroll:true});
+    if(keepLocation)(previousFocus?.isConnected?previousFocus:document.getElementById('soundTestPlay')).focus({preventScroll:true});
   }
   async function getChart(){
     if(!cachedChart){
@@ -660,11 +657,10 @@
   };
   trackVolume.addEventListener('input',syncVolume);
   bgm.addEventListener('volumechange',syncVolume);
-  launch.addEventListener('click',()=>open(false,launch));
   document.addEventListener('site:manual-music-pause',({detail})=>{
     if(!detail||detail.src!==absTrack)return;
     // The archive truncates seconds, so accept every moment it displays 0:07.
-    if(detail.time>=6.5&&detail.time<8)open(true,detail.control);
+    if(detail.time>=6.5&&detail.time<8)open(detail.control);
   });
   window.burgerBeat={isOpen:()=>Boolean(saved)};
 })();
