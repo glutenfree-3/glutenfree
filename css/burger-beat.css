@@ -1,18 +1,5 @@
 body.bb-open { overflow: hidden; }
-#burgerBeatLaunch[hidden],
 #burgerBeat [hidden] { display: none !important; }
-#burgerBeatLaunch {
-  position: relative;
-  z-index: 1;
-  justify-self: start;
-  min-block-size: 34px;
-  padding: .35em .72em;
-  border: 1px solid #86d00d80;
-  background: #141b0f;
-  color: #c4ff75;
-  font: 800 .72rem/1.2 Oxanium, system-ui, sans-serif;
-  letter-spacing: .08em;
-}
 #burgerBeat {
   --bb-lime: #a6f522;
   --bb-paper: #f9f2d4;
