@@ -3,7 +3,7 @@
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const oceanPortal=$('extraOceanPortal'), oceanSummary=$('extraOceanSummary');
-  const flowerPortal=$('extraFlowerPortal'), flowerPreviewButton=$('extraFlowerPreview');
+  const flowerPortal=$('extraFlowerPortal'), flowerSummary=$('extraFlowerSummary'), flowerPreviewButton=$('extraFlowerPreview');
   const archiveOptions=[...gate.querySelectorAll('button[data-archive-option]')];
   const flowerAudio=new Audio();
   const flowerSource='music/flower-archive/fiorene.m4a';
@@ -379,6 +379,7 @@
     oceanPortal.hidden=flower;
     flowerPortal.hidden=!flower;
     oceanSummary.hidden=flower;
+    flowerSummary.hidden=!flower;
     archiveOptions.forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.archiveOption===name));
     });
