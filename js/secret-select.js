@@ -93,6 +93,10 @@
     });
     palette.append(button);
   }
+  const dummy = document.createElement('span');
+  dummy.className = 'character-color-box character-color-box--dummy';
+  dummy.setAttribute('aria-hidden', 'true');
+  palette.append(dummy);
 
   const secretRoster = document.getElementById('secretRoster');
   secret.command.forEach((name, index) => {
@@ -178,7 +182,7 @@
   }
 
   function enterColor(name) {
-    if (dialog.open || welcomeOverlays.some(overlay => !overlay.hidden) || document.querySelector('dialog:modal')) return;
+    if (dialog.open || extraWorldOverlays.some(overlay => !overlay.hidden) || document.querySelector('dialog:modal')) return;
     if (name !== secret.command[progress]) {
       progress = 0;
       return;
