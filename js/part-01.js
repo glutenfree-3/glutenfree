@@ -922,6 +922,7 @@ function appendGalleryArtwork(artwork){
   thumbnail.src=src;
   thumbnail.alt='';
   thumbnail.loading='lazy';
+  thumbnail.draggable=false;
   const channel=document.createElement('span');
   channel.textContent='CH '+code;
   button.append(thumbnail,channel);
@@ -957,7 +958,7 @@ function renderCharacterGallery(){
   galleryEmpty.hidden=hasArt;
   galleryReel.toggleAttribute('data-single',galleryVisuals.length===1);
   for(const [button] of galleryNeighbors)button.disabled=galleryVisuals.length<2;
-  if(hasArt)showGalleryArtwork(nextIndex);
+  if(hasArt)showGalleryArtwork(nextIndex,'instant');
   else galleryEmpty.textContent=character.displayName+'のイラストは準備中です。';
 }
 
@@ -985,7 +986,19 @@ function loadGalleryUploads(){
   });
 }
 
-function showGalleryArtwork(index){
+function followGalleryChannel(index,behavior){
+  if(galleryChannels.hidden || galleryChannels.scrollWidth<=galleryChannels.clientWidth)return;
+  const count=galleryButtons.length;
+  const position=Math.max(0,Math.min(index,count-1));
+  const low=Math.floor(position);
+  const high=Math.min(low+1,count-1);
+  const leftOf=button=>button.offsetLeft+button.offsetWidth/2-galleryChannels.clientWidth/2;
+  const left=leftOf(galleryButtons[low]);
+  const target=left+(leftOf(galleryButtons[high])-left)*(position-low);
+  galleryChannels.scrollTo({left:target,behavior});
+}
+
+function showGalleryArtwork(index,follow=galleryReducedMotion.matches?'instant':'smooth'){
   const count=galleryVisuals.length;
   if(!count)return;
   galleryIndex=((index%count)+count)%count;
@@ -1002,6 +1015,7 @@ function showGalleryArtwork(index){
   galleryButtons.forEach((button,buttonIndex)=>{
     button.setAttribute('aria-pressed',String(buttonIndex===galleryIndex));
   });
+  if(follow)followGalleryChannel(galleryIndex,follow);
 }
 
 for(const [button,offset] of galleryNeighbors){
@@ -1017,12 +1031,51 @@ function selectGalleryNeighbor(offset){
   playInterfaceSound(offset<0?'previous':'next');
 }
 
-galleryArcade.addEventListener('keydown',event=>{
+function handleGalleryArrows(event){
   if(event.target===galleryCharacter || event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
   event.stopPropagation();
   selectGalleryNeighbor(event.key==='ArrowLeft'?-1:1);
+  if(galleryChannels.contains(event.target))galleryButtons[galleryIndex]?.focus({preventScroll:true});
+}
+galleryArcade.addEventListener('keydown',handleGalleryArrows);
+galleryChannels.addEventListener('keydown',handleGalleryArrows);
+
+// Touch uses native horizontal scroll. Mouse drag mirrors Movie Extras.
+let channelDrag;
+let suppressChannelClick=false;
+galleryChannels.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse' || event.button!==0)return;
+  suppressChannelClick=false;
+  if(!event.target.closest('button') || galleryChannels.scrollWidth<=galleryChannels.clientWidth)return;
+  clearTimeout(galleryCoastTimer);
+  channelDrag={id:event.pointerId,x:event.clientX,left:galleryChannels.scrollLeft,moving:false};
 });
+galleryChannels.addEventListener('pointermove',event=>{
+  if(channelDrag?.id!==event.pointerId)return;
+  const distance=channelDrag.x-event.clientX;
+  if(!channelDrag.moving && Math.abs(distance)<7)return;
+  if(!channelDrag.moving){
+    channelDrag.moving=suppressChannelClick=true;
+    galleryChannels.setPointerCapture(event.pointerId);
+    galleryChannels.setAttribute('data-dragging','');
+  }
+  event.preventDefault();
+  galleryChannels.scrollLeft=channelDrag.left+distance;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
+  galleryChannels.addEventListener(type,event=>{
+    if(channelDrag?.id!==event.pointerId || (type==='pointerleave' && channelDrag.moving))return;
+    channelDrag=undefined;
+    galleryChannels.removeAttribute('data-dragging');
+  });
+}
+galleryChannels.addEventListener('click',event=>{
+  if(!suppressChannelClick || event.detail===0)return;
+  suppressChannelClick=false;
+  event.preventDefault();
+  event.stopPropagation();
+},true);
 
 galleryReel.addEventListener('pointerdown',event=>{
   if(galleryVisuals.length<2 || !event.isPrimary || event.button!==0)return;
@@ -1062,8 +1115,9 @@ function updateGalleryDrag(event){
   const steps=Math.sign(distance)*Math.floor(Math.abs(distance)/drag.stride+.5);
   if(steps!==drag.steps){
     drag.steps=steps;
-    showGalleryArtwork(drag.startIndex+steps);
+    showGalleryArtwork(drag.startIndex+steps,false);
   }
+  followGalleryChannel(galleryIndex+distance/drag.stride-steps,'instant');
   if(!galleryReducedMotion.matches){
     const residual=steps*drag.stride-distance;
     galleryReel.style.setProperty('--gallery-shift',Math.max(-26,Math.min(26,residual*.4))+'px');
@@ -1082,7 +1136,10 @@ function finishGalleryDrag(event){
   if(!drag.horizontal)return;
   galleryReel.classList.remove('is-dragging');
   galleryReel.style.removeProperty('--gallery-shift');
-  if(event.type!=='pointerup')return;
+  if(event.type!=='pointerup'){
+    followGalleryChannel(galleryIndex,'instant');
+    return;
+  }
 
   const distance=drag.x-event.clientX;
   const velocity=event.timeStamp-drag.lastTime<85?drag.velocity:0;
@@ -1092,7 +1149,10 @@ function finishGalleryDrag(event){
   let remaining=Math.min(3,Math.abs(target-drag.steps));
   const direction=Math.sign(target-drag.steps);
   if(target || drag.steps)playInterfaceSound((target || drag.steps)<0?'previous':'next');
-  if(!remaining)return;
+  if(!remaining){
+    followGalleryChannel(galleryIndex,galleryReducedMotion.matches?'instant':'smooth');
+    return;
+  }
   if(galleryReducedMotion.matches){
     showGalleryArtwork(galleryIndex+remaining*direction);
     return;
@@ -1301,6 +1361,7 @@ function activateCharacterDetailTab(index,interactive=true){
   characterWheel.hidden=showGallery;
   characterPoseToggle.hidden=showGallery;
   characterGalleryIllustration.hidden=!showGallery;
+  if(!showGallery)galleryChannels.hidden=true;
   if(showGallery){
     renderCharacterGallery();
     loadGalleryUploads();
