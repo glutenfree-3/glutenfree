@@ -429,7 +429,7 @@
 #extraWorld .sea-music .sea-player { margin-top: 0; }
 #extraWorld #seaMusicClose { z-index: 1; }
 #extraWorld .sea-music .sea-player-heading { padding-inline-end: 44px; }
-#extraWorld :is(.sea-story,.sea-music,.sea-character)::backdrop { background: #030d16b5; }
+#extraWorld :is(.sea-story,.sea-music,.sea-character,.sea-gallery)::backdrop { background: #030d16b5; }
 #extraWorld :is(#seaStoryClose,#seaMusicClose,#seaCharacterClose) {
   position: absolute;
   top: 7px;
@@ -578,6 +578,81 @@
   #extraWorld .sea-character-arrow-prev { inset-inline-start: max(1px, env(safe-area-inset-left)); }
   #extraWorld .sea-character-arrow-next { inset-inline-end: max(1px, env(safe-area-inset-right)); }
 }
+
+#extraWorld .sea-gallery {
+  position: fixed;
+  box-sizing: border-box;
+  inset: 0;
+  width: min(65rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #8ed3d081;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #10303a, #06151e 66%);
+  color: #e4fcf6;
+  box-shadow: 0 20px 66px #020a11c7, inset 0 0 0 3px #a8e7de0d;
+}
+
+#extraWorld .sea-gallery-header,
+#extraWorld .sea-gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px clamp(8px, 2vw, 18px);
+  min-height: 51px;
+}
+
+#extraWorld .sea-gallery-header { justify-content: space-between; }
+#extraWorld .sea-gallery-header h2 {
+  margin: 0;
+  color: #e4fcf6;
+  font: 400 clamp(1.65rem, 5vw, 2.25rem)/1 "Ocean Hand", Georgia, serif;
+}
+#extraWorld .sea-gallery-stage {
+  block-size: min(56vw, 36rem, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  min-block-size: 65px;
+  margin-inline: clamp(6px, 1.25vw, 13px);
+  border: 1px solid #8adbd34d;
+  background: #040e16;
+  touch-action: pan-y pinch-zoom;
+}
+#extraWorld .sea-gallery-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+#extraWorld .sea-gallery-controls { justify-content: center; gap: clamp(14px, 5vw, 48px); }
+#extraWorld .sea-gallery-controls span {
+  color: #b7ded9;
+  font: .78rem/1 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .14em;
+}
+#extraWorld .sea-gallery button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid #8ed3d077;
+  border-radius: 50%;
+  background: #0b2531;
+  color: #e4fcf6;
+  font: 400 1.3rem/1 Georgia, serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#extraWorld .sea-gallery button:is(:hover,:focus-visible) {
+  background: #b1f1e5;
+  color: #0a1b26;
+}
+#extraWorld .sea-gallery button:focus-visible { outline: 2px solid #b1f1e5; outline-offset: 2px; }
 
 #extraWorld .sea-character img {
   display: block;

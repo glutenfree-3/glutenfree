@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=mobile-action-pose">
-<link rel="stylesheet" href="css/ocean-archive.css?v=character-arrows">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-gallery">
 <link rel="stylesheet" href="css/extra-archive.css?v=extra-short-labels">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=hidden-entry">
@@ -536,6 +536,7 @@
       <button id="seaStoryOpen" type="button" aria-haspopup="dialog" aria-controls="seaStory" lang="en">Story</button>
       <button id="seaMusicOpen" type="button" aria-haspopup="dialog" aria-controls="seaMusic" lang="en">Music</button>
       <button id="seaCharacterOpen" type="button" aria-haspopup="dialog" aria-controls="seaCharacter" lang="en">Character</button>
+      <button id="seaGalleryOpen" type="button" aria-haspopup="dialog" aria-controls="seaGallery" lang="en">Gallery</button>
     </nav>
     <div class="seaContent">
       <p>EXTRA 01 / A WORLD APART</p>
@@ -647,6 +648,20 @@
       <img src="images/underground/ocean-character-bern.webp?v=character-art-refresh" width="2432" height="1664" loading="lazy" decoding="async" alt="ベルンのキャラクター紹介イラスト">
     </div>
   </dialog>
+  <dialog class="sea-gallery" id="seaGallery" aria-labelledby="seaGalleryHeading">
+    <header class="sea-gallery-header">
+      <h2 id="seaGalleryHeading" lang="en">Gallery</h2>
+      <button id="seaGalleryClose" type="button" aria-label="ギャラリーを閉じる" autofocus>×</button>
+    </header>
+    <div class="sea-gallery-stage">
+      <img id="seaGalleryArt" alt="" draggable="false">
+    </div>
+    <div class="sea-gallery-controls">
+      <button id="seaGalleryPrev" type="button" aria-label="前のイラスト">←</button>
+      <span id="seaGalleryCount" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="seaGalleryNext" type="button" aria-label="次のイラスト">→</button>
+    </div>
+  </dialog>
 </section>
 <div id="diveFX" hidden aria-hidden="true"><div class="water"></div><div class="surface"></div><video id="oceanDiveVideo" src="video/ocean-archive/bubble-dive.mp4?v=bubble-1080p" preload="none" muted playsinline disablepictureinpicture tabindex="-1"></video><div class="diveLabel">DESCENDING...</div></div><audio id="bgm" preload="auto" playsinline></audio>
 <dialog id="secretSelect" aria-labelledby="secretHeading" lang="en">
@@ -696,7 +711,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=joker-pose-restore"></script>
-<script src="js/ocean-archive.js?v=ocean-five-second-slides"></script>
+<script src="js/ocean-archive.js?v=ocean-gallery"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
