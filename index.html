@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=zeesh-bern-story">
-<link rel="stylesheet" href="css/extra-archive.css?v=touch-preview">
+<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-lyrics-mincho">
+<link rel="stylesheet" href="css/extra-archive.css?v=flower-archve">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
@@ -447,12 +447,33 @@
       </div>
       <span class="extra-portal-credit" lang="en">EXTRA 01 ／ AI ART</span>
     </article>
-    <ul class="extra-archives-locked" aria-label="未解放の世界" lang="en">
-      <li class="extra-locked-cover">
-        <img src="images/underground/extra-02-cover.webp" width="1216" height="832" alt="" loading="lazy" decoding="async">
-        <span>EXTRA 02</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg><span>LOCKED</span>
+    <article class="extra-portal extra-portal-flower" id="extraFlowerPortal" aria-labelledby="extraFlowerTitle" hidden>
+      <img class="extra-portal-art" src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
+      <div class="extra-portal-frame" aria-hidden="true"></div>
+      <div class="extra-portal-info">
+        <span class="extra-archive-label" lang="en">EXTRA 02 / LOCKED</span>
+        <h2 id="extraFlowerTitle" lang="en">Flower <br>Archve</h2>
+        <span class="extra-portal-locked-tag" lang="en">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg>
+          LOCKED
+        </span>
+      </div>
+      <span class="extra-portal-credit" lang="en">EXTRA 02 ／ AI ART</span>
+    </article>
+    <ul class="extra-archives-locked" aria-label="ほかのアーカイブ" lang="en">
+      <li class="extra-archive-option">
+        <button type="button" id="extraArchiveSwitch" aria-label="Flower Archve のカバーを表示（ロック中）">
+          <span class="extra-archive-option-face" data-archive-option="flower">
+            <img src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
+            <span>EXTRA 02<strong>Flower Archve</strong></span><span class="extra-archive-option-state">LOCKED</span>
+          </span>
+          <span class="extra-archive-option-face" data-archive-option="ocean" hidden>
+            <img src="images/underground/ocean-archive.webp" alt="" width="1920" height="1088" loading="lazy" decoding="async">
+            <span>EXTRA 01<strong>Ocean Archive</strong></span><span class="extra-archive-option-state">OPEN</span>
+          </span>
+        </button>
       </li>
-      <li><span>EXTRA 03</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg><span>LOCKED</span></li>
+      <li><span>EXTRA 03</span><span class="extra-archive-unknown">？</span><span>LOCKED</span></li>
     </ul>
   </div>
 </section>
@@ -620,7 +641,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=continuous-signal"></script>
-<script src="js/ocean-archive.js?v=zeesh-bern-story"></script>
+<script src="js/ocean-archive.js?v=flower-archve"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">
