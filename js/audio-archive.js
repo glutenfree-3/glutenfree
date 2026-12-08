@@ -6,6 +6,8 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   const elapsed = element('soundTestElapsed');
   const duration = element('soundTestDuration');
   const volume = element('archiveVolume');
+  const miniVolume = element('miniVolume');
+  const miniVolumeReadout = element('miniVolumeReadout');
   const mute = element('archiveMute');
   const shuffle = element('archiveShuffle');
   const repeat = element('archiveRepeat');
@@ -173,20 +175,25 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     const value = softwareVolume ?? audio.volume;
     volume.value = Math.round(value * 100);
     volume.style.setProperty('--archive-value', volume.value + '%');
+    miniVolume.value = volume.value;
+    miniVolumeReadout.value = volume.value + '%';
     mute.setAttribute('aria-pressed', String(audio.muted));
     if (output) output.gain.value = softwareVolume ?? 1;
   }
 
-  volume.addEventListener('input', () => {
-    const value = Number(volume.value) / 100;
+  function setVolumeFromControl(event) {
+    const value = Number(event.currentTarget.value) / 100;
     audio.volume = value;
     softwareVolume = Math.abs(audio.volume - value) > .005 ? value : undefined;
     if (value > 0 && audio.muted) audio.muted = false;
     if (softwareVolume !== undefined) enableAnalysis();
     updateVolume();
-  });
+  }
 
-  volume.addEventListener('change', () => playEffect('seek'));
+  for (const slider of [volume, miniVolume]) {
+    slider.addEventListener('input', setVolumeFromControl);
+    slider.addEventListener('change', () => playEffect('seek'));
+  }
   mute.addEventListener('click', () => {
     audio.muted = !audio.muted;
     playEffect(audio.muted ? 'off' : 'on');
@@ -204,11 +211,15 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
 
   // Connect the shared media element once, after audio can run in this browser.
   async function enableAnalysis() {
-    if (analyser || !(window.AudioContext || window.webkitAudioContext)) return;
+    if (!(window.AudioContext || window.webkitAudioContext)) return;
     try {
       const context = getAudioContext();
       if (context.state !== 'running') await context.resume();
-      if (analyser || context.state !== 'running') return;
+      if (context.state !== 'running') return;
+      if (analyser) {
+        setPlaying(!audio.paused && !audio.ended && !audio.error);
+        return;
+      }
       const node = context.createAnalyser();
       node.fftSize = 2048;
       node.smoothingTimeConstant = .55;
@@ -584,6 +595,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
 
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
+  audio.addEventListener('playing', () => { if (active) enableAnalysis(); });
   updateVolume();
   return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, watchVoiceDucking, needsSoftwareVolume: () => softwareVolume !== undefined, volumeLevel: () => softwareVolume ?? audio.volume, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }

@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="css/part-02.css?v=no-welcome-flash">
 <link rel="stylesheet" href="css/home-typography.css?v=20261128-header">
 <link rel="stylesheet" href="css/arcade-home.css?v=fixed-tabs">
-<link rel="stylesheet" href="css/site-layout.css?v=bgm-balance">
+<link rel="stylesheet" href="css/site-layout.css?v=header-audio">
 <link rel="stylesheet" href="css/character-wheel.css?v=gallery-total">
-<link rel="stylesheet" href="css/world.css?v=the-unseen">
+<link rel="stylesheet" href="css/world.css?v=three-columns">
 <link rel="stylesheet" href="css/media-arcade.css?v=section-headings">
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
 <link rel="stylesheet" href="css/audio-archive.css?v=ghost-2p-white-lyrics">
@@ -42,6 +42,14 @@
             <button type="button" id="musicBtn" aria-label="再生">▶</button>
             <button type="button" id="nextTrack" aria-label="次の曲">⏭</button>
             <button type="button" id="sfxToggle" aria-label="ボタンの効果音" aria-pressed="true">SE</button>
+            <button type="button" id="miniVolumeToggle" aria-label="BGMの音量を調整" aria-controls="miniVolumePanel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+            </button>
+          </div>
+          <div class="mini-volume-panel" id="miniVolumePanel" hidden>
+            <label for="miniVolume">BGM音量</label>
+            <output id="miniVolumeReadout" for="miniVolume" aria-hidden="true">50%</output>
+            <input id="miniVolume" type="range" min="0" max="100" step="1" value="50">
           </div>
         </div>
       </div>
@@ -547,14 +555,14 @@
     </div>
   </section>
 </dialog>
-<script src="js/audio-archive.js?v=bgm-balance"></script>
+<script src="js/audio-archive.js?v=header-audio"></script>
 <script src="js/archive-lyric-timing.js?v=click-click-bang"></script>
 <script src="js/character-status.js?v=radar-only"></script>
 <script src="js/artwork-order.js?v=home-mobile-focus"></script>
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=clearer-interface-se"></script>
+<script src="js/part-01.js?v=header-audio-world"></script>
 <script src="js/ocean-archive.js?v=bgm-balance"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
