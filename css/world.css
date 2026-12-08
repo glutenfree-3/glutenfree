@@ -195,6 +195,76 @@
   -webkit-text-stroke: .35px currentColor;
 }
 
+@media (min-width: 961px) {
+  #worldArchive {
+    --world-column-gap: clamp(12px, 1.6vw, 26px);
+    --world-index-height: 56px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .world-index,
+  .world-chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--world-column-gap);
+  }
+
+  .world-index {
+    top: var(--header-height);
+    z-index: 3;
+    height: var(--world-index-height);
+    padding-block: 6px;
+    background: #0b110df5;
+  }
+
+  .world-index a {
+    justify-content: center;
+  }
+
+  .world-chapter,
+  #world-exorcer {
+    --shade-direction: 180deg;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(120px, 11vw, 175px) auto;
+    align-items: start;
+    min-height: 0;
+    gap: 12px;
+    padding: clamp(16px, 1.6vw, 26px);
+    scroll-margin-top: calc(var(--header-height) + var(--world-index-height) + 10px);
+  }
+
+  .world-backdrop {
+    height: clamp(228px, 21vw, 300px);
+  }
+
+  .world-chapter::after {
+    background: linear-gradient(180deg, #10181115, #10181185 112px, #101811eb 195px, #101811 228px);
+  }
+
+  .world-title {
+    align-self: end;
+  }
+
+  #world-exorcer .world-title,
+  #world-exorcer .world-log {
+    grid-area: auto;
+    text-align: start;
+  }
+
+  .world-title::before {
+    width: clamp(90px, 11vw, 158px);
+  }
+
+  #worldArchive .world-title h3,
+  #worldArchive #world-heading-world {
+    font-size: clamp(2rem, 3vw, 3.1rem);
+  }
+
+  .world-log {
+    padding: 0;
+  }
+}
+
 @media (max-width: 760px) {
   #worldArchive {
     --world-index-height: 52px;

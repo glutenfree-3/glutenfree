@@ -546,6 +546,8 @@ const musicBtn=document.getElementById('musicBtn');
 const bgmHint=document.getElementById('bgmHint');
 const musicArcade=document.getElementById('musicArcade');
 const sfxToggle=document.getElementById('sfxToggle');
+const miniVolumeToggle=document.getElementById('miniVolumeToggle');
+const miniVolumePanel=document.getElementById('miniVolumePanel');
 const sfxSettingKey='glutenfree:interface-sfx';
 const menuEffectBuses=new WeakMap();
 let sfxEnabled=true;
@@ -699,15 +701,16 @@ function tryAutomaticBgm(){
   playTrack().finally(()=>{automaticBgmPending=false;});
 }
 
+function unlockInterfaceAudio(event){
+  if(!event.isTrusted || !sfxEnabled || !(window.AudioContext||window.webkitAudioContext))return;
+  const context=AC();
+  if(context.state!=='running')context.resume().catch(()=>{});
+}
+
 function unlock(event){
-  // A plain page tap also unlocks later hover sounds on autoplay-restricted browsers.
-  if(event.type==='click' && event.isTrusted && sfxEnabled && (window.AudioContext||window.webkitAudioContext)){
-    const context=AC();
-    if(context.state!=='running')context.resume().catch(()=>{});
-  }
   const openingMedia=event.target.closest('.page-tabs a:is([href="#music"],[href="#movies"])');
   if(openingMedia){
-    if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
+    if(openingMedia.hash==='#music' && (event.type==='click' || !bgm.paused))audioArchive.enableAnalysis();
     return;
   }
   if(!event.isTrusted || temporaryBgm || activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
@@ -729,6 +732,24 @@ function toggleMusic(control){
   }
 }
 musicBtn.addEventListener('click',event=>toggleMusic(event.currentTarget));
+function showMiniVolume(open){
+  miniVolumePanel.hidden=!open;
+  miniVolumeToggle.setAttribute('aria-expanded',String(open));
+}
+miniVolumeToggle.addEventListener('click',()=>{
+  const opening=miniVolumePanel.hidden;
+  showMiniVolume(opening);
+  playInterfaceSound(opening?'open':'close');
+});
+document.addEventListener('pointerdown',event=>{
+  if(!miniVolumePanel.hidden && !miniVolumePanel.contains(event.target) && !miniVolumeToggle.contains(event.target))showMiniVolume(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !miniVolumePanel.hidden){
+    showMiniVolume(false);
+    miniVolumeToggle.focus();
+  }
+});
 for(const [id,offset] of [['prevTrack',-1],['nextTrack',1]]){
   document.getElementById(id).addEventListener('click',()=>playRelativeTrack(offset));
 }
@@ -745,6 +766,10 @@ bgm.addEventListener('ended',advanceTrack);
 document.addEventListener('pointerup',event=>{
   if(event.isPrimary && event.button===0)unlock(event);
 });
+// Unlock within the direct touch gesture on mobile. The click handlers still
+// produce the actual cue, so swipes and taps never play a duplicate sound.
+document.querySelector('.site-header').addEventListener('touchend',unlockInterfaceAudio,{capture:true,passive:true});
+document.addEventListener('click',unlockInterfaceAudio,true);
 document.addEventListener('click',unlock);
 document.addEventListener('keydown',unlock);
 loadTrack(initialTrack());
@@ -810,7 +835,7 @@ function retroHover(){
 
 function retroClick(){ playInterfaceSound('click'); }
 
-const hoverSurfaces='#worldArchive .world-index a, .music-tracks button, .archive-views button, .movie-slot, .gallery-channels button, .character-detail-tabs button, #musicBtn, #prevTrack, #nextTrack, #sfxToggle';
+const hoverSurfaces='#worldArchive .world-index a, .music-tracks button, .archive-views button, .movie-slot, .gallery-channels button, .character-detail-tabs button, .mini-player-controls button';
 document.addEventListener('pointerover',event=>{
   if(event.pointerType!=='mouse')return;
   const control=event.target.closest?.(hoverSurfaces);
@@ -859,6 +884,7 @@ for(const link of worldLinks){
   });
 }
 const mobileWorldIndex=matchMedia('(max-width: 760px)');
+const desktopWorldColumns=matchMedia('(min-width: 961px)');
 let worldJump;
 const moviesSection=document.getElementById('movies');
 const galleryArcade=document.getElementById('galleryArcade');
@@ -1134,10 +1160,16 @@ function updateSection(){
 
 function updateWorldIndex(headerLine){
   if(worldJump && Math.abs(scrollY-worldJump.scroll)>2)worldJump=undefined;
-  const readingLine=headerLine+(mobileWorldIndex.matches?worldIndex.offsetHeight:0);
-  const atPageEnd=scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
-  const reached=worldChapters.findLast(chapter=>chapter.getBoundingClientRect().top<=readingLine);
-  const chapter=worldJump?.chapter || (atPageEnd?worldChapters.at(-1):reached || worldChapters[0]);
+  let chapter;
+  if(desktopWorldColumns.matches){
+    // All cards share the same vertical position in the desktop grid.
+    chapter=worldChapters.find(item=>'#'+item.id===location.hash) || worldChapters[0];
+  }else{
+    const readingLine=headerLine+(mobileWorldIndex.matches?worldIndex.offsetHeight:0);
+    const atPageEnd=scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+    const reached=worldChapters.findLast(item=>item.getBoundingClientRect().top<=readingLine);
+    chapter=worldJump?.chapter || (atPageEnd?worldChapters.at(-1):reached || worldChapters[0]);
+  }
   const link=worldLinks[worldChapters.indexOf(chapter)];
   if(link.getAttribute('aria-current')==='location')return;
   worldIndex.querySelector('[aria-current]')?.removeAttribute('aria-current');
@@ -1188,7 +1220,7 @@ for(const link of pageTabs){
   link.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')retroHover();});
   link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))retroHover();});
   link.addEventListener('click',event=>{
-    if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    if(event.defaultPrevented || event.button>0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
     event.preventDefault();
     if(transitioning)return;
     retroClick();
