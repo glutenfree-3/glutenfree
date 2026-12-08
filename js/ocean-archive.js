@@ -3,6 +3,7 @@
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
   const oceanPortal=gate.querySelector('.extra-portal');
+  const flowerPortal=$('extraFlowerPortal'), archiveSwitch=$('extraArchiveSwitch');
   const previewButton=$('extraOceanPreview');
   const diveVideo=$('oceanDiveVideo');
   const diveFadeIn=420, diveHold=1500, diveFadeOut=650;
@@ -45,7 +46,7 @@
 小さな灯が　ともりました
 
 ゆらり　ゆらり
-くらげのひ
+くらげの灯
 深い海の　夢のなか
 
 ひらり　ひらり
@@ -312,6 +313,7 @@
     if(movieAudioState)movieInventory.close();
     if(!saved){saved={playing:!bgm.paused};bgm.pause();}
     boot.hidden=ocean.hidden=true;
+    showExtraArchive('ocean');
     gate.hidden=false;
     if(!reducedMotion.matches)diveVideo.preload='auto';
     syncArtRotation();
@@ -359,6 +361,31 @@
   $('extraReturn').addEventListener('click',closeExtra);
   selectTrack(openingTrack);
 
+  function showExtraArchive(name) {
+    const flower=name==='flower';
+    if(flower)fadePortalPreview();
+    gate.dataset.archive=name;
+    oceanPortal.hidden=flower;
+    flowerPortal.hidden=!flower;
+    const alternate=flower?'ocean':'flower';
+    archiveSwitch.querySelectorAll('[data-archive-option]').forEach(face=>{
+      face.hidden=face.dataset.archiveOption!==alternate;
+    });
+    archiveSwitch.setAttribute('aria-label',flower?'Ocean Archive のカバーを表示':'Flower Archve のカバーを表示（ロック中）');
+  }
+
+  function switchExtraArchive() {
+    if(gate.hidden||diving)return;
+    showExtraArchive(gate.dataset.archive==='flower'?'ocean':'flower');
+  }
+  archiveSwitch.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='mouse')switchExtraArchive();
+  });
+  archiveSwitch.addEventListener('click',event=>{
+    if(event.pointerType==='mouse'&&event.detail)return;
+    switchExtraArchive();
+  });
+
   function cancelPortalFade() {
     clearTimeout(previewFadeTimer);
     cancelAnimationFrame(previewFadeFrame);
@@ -394,7 +421,7 @@
   }
   function startPortalPreview(source) {
     const level=seaLevel ?? audioArchive.volumeLevel();
-    if(gate.hidden||diving||bgm.muted||!level)return;
+    if(gate.hidden||oceanPortal.hidden||diving||bgm.muted||!level)return;
     selectTrack(openingTrack,false);
     if(!previewing||audio.paused)audio.currentTime=openingCueOffset;
     startSea(false,source);
