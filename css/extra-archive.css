@@ -1,7 +1,7 @@
 #extraGate {
   --extra-ink: #e5f1f2;
   --extra-accent: #a9e9e9;
-  --extra-brand: #c8ff46;
+  --extra-brand: var(--extra-accent);
   --extra-glow: #16343e;
   --extra-page: #080e14;
   --extra-bar: #090e12;
@@ -125,6 +125,12 @@
   letter-spacing: .14em;
 }
 
+.extra-archive-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(114px, 19vw, 222px);
+  gap: clamp(8px, 1.6vw, 16px);
+}
+
 .extra-portal {
   position: relative;
   isolation: isolate;
@@ -199,21 +205,28 @@
 
 .extra-portal-preview { display: none; }
 
-#enterSea {
-  position: relative;
-  z-index: 2;
-  min-height: 46px;
-  padding: .65em 1.05em;
-  border: 1px solid var(--extra-accent);
-  border-radius: 3px;
-  background: var(--extra-accent);
-  color: #07181b;
-  font: 720 .9rem/1.25 system-ui, sans-serif;
+.extra-portal-enter {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
 }
 
+#extraGate .extra-portal-enter:focus-visible { outline-offset: -5px; }
+
+.extra-portal-open-hint {
+  color: var(--extra-accent);
+  font: 650 .78rem/1.3 system-ui, sans-serif;
+  letter-spacing: .12em;
+}
+
+.extra-portal-open-hint span { margin-inline-start: 4px; }
+.extra-portal:has(.extra-portal-enter:is(:hover,:focus-visible)) .extra-portal-open-hint { color: #fff; }
+
 #extraReturn:hover { background: var(--extra-return-hover); }
-#enterSea:hover:not(:disabled) { background: #f0ffff; }
-#enterSea:disabled { opacity: .6; }
 #extraGate button:not(:disabled) { cursor: pointer; }
 #extraGate button:focus-visible { outline: 2px solid var(--extra-accent); outline-offset: 4px; }
 
@@ -228,24 +241,15 @@
 
 .extra-archives-locked {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0 0;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 10px);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .extra-archives-locked li {
-  display: grid;
-  grid-template-columns: auto 17px auto;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px;
-  min-height: 48px;
-  padding: 6px clamp(7px, 2vw, 17px);
-  border: 1px solid #293d46;
-  background: #0b141a;
-  color: #aabcc4;
+  min-width: 0;
   font-size: clamp(.61rem, 1.35vw, .75rem);
   letter-spacing: .075em;
 }
@@ -277,18 +281,11 @@
   text-align: center;
 }
 
-.extra-archives-locked .extra-archive-option {
-  display: block;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-}
-
-#extraArchiveSwitch {
+.extra-archive-option button {
   position: relative;
   display: block;
   width: 100%;
-  min-height: clamp(77px, 10vw, 104px);
+  height: 100%;
   padding: 0;
   border: 1px solid var(--extra-frame);
   background: var(--extra-return);
@@ -296,20 +293,33 @@
   text-align: start;
 }
 
+.extra-archive-option button[aria-pressed="true"] {
+  border-color: var(--extra-accent);
+}
+
+.extra-archive-option button.extra-archive-unavailable {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  border-color: #293d46;
+  background: #0b141a;
+  color: #aabcc4;
+}
+
 .extra-archive-option-face {
   position: absolute;
   inset: 0;
   isolation: isolate;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  align-items: flex-start;
+  flex-direction: column;
   gap: 5px;
-  padding: 6px clamp(8px, 2vw, 17px);
+  padding: 8px clamp(6px, 1.3vw, 17px);
   color: #fff4df;
   text-shadow: 0 1px 5px #101111;
 }
-
-.extra-archive-option-face[hidden] { display: none; }
 
 .extra-archive-option-face strong {
   display: block;
@@ -339,19 +349,41 @@
 .extra-archive-option-face::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, #131109da, #13110925 48%, #131109c7);
+  background: linear-gradient(0deg, #131109f2, #13110920 88%);
 }
 
 .extra-archive-option-face[data-archive-option="ocean"] img { object-position: center 33%; }
 .extra-archive-option-face[data-archive-option="ocean"]::before {
-  background: linear-gradient(90deg, #06141ada, #06141a27 48%, #06141ac7);
+  background: linear-gradient(0deg, #06141af2, #06141a20 88%);
+}
+
+.extra-ocean-summary {
+  max-width: 49rem;
+  margin: clamp(15px, 3vw, 26px) 0 0;
+  padding-inline-start: 13px;
+  border-inline-start: 1px solid var(--extra-frame);
+  color: var(--extra-ink);
+  font-family: var(--extra-serif);
+}
+
+.extra-ocean-summary h2 {
+  margin: 0 0 7px;
+  color: var(--extra-accent);
+  font-size: .83rem;
+  letter-spacing: .14em;
+}
+
+.extra-ocean-summary p {
+  margin: 0;
+  font-size: clamp(.86rem, 1.5vw, .98rem);
+  line-height: 1.85;
 }
 
 @media (any-pointer: coarse) {
   #extraGate .extra-portal-preview {
     position: absolute;
-    z-index: 1;
-    inset: 0;
+    z-index: 2;
+    inset: 9px 9px auto auto;
     display: block;
     margin: 0;
     padding: 0;
@@ -360,15 +392,23 @@
     touch-action: manipulation;
   }
 
+  #extraGate #extraFlowerPreview { inset: 0; }
+
   .extra-portal-preview span {
-    position: absolute;
-    inset-block-start: 15px;
-    inset-inline-end: 15px;
-    padding: 4px 8px;
+    display: inline-grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 4px 9px;
     border-radius: 12px;
     background: #081a23cc;
     color: #d9fbf6;
     font: 600 .68rem/1.3 system-ui,sans-serif;
+  }
+
+  #extraFlowerPreview span {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
   }
 
   .extra-portal-preview[aria-pressed="true"] span {
@@ -381,6 +421,7 @@
 
 @media (max-width: 700px) {
   .extra-archive-content { width: calc(100% - 28px); }
+  .extra-archive-deck { grid-template-columns: minmax(0, 1fr) clamp(72px, 22vw, 116px); }
   .extra-portal { min-height: clamp(350px, 58svh, 465px); }
   .extra-portal-art { object-position: 58% 38%; }
   .extra-portal::before {
@@ -390,5 +431,7 @@
   .extra-portal-flower::before {
     background: linear-gradient(0deg, #1c100af0, #1b100992 37%, transparent 73%);
   }
-  .extra-portal-info { padding-bottom: 44px; }
+  .extra-portal-info { padding: 20px clamp(13px, 3.3vw, 24px) 44px; }
+  .extra-portal-info h2 { font-size: clamp(1.7rem, 7.2vw, 2.65rem); }
+  .extra-portal-info p { font-size: .85rem; }
 }
