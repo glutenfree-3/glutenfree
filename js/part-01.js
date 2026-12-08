@@ -1488,7 +1488,12 @@ const characterSlots=characters.map(({name},index)=>{
   image.alt='';
   image.draggable=false;
   image.addEventListener('error',()=>{image.hidden=true;button.classList.add('missing-art');});
-  image.addEventListener('load',()=>{image.hidden=false;button.classList.remove('missing-art');});
+  image.addEventListener('load',()=>{
+    if(image.currentSrc!==image.src)return;
+    image.hidden=false;
+    button.classList.remove('missing-art');
+    image.classList.remove('character-art-pending');
+  });
   button.setAttribute('aria-label',name);
   if(characterHoldVoices[name])button.dataset.holdVoice=name;
   button.append(image);
@@ -1516,7 +1521,12 @@ function updateCharacterPose(){
     }else if(actionEnabled){
       source='images/characters/action/'+assetName+'.webp';
     }
-    if(image.getAttribute('src')!==source)image.src=source;
+    const previous=image.getAttribute('src');
+    if(previous!==source){
+      // A lazy image can keep drawing its previous bitmap while its new src loads.
+      if(!isJoker&&previous?.startsWith(jokerJackData.characterPoses))image.classList.add('character-art-pending');
+      image.src=source;
+    }
     button.classList.toggle('action-pose',actionEnabled);
   });
 }

@@ -188,6 +188,8 @@
   opacity: .69;
 }
 
+.character-slot img.character-art-pending { visibility: hidden; }
+
 .character-slot:not(.action-pose) img {
   width: auto;
   height: auto;
