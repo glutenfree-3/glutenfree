@@ -700,6 +700,11 @@ function tryAutomaticBgm(){
 }
 
 function unlock(event){
+  // A plain page tap also unlocks later hover sounds on autoplay-restricted browsers.
+  if(event.type==='click' && event.isTrusted && sfxEnabled && (window.AudioContext||window.webkitAudioContext)){
+    const context=AC();
+    if(context.state!=='running')context.resume().catch(()=>{});
+  }
   const openingMedia=event.target.closest('.page-tabs a:is([href="#music"],[href="#movies"])');
   if(openingMedia){
     if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
@@ -770,17 +775,17 @@ function playMenuTones(context, frequencies, spacing, duration, peak, offset=0, 
 
 // Each cue describes pitch, note spacing, tail, amplitude and waveform.
 const interfaceSounds={
-  click:    [[520,740,980], .04,.14,.032,'square'],
-  hover:    [[680,900],     .028,.085,.016,'square'],
-  next:     [[660,990],     .033,.092,.025,'square'],
-  previous: [[990,660],     .033,.092,.025,'square'],
-  confirm:  [[587,784,1175],.048,.14,.032,'triangle'],
-  open:     [[440,660,880], .028,.11,.03,'square'],
-  close:    [[880,587,392], .024,.10,.026,'triangle'],
-  on:       [[523,1047],    .042,.115,.031,'square'],
-  off:      [[784,392],     .042,.115,.029,'triangle'],
-  seek:     [[1180],        0,.065,.024,'triangle'],
-  locked:   [[262,196],     .059,.14,.027,'triangle']
+  click:    [[520,740,980], .04,.14,.07,'square'],
+  hover:    [[680,900],     .028,.10,.038,'square'],
+  next:     [[660,990],     .033,.092,.055,'square'],
+  previous: [[990,660],     .033,.092,.055,'square'],
+  confirm:  [[587,784,1175],.048,.14,.07,'triangle'],
+  open:     [[440,660,880], .028,.11,.065,'square'],
+  close:    [[880,587,392], .024,.10,.058,'triangle'],
+  on:       [[523,1047],    .042,.115,.068,'square'],
+  off:      [[784,392],     .042,.115,.062,'triangle'],
+  seek:     [[1180],        0,.065,.045,'triangle'],
+  locked:   [[262,196],     .059,.14,.06,'triangle']
 };
 let lastMenuHover=-Infinity;
 
@@ -805,7 +810,7 @@ function retroHover(){
 
 function retroClick(){ playInterfaceSound('click'); }
 
-const hoverSurfaces='#worldArchive .world-index a, .music-tracks button, .archive-views button, .movie-slot, .gallery-channels button, .character-detail-tabs button';
+const hoverSurfaces='#worldArchive .world-index a, .music-tracks button, .archive-views button, .movie-slot, .gallery-channels button, .character-detail-tabs button, #musicBtn, #prevTrack, #nextTrack, #sfxToggle';
 document.addEventListener('pointerover',event=>{
   if(event.pointerType!=='mouse')return;
   const control=event.target.closest?.(hoverSurfaces);
