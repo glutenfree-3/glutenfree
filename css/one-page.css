@@ -19,6 +19,7 @@ main {
 #home {
   position: relative;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
   min-height: calc(100svh - var(--header-height));
   overflow: clip;
   scroll-margin-top: var(--header-height);

@@ -528,7 +528,17 @@ artworkOrderRequest.then(order=>{
   slides=homeVisuals.map(artwork=>slidesBySource.get(artwork.src));
   showVisual(0);
 });
-setInterval(()=>showVisual(visualIndex+1),3000);
+let homeVisualTimer;
+function restartHomeVisualRotation(){
+  clearInterval(homeVisualTimer);
+  homeVisualTimer=setInterval(()=>showVisual(visualIndex+1),3000);
+}
+restartHomeVisualRotation();
+bindHeroSwipe(document.getElementById('home'),step=>{
+  if(document.body.dataset.siteMode==='joker')return;
+  showVisual(visualIndex+step);
+  restartHomeVisualRotation();
+});
 
 const bgm=document.getElementById('bgm');
 const trackTitle=document.getElementById('trackTitle');
