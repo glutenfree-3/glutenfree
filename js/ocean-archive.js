@@ -431,6 +431,12 @@
   document.addEventListener('visibilitychange',syncArtRotation);
   syncArtRotation();
 
+  bindHeroSwipe(ocean.querySelector('.sea-entry'),step=>{
+    if(ocean.hidden||diving)return;
+    switchTopArt(step);
+    syncArtRotation();
+  });
+
   $('seaBack').addEventListener('click',openGate);
   function bindPanel(panel,opener,closer,onChange=()=>{}) {
     opener.addEventListener('click',()=>{
