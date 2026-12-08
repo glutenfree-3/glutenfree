@@ -672,7 +672,7 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
 @media (max-width: 760px) {
   body {
-    --header-height: 108px;
+    --header-height: 126px;
     --tab-height: 32px;
   }
 
@@ -687,6 +687,41 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   }
 
   #pageBrand { align-self: start; }
+
+  #pageBrand .brand-cluster { gap: clamp(5px, 1.65vw, 8px); }
+  #pageBrand .site-brand { flex: none; }
+  #pageBrand .brand-player {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 242px;
+  }
+
+  #pageBrand .character-color-boxes { flex: none; }
+  #pageBrand .character-color-box {
+    flex: 0 0 clamp(10px, 3.2vw, 16px);
+    inline-size: clamp(10px, 3.2vw, 16px);
+  }
+
+  .site-header .mini-player-controls {
+    grid-template-columns: minmax(0, 1fr) clamp(42px, 11.2vw, 48px) repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .site-header .mini-player-controls button {
+    min-height: 44px;
+    border-radius: 9px;
+  }
+
+  .site-header .mini-player #musicBtn {
+    border-color: #ceff9dbd;
+    background: #a8ed6847;
+    font-size: 1.02rem;
+  }
+
+  .site-header .mini-player #musicBtn:is(:active, :focus-visible, [data-playing="true"]) {
+    background: #bdfb7960;
+  }
 
   .page-tabs {
     --mobile-tab-accent: #c8ff46;
@@ -746,5 +781,11 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
 
 @media (max-width: 360px) {
   #pageBrand .logo { font-size: 22px; }
-  #pageBrand .brand-player { flex-basis: 116px; width: 116px; }
+}
+
+@media (max-width: 340px) {
+  #pageBrand .logo { font-size: 20px; }
+  #pageBrand .brand-subtitle { font-size: .61rem; }
+  .site-header .mini-player { padding-inline: 3px; }
+  .site-header .mini-player-controls { gap: 2px; }
 }
