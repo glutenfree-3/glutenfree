@@ -6,6 +6,10 @@ const gfArtworkOrder = (() => {
     {src:'images/visual-04.png?v=clean-rgb', name:'HOOD ERROR', code:'04', portraitFocus:'52%'},
     {src:'images/visual-05.png?v=clean-rgb', name:'ARCADE MODE', code:'05', portraitFocus:'72%'}
   ];
+  // Keep src as the stable ID used by existing artwork orders.
+  home.forEach(artwork => {
+    artwork.displaySrc = artwork.src.replace(/\.png(?:\?.*)?$/, '.webp');
+  });
   const url = new URL('../data/artwork-order.json', document.currentScript.src);
   let request;
   function parse(data) {
