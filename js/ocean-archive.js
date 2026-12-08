@@ -531,6 +531,7 @@
     {file:'ocean-top-05.webp?v=8212ea69', x:'54%', y:'45%', portraitX:'52%'}
   ];
   const artFadeLayer=$('seaArtFade');
+  const topArtInterval=5000;
   let artFade=null;
   let artTimer=0;
 
@@ -541,7 +542,7 @@
     artTimer=setTimeout(()=>{
       switchTopArt(1);
       syncArtRotation();
-    },7000);
+    },topArtInterval);
   }
   let selectedArt=0, requestedArt=0, artRequest=0;
   function switchTopArt(step) {
