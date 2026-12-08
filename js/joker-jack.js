@@ -6,7 +6,7 @@
   let earned=false;
   try { earned=localStorage.getItem(storageKey)==='true'; } catch {}
   const timers=new Set(), effectTimers=new Set(), restored=[];
-  let heroRotation, openingImage, movieQuipTimer, exitVoice, recoveryTimedOut;
+  let heroRotation, openingImage, movieQuipTimer, releaseVoiceDuck, recoveryTimedOut;
   let phase='idle', origin, mode=false, effects, voice, effectAudio, deadline=0, clockTimer, limitTimer, runNumber=0;
   const node=(tag,className,text)=>{
     const el=document.createElement(tag);
@@ -84,13 +84,13 @@
   }
 
   function playTone(name){
-    if(!sfxEnabled || bgm.muted || !bgm.volume)return;
+    if(!sfxEnabled || bgm.muted || !audioArchive.volumeLevel())return;
     const sound=config.sounds[name];
     if(!sound)return;
     effectAudio?.pause();
     if(sound.src){
       effectAudio=new Audio(sound.src);
-      effectAudio.volume=bgm.volume;
+      effectAudio.volume=audioArchive.volumeLevel();
       effectAudio.play().catch(()=>{});
       return;
     }
@@ -99,18 +99,16 @@
     try {
       const context=AC();
       const play=()=>{
-        if(generation!==runNumber||!phase.startsWith(name)||!sfxEnabled||bgm.muted||!bgm.volume)return;
-        playMenuTones(context,sound.notes,sound.spacing,sound.tail,sound.gain*bgm.volume,0,sound.waveform);
+        if(generation!==runNumber||!phase.startsWith(name)||!sfxEnabled||bgm.muted||!audioArchive.volumeLevel())return;
+        playMenuTones(context,sound.notes,sound.spacing,sound.tail,sound.gain*audioArchive.volumeLevel(),0,sound.waveform);
       };
       if(context.state==='running')play();
       else context.resume().then(play).catch(()=>{});
     } catch {}
   }
   function stopVoice(){
-    if(exitVoice) {
-      exitVoice=null;
-      audioArchive.setVoiceDucking(1,1.7);
-    }
+    releaseVoiceDuck?.();
+    releaseVoiceDuck=null;
     if(voice){
       voice.pause();
       voice=null;
@@ -118,21 +116,23 @@
   }
   function say(src,onPlayFailure){
     stopVoice();
-    if(!src||!sfxEnabled||bgm.muted||!bgm.volume)return;
+    if(!src||!sfxEnabled||bgm.muted||!audioArchive.volumeLevel())return;
     characterVoice.pause();
+    audioArchive.enableAnalysis();
     voice=new Audio(src);
-    voice.volume=Math.min(.9,bgm.volume*3.4);
+    releaseVoiceDuck=audioArchive.watchVoiceDucking(voice,phase==='exit-screen'?{level:.36, release:1.7}:{});
+    voice.volume=Math.min(.9,audioArchive.volumeLevel()*3.4);
     voice.play().catch(()=>onPlayFailure?.());
     return voice;
   }
   bgm.addEventListener('volumechange',()=>{
     if(effectAudio){
-      if(bgm.muted||!bgm.volume)effectAudio.pause();
-      else effectAudio.volume=bgm.volume;
+      if(bgm.muted||!audioArchive.volumeLevel())effectAudio.pause();
+      else effectAudio.volume=audioArchive.volumeLevel();
     }
     if(!voice)return;
-    if(bgm.muted||!bgm.volume)stopVoice();
-    else voice.volume=Math.min(.9,bgm.volume*3.4);
+    if(bgm.muted||!audioArchive.volumeLevel())stopVoice();
+    else voice.volume=Math.min(.9,audioArchive.volumeLevel()*3.4);
   });
   document.getElementById('sfxToggle').addEventListener('click',()=>{if(!sfxEnabled){stopVoice();effectAudio?.pause();}});
   characterVoice.addEventListener('play',stopVoice);
@@ -486,7 +486,7 @@
     clearTimers(timers);
     stopEffects();
     stopVoice();
-    const playFinale=temporaryBgm && !bgm.paused && !bgm.ended && !bgm.error && !bgm.muted && bgm.volume>0;
+    const playFinale=temporaryBgm && !bgm.paused && !bgm.ended && !bgm.error && !bgm.muted && audioArchive.volumeLevel()>0;
     showOverlay('recovery','管理人による復旧');
     kicker.textContent='ADMIN ACCESS：MIDORI';
     headline.textContent='FORCED RECOVERY…';
@@ -513,11 +513,7 @@
       if(phase==='exit-screen'&&voice===cue)restoreImmediately(false);
     };
     const cue=say(config.voices.exit,finish);
-    if(cue){
-      exitVoice=cue;
-      audioArchive.setVoiceDucking(.36);
-      for(const event of ['ended','error'])cue.addEventListener(event,finish,{once:true});
-    }
+    if(cue)for(const event of ['ended','error'])cue.addEventListener(event,finish,{once:true});
     later(()=>restoreImmediately(false),cue?11500:1700);
     exit.focus();
   }

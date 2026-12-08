@@ -595,12 +595,18 @@ body:has(#extraBoot:not([hidden]), #extraGate:not([hidden]), #extraWorld:not([hi
   .site-header .mini-player { padding-block: 2px; position: relative; }
   .site-header .mini-player-track { min-width: 0; align-items: center; font-size: .6875rem; }
   .site-header #trackTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-header .mini-player:has(.mini-player-hint:not([hidden])) .mini-player-track { visibility: hidden; }
   .site-header .mini-player-hint:not([hidden]) {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inset-block-start: 3px;
+    inset-inline: 7px;
+    width: max-content;
+    max-width: calc(100% - 14px);
+    color: #ddf4d1;
     overflow: hidden;
-    clip-path: inset(50%);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
   }
 
   .character-color-boxes {

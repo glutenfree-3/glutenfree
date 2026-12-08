@@ -561,7 +561,7 @@ let movieAudioState;
 let temporaryBgm;
 let activeSection='home';
 let actx;
-bgm.volume=.2;
+let automaticBgmPending=false;
 
 function AC(){ actx ||= new (window.AudioContext||window.webkitAudioContext)(); return actx; }
 
@@ -570,6 +570,7 @@ const audioArchive=createAudioArchive({
   audio:bgm,
   tracks,
   getAudioContext:AC,
+  initialVolume:.2,
   playEffect:playInterfaceSound,
   openTrack(index){
     if(temporaryBgm)return;
@@ -579,6 +580,8 @@ const audioArchive=createAudioArchive({
     playTrack();
   }
 });
+
+audioArchive.watchVoiceDucking(characterVoice);
 
 document.getElementById('archivePrevious').addEventListener('click',()=>document.getElementById('prevTrack').click());
 document.getElementById('soundTestPlay').addEventListener('click',event=>toggleMusic(event.currentTarget));
@@ -671,7 +674,7 @@ function playRelativeTrack(offset,shuffle=false){
 
 async function playTrack(){
   if(movieAudioState || window.burgerBeat?.isOpen())return;
-  if(activeSection==='music')audioArchive.enableAnalysis();
+  if(activeSection==='music'||audioArchive.needsSoftwareVolume())audioArchive.enableAnalysis();
   try{
     await bgm.play();
     activated=true;
@@ -690,15 +693,22 @@ function updatePlayer(){
   if(playing)bgmHint.hidden=true;
 }
 
+function tryAutomaticBgm(){
+  if(automaticBgmPending)return;
+  automaticBgmPending=true;
+  playTrack().finally(()=>{automaticBgmPending=false;});
+}
+
 function unlock(event){
   const openingMedia=event.target.closest('.page-tabs a:is([href="#music"],[href="#movies"])');
   if(openingMedia){
     if(openingMedia.hash==='#music' && !bgm.paused)audioArchive.enableAnalysis();
     return;
   }
-  if(temporaryBgm || activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
+  if(!event.isTrusted || temporaryBgm || activeSection==='music' || activeSection==='movies' || activated || !bgm.paused || document.querySelector('dialog:modal') || event.target.closest('#musicBtn,#prevTrack,#nextTrack,#midoriTerminal,[data-joker-card]'))return;
+  if(event.type==='keydown' && !['Enter',' '].includes(event.key))return;
   if(['extraGate','extraWorld','extraBoot'].some(id=>!document.getElementById(id).hidden))return;
-  playTrack();
+  tryAutomaticBgm();
 }
 
 function toggleMusic(control){
@@ -1426,6 +1436,7 @@ function playCharacterVoice(){
 }
 
 function playCharacterClip(source){
+  audioArchive.enableAnalysis();
   characterVoice.pause();
   characterVoice.src=source;
   return characterVoice.play();
@@ -1533,7 +1544,7 @@ updateCharacterTheme();
 drawCharacterWheel(0);
 updateCharacterIntro();
 route();
-if(activeSection!=='music' && activeSection!=='movies')playTrack();
+if(activeSection!=='music' && activeSection!=='movies')tryAutomaticBgm();
 window.addEventListener('keydown',event=>{
   if(activeSection!=='characters' || !galleryArcade.hidden ||
      document.querySelector('dialog:modal') || extraWorldOverlays.some(overlay=>!overlay.hidden) ||
