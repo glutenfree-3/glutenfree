@@ -270,7 +270,7 @@
           <button type="button" id="archiveRepeat" aria-label="1曲リピート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg></button>
           <div class="archive-volume">
             <button type="button" id="archiveMute" aria-label="ミュート" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3l5-4v14l-5-4H3z"/><path class="volume-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="volume-off" d="m15 9 6 6m-6 0 6-6"/></svg></button>
-            <input id="archiveVolume" type="range" min="0" max="100" step="1" aria-label="音量">
+            <input id="archiveVolume" type="range" min="0" max="100" step="1" value="50" aria-label="音量">
           </div>
         </div>
       </div>
@@ -469,8 +469,8 @@
           </div>
           <div class="sea-volume">
             <label for="seaVolume">音量</label>
-            <input id="seaVolume" type="range" min="0" max="100" value="20">
-            <output id="seaVolumeReadout" for="seaVolume">20%</output>
+            <input id="seaVolume" type="range" min="0" max="100" value="50">
+            <output id="seaVolumeReadout" for="seaVolume">50%</output>
           </div>
           <div class="sea-silver-moon" aria-hidden="true">☾</div>
         </div>
@@ -554,7 +554,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=bgm-balance"></script>
+<script src="js/part-01.js?v=bgm-default-fifty"></script>
 <script src="js/ocean-archive.js?v=bgm-balance"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>

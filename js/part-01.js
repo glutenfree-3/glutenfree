@@ -570,7 +570,7 @@ const audioArchive=createAudioArchive({
   audio:bgm,
   tracks,
   getAudioContext:AC,
-  initialVolume:.2,
+  initialVolume:.5,
   playEffect:playInterfaceSound,
   openTrack(index){
     if(temporaryBgm)return;
