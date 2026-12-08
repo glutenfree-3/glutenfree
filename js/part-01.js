@@ -6,6 +6,7 @@ const kotobukiAccent = '#ffd365';
 const tracks = [
   {
     src:'music/ghost-protocol.m4a?v=level-1db',
+    signalData:'data/ghost-protocol-signal.bin?v=level-1db',
     title:'GHOST PROTOCOL',
     accent:midoriAccent,
     lyricTiming:ghostProtocolTiming,
