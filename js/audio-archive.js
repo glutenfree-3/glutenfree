@@ -34,6 +34,13 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   let voiceLevel=1;
   let samples;
   let frequencies;
+  // Offline signal frames are only used while the browser has no live input.
+  const signalAssets = new Map();
+  const signalFrameRate = 25;
+  const signalWavePoints = 96;
+  const signalBandCount = 24;
+  const signalFrameSize = signalWavePoints + signalBandCount;
+  let recordedFrame;
   let frame = 0;
   let lastDraw = 0;
   let activeIndex = -1;
@@ -325,14 +332,21 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   function drawLine({context, width, height}) {
     // Keep the oscilloscope legible across the player's volume range.
     let peak = .001;
-    for (const value of samples) peak = Math.max(peak, Math.abs(value));
+    if (!recordedFrame) {
+      for (const value of samples) peak = Math.max(peak, Math.abs(value));
+    }
+    const count = recordedFrame ? signalWavePoints : 384;
+    const valueAt = index => recordedFrame ? (recordedFrame[index] - 128) / 128 : samples[index * 4];
+    if (recordedFrame) {
+      for (let index = 0; index < count; index++) peak = Math.max(peak, Math.abs(valueAt(index)));
+      peak = Math.max(peak, .16);
+    }
     const scale = height * .45 / peak;
     const middle = height / 2;
-    const count = 384;
     context.beginPath();
     for (let index = 0; index < count; index++) {
       const x = index / (count - 1) * width;
-      const y = middle - samples[index * 4] * scale;
+      const y = middle - valueAt(index) * scale;
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
@@ -348,6 +362,14 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   }
 
   function frequencyPeak(index, count) {
+    if (recordedFrame) {
+      const position = index / Math.max(1, count - 1) * (signalBandCount - 1);
+      const low = Math.floor(position);
+      const high = Math.min(low + 1, signalBandCount - 1);
+      const fraction = position - low;
+      return (recordedFrame[signalWavePoints + low] * (1 - fraction)
+        + recordedFrame[signalWavePoints + high] * fraction) / 255;
+    }
     // Log-spaced bins retain detail in the audible bass and midrange.
     const start = Math.floor(Math.pow(450, index / count));
     const end = Math.max(start + 1, Math.floor(Math.pow(450, (index + 1) / count)));
@@ -372,14 +394,14 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     }
   }
 
-  function drawSpectrum(canvas, count) {
+  function drawSpectrum(canvas, count, hasSignal = false) {
     const area = surface(canvas);
     if (!area) return;
     const { context, width, height } = area;
     const column = width / count;
     context.fillStyle = trackAccent ? trackAccent + '66' : '#779a2466';
     context.fillRect(0, height - 1, width, 1);
-    if (!live) return;
+    if (!hasSignal) return;
     context.fillStyle = trackAccent || '#c4ff00';
     for (let index = 0; index < count; index++) {
       const bar = frequencyPeak(index, count) * height * .94;
@@ -392,11 +414,25 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     if (!live || root.hidden) return;
     if (!lastDraw || now - lastDraw >= (reducedMotion.matches ? 480 : 30)) {
       lastDraw = now;
-      analyser.getFloatTimeDomainData(samples);
-      analyser.getByteFrequencyData(frequencies);
-      drawWave(true);
-      drawSpectrum(spectrum, 32);
-      drawSpectrum(fileSpectrum, 11);
+      let hasLiveInput = false;
+      if (analyser?.context.state === 'running') {
+        analyser.getFloatTimeDomainData(samples);
+        analyser.getByteFrequencyData(frequencies);
+        hasLiveInput = samples.some(sample => Math.abs(sample) > .0005) || frequencies.some(value => value > 2);
+      }
+      const recording = hasLiveInput ? undefined : currentSignal();
+      if (recording) {
+        const offset = Math.min(Math.floor(audio.currentTime * signalFrameRate) * signalFrameSize,
+          recording.length - signalFrameSize);
+        recordedFrame = recording.subarray(offset, offset + signalFrameSize);
+      } else {
+        recordedFrame = undefined;
+      }
+      const hasSignal = hasLiveInput || Boolean(recordedFrame);
+      showSignalStatus(hasLiveInput ? 'LIVE INPUT' : hasSignal ? 'TRACK SIGNAL' : 'NO INPUT');
+      drawWave(hasSignal);
+      drawSpectrum(spectrum, 32, hasSignal);
+      drawSpectrum(fileSpectrum, 11, hasSignal);
     }
     frame = requestAnimationFrame(draw);
   }
@@ -406,6 +442,33 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     drawWave();
     drawSpectrum(spectrum, 32);
     drawSpectrum(fileSpectrum, 11);
+  }
+
+  function signalSource() {
+    return tracks[activeIndex]?.signalData;
+  }
+
+  function currentSignal() {
+    return signalAssets.get(signalSource())?.data;
+  }
+
+  function loadSignal() {
+    const src = signalSource();
+    if (!src || signalAssets.has(src)) return;
+    const asset = {};
+    signalAssets.set(src, asset);
+    fetch(src).then(response => {
+      if (!response.ok) throw new Error('Signal data unavailable');
+      return response.arrayBuffer();
+    }).then(buffer => {
+      if (!buffer.byteLength || buffer.byteLength % signalFrameSize) return;
+      asset.data = new Uint8Array(buffer);
+      if (signalSource() === src) setPlaying(!audio.paused && !audio.ended && !audio.error);
+    }).catch(() => {});
+  }
+
+  function showSignalStatus(value) {
+    if (signal.textContent !== value) signal.textContent = value;
   }
 
   function showView(tab) {
@@ -444,8 +507,8 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     root.dataset.playing = String(playing);
     play.setAttribute('aria-label', playing ? '一時停止' : '再生');
     playback.textContent = audio.error ? (themedAccent ? '知らんがな' : 'ERROR') : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
-    const running = Boolean(playing && active && analyser?.context.state === 'running');
-    signal.textContent = running ? 'LIVE INPUT' : audio.currentTime > 0 && !playing ? 'HOLD' : 'NO INPUT';
+    const running = Boolean(playing && active && (analyser?.context.state === 'running' || currentSignal()));
+    if (!running) showSignalStatus(audio.currentTime > 0 && !playing ? 'HOLD' : 'NO INPUT');
     if (running === live) return;
     live = running;
     if (live) {
@@ -454,6 +517,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     } else {
       cancelAnimationFrame(frame);
       frame = 0;
+      drawIdleSignal();
     }
   }
 
@@ -471,6 +535,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   }
   function select(index, override) {
     activeIndex = index;
+    if (active) loadSignal();
     const track = override || tracks[index];
     refreshAccent();
     const hasLyricsView = typeof track.lyrics === 'string';
@@ -580,6 +645,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   function setActive(visible) {
     if (visible === active) return;
     active = visible;
+    if (active) loadSignal();
     setPlaying(!audio.paused && !audio.ended && !audio.error);
     if (!active) return;
     drawIdleSignal();
