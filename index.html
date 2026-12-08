@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
 <link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
 <link rel="stylesheet" href="css/joker-jack.css?v=hero-neon-logo">
-<link rel="stylesheet" href="css/ocean-archive.css?v=ocean-lyrics-mincho">
-<link rel="stylesheet" href="css/extra-archive.css?v=separate-ocean-entry">
+<link rel="stylesheet" href="css/ocean-archive.css?v=character-arrows">
+<link rel="stylesheet" href="css/extra-archive.css?v=compact-archive">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=chef-dialogue">
 </head>
@@ -429,7 +429,6 @@
   </header>
   <div class="extra-archive-content">
     <header class="extra-archive-title">
-      <span class="extra-archive-label" lang="en">GLUTENFREE / SECRET ARCHIVE</span>
       <h1 id="extraArchiveHeading" lang="en">Secret Archive <span>-EXTRA MODE-</span></h1>
       <p>別の世界へ、静かに降りていく。</p>
     </header>
@@ -446,7 +445,7 @@
         <p>月のかけらとくらげの灯</p>
       </div>
       <span class="extra-portal-credit" lang="en">EXTRA 01 ／ AI ART</span>
-      <button class="extra-ocean-enter" id="enterSea" type="button" aria-label="海の世界へ入る" lang="en">Enter →</button>
+      <button class="extra-ocean-enter" id="enterSea" type="button" aria-label="Click to access Ocean Archive" lang="en"><span>Click to access</span></button>
     </article>
     <article class="extra-portal extra-portal-flower" id="extraFlowerPortal" aria-labelledby="extraFlowerTitle" hidden>
       <img class="extra-portal-art" src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
@@ -490,7 +489,7 @@
     </div>
     <section class="extra-ocean-summary" id="extraOceanSummary" aria-labelledby="extraOceanSummaryHeading">
       <h2 id="extraOceanSummaryHeading">あらすじ</h2>
-      <p>人間にとって、海はまだ知らないことだらけです。陽の光も届かない深い海の底で、ゼーシュは独り静かに佇んでいました。空から降る月のかけらと、かすかに揺らめく海月の灯。小さな光に導かれ、いくつもの物語が巡り合います。</p>
+      <p>人間にとって、海はまだ知らないことだらけです。陽の光も届かない深い海の底で、ゼーシュは独り静かに佇んでいました。空から降る月のかけらと、かすかに揺らめくくらげの灯。小さな光に導かれ、いくつもの物語が巡り合います。</p>
     </section>
   </div>
 </section>
@@ -589,15 +588,21 @@
       </header>
       <div class="sea-story-copy">
         <p>陽の光も届かない、深い深い海の底。</p>
-        <p>空から降る月のかけらと、<br>仄かに揺らめく海月の灯。</p>
+        <p>空から降る月のかけらと、<br>仄かに揺らめくくらげの灯。</p>
         <p>静寂のなか、ゼーシュは独り佇んでいました。</p>
         <p>やがて、小さな光に導かれるように、<br>いくつもの物語が巡り合う。</p>
-        <p>月のかけらと海月の灯に秘められた、<br>まだ誰も知らない秘密とは――。</p>
+        <p>月のかけらとくらげの灯に秘められた、<br>まだ誰も知らない秘密とは――。</p>
       </div>
     </div>
   </dialog>
   <dialog class="sea-character" id="seaCharacter" aria-label="Character">
     <button id="seaCharacterClose" type="button" aria-label="Characterを閉じる" autofocus>×</button>
+    <button type="button" class="sea-character-arrow sea-character-arrow-prev" id="seaCharacterPrev" aria-label="前のキャラクター">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M18 7 9 16l9 9m-9-9h14"/><circle cx="24.5" cy="16" r="1"/></svg>
+    </button>
+    <button type="button" class="sea-character-arrow sea-character-arrow-next" id="seaCharacterNext" aria-label="次のキャラクター">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path d="m14 7 9 9-9 9m9-9H9"/><circle cx="7.5" cy="16" r="1"/></svg>
+    </button>
     <div class="sea-character-tabs" role="tablist" aria-label="キャラクターを選ぶ">
       <button id="seaZeeshTab" type="button" role="tab" aria-selected="true" aria-controls="seaZeeshCard" lang="en">ZEESH</button>
       <button id="seaBernTab" type="button" role="tab" aria-selected="false" aria-controls="seaBernCard" tabindex="-1" lang="en">BERN</button>
@@ -658,7 +663,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=continuous-signal"></script>
-<script src="js/ocean-archive.js?v=separate-ocean-entry"></script>
+<script src="js/ocean-archive.js?v=character-arrows"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

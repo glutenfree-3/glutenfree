@@ -726,7 +726,9 @@
   bindPanel(character,$('seaCharacterOpen'),$('seaCharacterClose'));
 
   const characterTabs=[...character.querySelectorAll('[role="tab"]')];
+  let characterIndex=0;
   function selectCharacterCard(index, focus=false) {
+    characterIndex=index;
     characterTabs.forEach((tab,i)=>{
       const selected=i===index;
       tab.setAttribute('aria-selected',String(selected));
@@ -735,6 +737,17 @@
     });
     if(focus)characterTabs[index].focus();
   }
+  function stepCharacterCard(step) {
+    const count=characterTabs.length;
+    selectCharacterCard((characterIndex+step+count)%count);
+  }
+  $('seaCharacterPrev').addEventListener('click',()=>stepCharacterCard(-1));
+  $('seaCharacterNext').addEventListener('click',()=>stepCharacterCard(1));
+  character.addEventListener('keydown',event=>{
+    if(event.defaultPrevented || (event.key!=='ArrowLeft'&&event.key!=='ArrowRight'))return;
+    event.preventDefault();
+    stepCharacterCard(event.key==='ArrowLeft'?-1:1);
+  });
   characterTabs.forEach((tab,index)=>{
     tab.addEventListener('click',()=>selectCharacterCard(index));
     tab.addEventListener('keydown',event=>{
