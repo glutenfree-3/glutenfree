@@ -128,28 +128,24 @@
   min-width: 0;
 }
 
-.world-title::before {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  z-index: -1;
-  width: clamp(90px, 18vw, 220px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 1px solid color-mix(in srgb, var(--chapter-accent) 55%, transparent);
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 21%, color-mix(in srgb, var(--chapter-accent) 33%, transparent) 21.5% 22%, transparent 22.5% 29%);
-  pointer-events: none;
+.world-chapter-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  margin-bottom: 10px;
+  color: var(--chapter-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  border: 1px solid color-mix(in srgb, var(--chapter-accent) 38%, transparent);
+  background: #152018c9;
 }
 
-#world-exorcer .world-title::before {
-  border-radius: 0;
-  transform: translate(-50%, -50%) rotate(45deg) scale(.75);
-  background: repeating-linear-gradient(90deg, transparent 0 24%, #c8ff4640 24.5% 25%);
-}
-
-#world-anomaly .world-title::before {
-  content: none;
+#world-exorcer .world-chapter-icon {
+  margin-inline-start: auto;
 }
 
 #worldArchive .world-title h3 {
@@ -166,12 +162,6 @@
   color: #f1f8ed;
   font: 400 clamp(1.05rem, 2vw, 1.55rem)/1.45 DotGothic16, system-ui, sans-serif;
   text-shadow: 0 2px 9px #060a06;
-}
-
-#worldArchive #world-heading-world {
-  font-size: clamp(1.75rem, 3.9vw, 4.25rem);
-  overflow-wrap: normal;
-  text-wrap: balance;
 }
 
 .world-log {
@@ -244,26 +234,27 @@
 
   .world-chapter,
   #world-exorcer {
-    --shade-direction: 180deg;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(120px, 11vw, 175px) auto;
+    grid-template-rows: auto 1fr;
     align-items: start;
     min-height: 0;
-    gap: 12px;
+    gap: 14px;
     padding: clamp(16px, 1.6vw, 26px);
     scroll-margin-top: calc(var(--header-height) + var(--world-index-height) + 10px);
   }
 
   .world-backdrop {
-    height: clamp(228px, 21vw, 300px);
+    object-position: center;
+  }
+
+  #world-anomaly .world-backdrop {
+    object-position: 32% center;
   }
 
   .world-chapter::after {
-    background: linear-gradient(180deg, #10181115, #10181185 112px, #101811eb 195px, #101811 228px);
-  }
-
-  .world-title {
-    align-self: stretch;
+    background:
+      linear-gradient(110deg, #080f0bc7, #080f0b9c 70%, #080f0b70),
+      linear-gradient(0deg, #080f0b6b, transparent 72%);
   }
 
   #world-exorcer .world-title,
@@ -272,8 +263,12 @@
     text-align: start;
   }
 
-  .world-title::before {
-    width: clamp(90px, 11vw, 158px);
+  .world-chapter-icon {
+    margin-bottom: 0;
+  }
+
+  #world-exorcer .world-chapter-icon {
+    margin-inline-start: 0;
   }
 
   /* The visible desktop headings are in the title bars. Keep each article labeled. */
@@ -337,5 +332,9 @@
   #world-exorcer .world-log {
     grid-area: auto;
     text-align: start;
+  }
+
+  #world-exorcer .world-chapter-icon {
+    margin-inline-start: 0;
   }
 }
