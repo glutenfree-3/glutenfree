@@ -43,6 +43,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   let recordedFrame;
   let frame = 0;
   let lastDraw = 0;
+  let nearArchive = true;
   let activeIndex = -1;
   let trackAccent;
   let themedAccent;
@@ -411,7 +412,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
 
   function draw(now) {
     frame = 0;
-    if (!live || root.hidden) return;
+    if (!live) return;
+    frame = requestAnimationFrame(draw);
+    if (!nearArchive || root.hidden) return;
     if (!lastDraw || now - lastDraw >= (reducedMotion.matches ? 480 : 30)) {
       lastDraw = now;
       let hasLiveInput = false;
@@ -421,6 +424,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
         hasLiveInput = samples.some(sample => Math.abs(sample) > .0005) || frequencies.some(value => value > 2);
       }
       const recording = hasLiveInput ? undefined : currentSignal();
+      if (!hasLiveInput && !recording) loadSignal();
       if (recording) {
         const offset = Math.min(Math.floor(audio.currentTime * signalFrameRate) * signalFrameSize,
           recording.length - signalFrameSize);
@@ -434,7 +438,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
       drawSpectrum(spectrum, 32, hasSignal);
       drawSpectrum(fileSpectrum, 11, hasSignal);
     }
-    frame = requestAnimationFrame(draw);
   }
 
   function drawIdleSignal() {
@@ -445,7 +448,8 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   }
 
   function signalSource() {
-    return tracks[activeIndex]?.signalData;
+    const filename = tracks[activeIndex]?.src.match(/^music\/([\w-]+)\.m4a(?:\?|$)/)?.[1];
+    return filename ? 'data/' + filename + '-signal.bin?v=archive-waveforms' : undefined;
   }
 
   function currentSignal() {
@@ -507,7 +511,9 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
     root.dataset.playing = String(playing);
     play.setAttribute('aria-label', playing ? '一時停止' : '再生');
     playback.textContent = audio.error ? (themedAccent ? '知らんがな' : 'ERROR') : playing ? 'PLAYING' : audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
-    const running = Boolean(playing && active && (analyser?.context.state === 'running' || currentSignal()));
+    const analyserReady = analyser?.context.state === 'running';
+    if (playing && !analyserReady) loadSignal();
+    const running = Boolean(playing && (analyserReady || currentSignal()));
     if (!running) showSignalStatus(audio.currentTime > 0 && !playing ? 'HOLD' : 'NO INPUT');
     if (running === live) return;
     live = running;
@@ -535,7 +541,6 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   }
   function select(index, override) {
     activeIndex = index;
-    if (active) loadSignal();
     const track = override || tracks[index];
     refreshAccent();
     const hasLyricsView = typeof track.lyrics === 'string';
@@ -643,13 +648,16 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
   }
 
   function setActive(visible) {
-    if (visible === active) return;
     active = visible;
-    if (active) loadSignal();
-    setPlaying(!audio.paused && !audio.ended && !audio.error);
-    if (!active) return;
-    drawIdleSignal();
-    if (!audio.paused) enableAnalysis();
+  }
+
+  // The waveform follows playback, not the active navigation tab. Avoid raster
+  // work far off-screen, but resume drawing before the archive enters view.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(([entry]) => {
+      nearArchive = entry.isIntersecting;
+      if (nearArchive) lastDraw = 0;
+    }, {rootMargin: '160px 0px'}).observe(root);
   }
 
   // Size the canvases after the archive is revealed and after responsive reflow.
@@ -661,7 +669,7 @@ function createAudioArchive({ root, audio, tracks, openTrack, getAudioContext, i
 
   for (const event of ['timeupdate', 'durationchange', 'emptied', 'seeking', 'seeked', 'ended']) audio.addEventListener(event, updateTime);
   audio.addEventListener('volumechange', updateVolume);
-  audio.addEventListener('playing', () => { if (active) enableAnalysis(); });
+  audio.addEventListener('playing', () => { enableAnalysis(); });
   updateVolume();
-  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, watchVoiceDucking, needsSoftwareVolume: () => softwareVolume !== undefined, volumeLevel: () => softwareVolume ?? audio.volume, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
+  return { select, setPlaying, setActive, enableAnalysis, setAccentOverride, setTemporaryTrack, watchVoiceDucking, volumeLevel: () => softwareVolume ?? audio.volume, shuffled: () => shuffle.getAttribute('aria-pressed') === 'true' };
 }
