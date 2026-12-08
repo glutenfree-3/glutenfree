@@ -325,24 +325,10 @@
   inset: 0;
   isolation: isolate;
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 5px;
+  align-items: flex-end;
   padding: 8px clamp(6px, 1.3vw, 17px);
   color: #fff4df;
   text-shadow: 0 1px 5px #101111;
-}
-
-.extra-archive-option-face strong {
-  display: block;
-  margin-top: 4px;
-  font: 400 clamp(.84rem, 2.4vw, 1.25rem)/1.1 var(--extra-serif);
-  letter-spacing: 0;
-}
-
-.extra-archive-option-state {
-  font-size: .62rem;
 }
 
 .extra-archive-option-face img,
