@@ -560,7 +560,7 @@
   .character-pose-bar:not(:empty) {
     position: absolute;
     z-index: 2;
-    inset-block-start: clamp(14px, 3svh, 26px);
+    inset-block-end: clamp(6px, 1.2svh, 12px);
     inset-inline-end: clamp(3px, 1vw, 9px);
   }
 
