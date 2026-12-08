@@ -77,11 +77,11 @@
 .extra-archive-content {
   width: min(90%, 1150px);
   margin: auto;
-  padding-block: clamp(29px, 4.7vw, 62px) clamp(36px, 6vw, 80px);
+  padding-block: clamp(16px, 2.1vw, 28px) clamp(12px, 2vw, 24px);
 }
 
 .extra-archive-title {
-  margin-bottom: clamp(22px, 3vw, 37px);
+  margin-bottom: clamp(15px, 2.2vw, 27px);
   text-align: center;
 }
 
@@ -105,8 +105,8 @@
 }
 
 #extraGate .extra-archive-title h1 {
-  margin: .15em 0 .26em;
-  font: 400 clamp(2.2rem, 6.6vw, 5.65rem)/1 var(--extra-serif);
+  margin: 0 0 .18em;
+  font: 400 clamp(2.2rem, 5.8vw, 5rem)/1 var(--extra-serif);
   letter-spacing: .035em;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .extra-archive-title p {
-  margin: 12px 0 0;
+  margin: 9px 0 0;
   color: var(--extra-muted);
   font: 400 clamp(.81rem, 1.55vw, 1.05rem)/1.5 var(--extra-serif);
   letter-spacing: .14em;
@@ -207,23 +207,32 @@
 
 .extra-ocean-enter {
   position: absolute;
-  z-index: 3;
+  z-index: 1;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--extra-accent);
+  touch-action: manipulation;
+}
+
+.extra-ocean-enter span {
+  position: absolute;
   inset-inline-end: clamp(11px, 2vw, 21px);
   inset-block-end: 10px;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 4px;
-  border: 0;
   border-bottom: 1px solid var(--extra-frame);
-  background: transparent;
-  color: var(--extra-accent);
   font: 400 clamp(.95rem, 2.1vw, 1.18rem)/1.2 var(--extra-serif);
   letter-spacing: .07em;
   text-shadow: 0 1px 6px #030c12;
+  pointer-events: none;
 }
 
-.extra-ocean-enter:is(:hover,:focus-visible) { border-color: currentColor; color: #fff; }
+.extra-ocean-enter:is(:hover,:focus-visible) span { border-color: currentColor; color: #fff; }
+#extraGate .extra-ocean-enter:focus-visible { outline-offset: -5px; }
 .extra-ocean-enter:disabled { opacity: .55; }
 
 #extraReturn:hover { background: var(--extra-return-hover); }
@@ -363,8 +372,7 @@
 }
 
 .extra-ocean-summary {
-  max-width: 49rem;
-  margin: clamp(15px, 3vw, 26px) 0 0;
+  margin: clamp(12px, 2vw, 20px) 0 0;
   padding-inline-start: 13px;
   border-inline-start: 1px solid var(--extra-frame);
   color: var(--extra-ink);
@@ -416,7 +424,16 @@
     color: #07181b;
   }
 
+  #extraGate #extraOceanPreview { inset: 9px 9px auto auto; }
+  #extraOceanPreview span { position: static; }
+
   #extraGate .extra-portal-preview:focus-visible { outline-offset: -2px; }
+}
+
+@media (min-width: 701px) {
+  .extra-portal {
+    min-height: clamp(310px, min(42vw, calc(100svh - clamp(350px, 280px + 10vw, 425px))), 530px);
+  }
 }
 
 @media (max-width: 700px) {
