@@ -462,3 +462,22 @@
   width: 100%;
   height: auto;
 }
+
+/* Keep the lightweight CSS dive as a fallback until the video has started. */
+#oceanDiveVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  opacity: 0;
+  pointer-events: none;
+}
+#diveFX[data-video] #oceanDiveVideo { opacity: 1; }
+#diveFX[data-video] :is(.water,.surface,i) { visibility: hidden; }
+#diveFX[data-video] .diveLabel {
+  z-index: 1;
+  color: #e4f8ff;
+  text-shadow: 0 2px 12px #02131d, 0 0 20px #02131d;
+}
