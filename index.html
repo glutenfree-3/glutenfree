@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/site-layout.css?v=header-audio">
 <link rel="stylesheet" href="css/character-wheel.css?v=gallery-total">
 <link rel="stylesheet" href="css/world.css?v=three-columns">
-<link rel="stylesheet" href="css/media-arcade.css?v=section-headings">
+<link rel="stylesheet" href="css/media-arcade.css?v=gallery-thumb-reel">
 <link rel="stylesheet" href="css/movie-inventory.css?v=extras-visible">
 <link rel="stylesheet" href="css/audio-archive.css?v=ghost-2p-white-lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
@@ -180,6 +180,7 @@
       <div class="character-gallery-illustration" id="characterGalleryIllustration" hidden>
         <img alt="" draggable="false">
       </div>
+      <div class="gallery-channels" id="galleryChannels" role="group" aria-label="イラストを選択" hidden></div>
     </section>
     <div class="character-wheel" id="characterWheel" role="group" aria-label="キャラクター選択。ドラッグ、スワイプ、または左右キーで切り替え">
       <div class="character-stage" aria-hidden="true"></div>
@@ -190,7 +191,7 @@
       <h3 id="jokerCharacterCommentName"></h3>
       <div class="jack-comment-copy" role="region" aria-label="コメント本文" tabindex="0"></div>
     </article>
-    <section class="media-arcade gallery-arcade" id="galleryArcade" role="tabpanel" aria-labelledby="characterGalleryTab" tabindex="0" hidden>
+    <section class="media-arcade gallery-arcade" id="galleryArcade" role="tabpanel" aria-labelledby="characterGalleryTab" aria-owns="galleryChannels" tabindex="0" hidden>
       <header class="gallery-collection">
         <h3 lang="en">GALLERY</h3>
         <label>キャラクター<select id="galleryCharacter"></select></label>
@@ -214,7 +215,6 @@
           <span aria-hidden="true">▶</span>
         </button>
       </div>
-      <div class="gallery-channels" id="galleryChannels" role="group" aria-label="イラストを選択"></div>
     </section>
   </div>
 </section>
@@ -562,7 +562,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=track-signal"></script>
+<script src="js/part-01.js?v=gallery-thumb-reel"></script>
 <script src="js/ocean-archive.js?v=bgm-balance"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
