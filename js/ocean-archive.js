@@ -18,6 +18,7 @@
   const seek=$('seaSeek'), elapsed=$('seaElapsed'), duration=$('seaDuration');
   const tracklist=$('seaTrackList'), lyricsCopy=$('seaLyricsCopy');
   const tracks=[
+    {title:'青のまどろみ', src:'music/ocean-archive/ao-no-madoromi.m4a', emptyLyrics:'No lyric'},
     {title:'くらげの灯', src:'music/track-06.mp3', lyrics:`水面を叩いた　雨の音
 遠い季節を　連れてくる
 
@@ -57,7 +58,6 @@
 名前も知らぬ　光の子
 
 夜のしじまに`},
-    {title:'青のまどろみ', src:'music/ocean-archive/ao-no-madoromi.m4a', emptyLyrics:'No lyric', opening:true},
     {title:'光の迷い子', src:'music/ocean-archive/hikari-no-mayoigo.m4a', lyrics:`ある夜　海に落ちてきた
 名前も知らない　光の子
 どこから来たのと　尋ねても
@@ -82,7 +82,7 @@
 最後の音は　泡になり
 深い海の　夢のなか`}
   ];
-  const openingTrack=Math.max(0,tracks.findIndex(track=>track.opening));
+  const openingTrack=0;
   const archiveSources={ocean:tracks[openingTrack].src,flower:'music/flower-archive/fiorene.m4a'};
   const buttons=tracks.map(({title},index)=>{
     const button=document.createElement('button');
@@ -294,11 +294,7 @@
   audio.addEventListener('playing',()=>setStatus());
   audio.addEventListener('ended',()=>{
     if(ocean.hidden||!audio.ended)return;
-    const next=Math.floor(Math.random()*tracks.length);
-    if(next===trackIndex){
-      audio.currentTime=0;
-      startSea();
-    }else selectTrack(next,true);
+    selectTrack((trackIndex+1)%tracks.length,true);
   });
   audio.addEventListener('error',()=>{
     if(!ocean.hidden)setStatus('音源を読み込めませんでした。');
