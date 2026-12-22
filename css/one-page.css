@@ -133,11 +133,9 @@ main {
   position: absolute;
   z-index: 1;
   inset: 0;
-  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding-block: clamp(72px, 11svh, 110px) 58px;
-  object-fit: contain;
+  object-fit: cover;
   background: #080d0b;
   opacity: 0;
   transition: opacity .45s ease;
@@ -146,20 +144,13 @@ main {
 
 #home.has-hero-video .hero-video { opacity: 1; }
 #home.has-hero-video .left { background: none; }
+#home.has-hero-video .hero-wordmark,
+#home.has-hero-video .visualcode,
+#home.has-hero-video .note { visibility: hidden; }
 
-#home.has-hero-video .hero-wordmark {
-  inset-block: clamp(16px, 2.5svh, 28px) auto;
-  translate: none;
-  font-size: clamp(30px, 4vw, 58px);
+#home.has-hero-video .ui {
+  min-height: calc(100dvh - var(--header-height));
 }
-
-#home.has-hero-video .hero-wordmark .brand-subtitle {
-  margin-block-start: 5px;
-  font-size: clamp(.69rem, 1.2vw, .9rem);
-}
-
-#home.has-portrait-hero-video .hero-video { padding-block-start: 0; }
-#home.has-hero-video.has-portrait-hero-video .hero-wordmark { visibility: hidden; }
 
 .hero-video-controls {
   position: absolute;
