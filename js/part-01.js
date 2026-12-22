@@ -568,11 +568,13 @@ function setupHomeVideo(){
   const playButton=document.getElementById('homeVideoPlay');
   const soundButton=document.getElementById('homeVideoSound');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const portraitViewport=matchMedia('(max-width: 700px) and (orientation: portrait)');
   const extraScreens=['extraGate','extraWorld','extraBoot'].map(id=>document.getElementById(id));
   let visible=false;
   let wantVideo=!motion.matches;
   let pausedByUser=false;
   let resumeBgm=false;
+  let portraitFailed=false;
 
   function extraIsOpen(){
     return extraScreens.some(screen=>!screen.hidden);
@@ -604,9 +606,20 @@ function setupHomeVideo(){
       muteVideo();
       return;
     }
-    if(!video.hasAttribute('src'))video.src=video.dataset.src;
+    const portrait=portraitViewport.matches&&!portraitFailed;
+    const source=portrait?video.dataset.portraitSrc:video.dataset.src;
+    if(video.getAttribute('src')!==source){
+      const time=video.ended?0:video.currentTime;
+      video.src=source;
+      video.currentTime=time;
+      home.classList.toggle('has-portrait-hero-video',portrait);
+    }
     if(video.paused)video.play().catch(error=>{
-      if(error.name!=='AbortError')showSlides();
+      if(error.name==='AbortError'||video.getAttribute('src')!==source)return;
+      if(error.name==='NotAllowedError'&&!video.muted){
+        muteVideo();
+        syncVideo();
+      }else showSlides();
     });
   }
 
@@ -623,6 +636,11 @@ function setupHomeVideo(){
   });
   video.addEventListener('ended',showSlides);
   video.addEventListener('error',()=>{
+    if(video.getAttribute('src')===video.dataset.portraitSrc){
+      portraitFailed=true;
+      syncVideo();
+      return;
+    }
     showSlides();
     controls.hidden=true;
   });
@@ -656,6 +674,7 @@ function setupHomeVideo(){
     showSlides();
     showVisual(visualIndex+step);
   });
+  portraitViewport.addEventListener('change',syncVideo);
   motion.addEventListener('change',()=>{if(motion.matches)showSlides();});
   document.addEventListener('visibilitychange',syncVideo);
   document.addEventListener('toggle',event=>{
