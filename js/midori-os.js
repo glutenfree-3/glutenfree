@@ -518,11 +518,11 @@
     const summary=node('summary','','みんなの回答を読む');
     const quotes=node('div','mos-radio-quotes');
     answers.append(summary,quotes);
-    function updateAnswers(entries){
-      answers.hidden=!entries?.length;
+    function updateAnswers({answers:entries=[],notes=[]}){
+      answers.hidden=!entries.length&&!notes.length;
       answers.open=false;
       quotes.replaceChildren();
-      for(const [speaker,text] of entries||[]){
+      for(const [speaker,text] of entries){
         const character=characters.find(character=>character.name===speaker);
         const card=node('div','mos-radio-quote');
         if(character?.color)card.style.setProperty('--mos-speaker',character.color);
@@ -530,6 +530,11 @@
         quote.append(node('p','',text));
         card.append(node('h4','',character?.displayName||speaker),quote);
         quotes.append(card);
+      }
+      if(notes.length){
+        const note=node('section','mos-radio-quote mos-radio-notes');
+        note.append(node('h4','','余談'),...notes.map(text=>node('p','',text)));
+        quotes.append(note);
       }
     }
 
@@ -544,7 +549,7 @@
         button.setAttribute('aria-current','true');
         selected=episode;
         title.textContent=episode.title;
-        updateAnswers(episode.answers);
+        updateAnswers(episode);
         meta.textContent='EP '+pad(episode.number)+' / '+pad(data.radio.episodes.length);
         audio.hidden=!episode.src;
         status.textContent=episode.src?'':'音源公開待ち';
