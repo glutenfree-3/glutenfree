@@ -37,6 +37,7 @@
             <p id="bbSelectStatus" role="status">キャラクターを選ぶとスタート</p>
             <div class="bb-title-meta">
               <button type="button" data-bb-action="how">HOW TO PLAY</button>
+              <button type="button" data-bb-action="watch">プレイを見る</button>
               <p class="bb-record">HIGH SCORE <strong>000000</strong></p>
             </div>
           </div>
@@ -50,6 +51,14 @@
         <p>具材がラインに重なった瞬間に、同じ方向のキーを押すか、画面下のボタンをタップ。</p>
         <p>同時に落ちてくる具材は同時押し。失敗しても最後まで遊べます。</p>
         <div class="bb-menu"><button type="button" class="bb-primary" data-bb-action="title">← CHARACTER SELECT</button></div>
+      </section>
+      <section class="bb-screen bb-watch" data-bb-screen="watch" hidden>
+        <div class="bb-watch-heading">
+          <h2>お手本プレイ</h2>
+          <button type="button" data-bb-action="backFromWatch">← キャラクター選択</button>
+        </div>
+        <video controls playsinline preload="none" aria-label="Burger Beatのお手本プレイ。ノーツ音は実録のスレイベル"></video>
+        <p class="bb-watch-status" role="status"></p>
       </section>
       <section class="bb-screen bb-game" data-bb-screen="game" hidden>
         <div class="bb-scoreboard">
@@ -98,6 +107,7 @@
     </div>`;
   document.body.append(dialog);
   const $=selector=>dialog.querySelector(selector);
+  const demoVideo=$('.bb-watch video');
   const compactMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const controls=[...dialog.querySelectorAll('[data-lane]')];
   const trackVolume=document.getElementById('archiveVolume');
@@ -247,6 +257,11 @@
     hideCurtain();
     effectAudio?.pause();
     effectAudio=null;
+    if(demoVideo.hasAttribute('src')){
+      demoVideo.pause();
+      demoVideo.removeAttribute('src');
+      demoVideo.load();
+    }
   }
   function title(){
     resetPlayback();
@@ -265,6 +280,24 @@
     $('.bb-record strong').textContent=point(getRecords().score||0);
     $('.bb-character').focus();
   }
+  function watch(){
+    resetPlayback();
+    mode='watch';
+    screen('watch');
+    const status=$('.bb-watch-status');
+    status.textContent='';
+    demoVideo.src='video/burger-beat/demo-sleigh.mp4';
+    $('[data-bb-action="backFromWatch"]').focus();
+    demoVideo.play().catch(error=>{
+      if(mode==='watch'&&error.name==='NotAllowedError'){
+        status.textContent='再生ボタンを押して、もう一度お試しください。';
+      }
+    });
+  }
+  function backFromWatch(){
+    title();
+    $('[data-bb-action="watch"]').focus();
+  }
   function isInArchive(control){
     return Boolean(control?.closest('#music')||activeSection==='music');
   }
@@ -279,6 +312,7 @@
     const {signal}=session;
     document.addEventListener('keydown',handleKey,{capture:true,signal});
     document.addEventListener('visibilitychange',()=>{
+      if(document.hidden&&mode==='watch')demoVideo.pause();
       if(document.hidden&&['playing','countdown','loading','finish'].includes(mode))pause();
     },{signal});
     window.addEventListener('hashchange',()=>{if(location.hash!=='#music')exit(false);},{signal});
@@ -644,9 +678,17 @@
     const action=event.target.closest('[data-bb-action]')?.dataset.bbAction;
     if(!action)return;
     if(action==='how'){mode='how';screen('how');$('.bb-how .bb-primary').focus();}
-    else ({title,start,pause,resume,exit:()=>exit()})[action]?.();
+    else ({title,watch,backFromWatch,start,pause,resume,exit:()=>exit()})[action]?.();
   });
-  dialog.addEventListener('cancel',event=>{event.preventDefault();exit();});
+  dialog.addEventListener('cancel',event=>{
+    event.preventDefault();
+    if(mode==='watch')backFromWatch();
+    else exit();
+  });
+  demoVideo.addEventListener('playing',()=>{$('.bb-watch-status').textContent='';});
+  demoVideo.addEventListener('error',()=>{
+    if(mode==='watch')$('.bb-watch-status').textContent='動画を読み込めませんでした。';
+  });
   dialog.addEventListener('close',()=>{if(saved&&!dialog.open)exit();});
   const syncVolume=()=>{
     if(output)output.gain.value=musicGain();

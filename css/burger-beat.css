@@ -69,6 +69,12 @@ body.bb-open { overflow: hidden; }
 #bbSelectStatus { margin: .45em 0 .7em; font: 650 clamp(.67rem, 2.4vw, .92rem)/1.3 system-ui,sans-serif; }
 .bb-title-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 #burgerBeat .bb-title-meta button { font-size: clamp(.61rem, 2vw, .8rem); }
+.bb-watch { display: grid; gap: var(--bb-gutter); }
+.bb-watch-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.bb-watch-heading h2 { color: var(--bb-lime); font: 700 clamp(1rem, 3vw, 1.5rem)/1.3 system-ui, sans-serif; }
+.bb-watch video { display: block; width: 100%; max-height: 70dvh; background: #0e100b; }
+.bb-watch-status { margin: 0; }
+.bb-watch-status:empty { display: none; }
 .bb-roster {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
