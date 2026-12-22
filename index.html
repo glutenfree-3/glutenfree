@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="css/audio-archive.css?v=ghost-2p-white-lyrics">
 <link rel="stylesheet" href="css/secret-select.css?v=runner-scale">
 <link rel="stylesheet" href="css/midori-os.css?v=top-ai-credit">
-<link rel="stylesheet" href="css/one-page.css?v=home-cover-swipes">
+<link rel="stylesheet" href="css/one-page.css?v=ghost-home-video">
 <link rel="stylesheet" href="css/joker-jack.css?v=mobile-action-pose">
 <link rel="stylesheet" href="css/ocean-archive.css?v=ocean-gallery">
 <link rel="stylesheet" href="css/extra-archive.css?v=extra-short-labels">
@@ -81,7 +81,9 @@
 </header>
 <main>
 <section id="home" class="is-home" aria-label="HOME" tabindex="-1">
-<div class="stage" id="stage"></div>
+<div class="stage" id="stage">
+  <video id="homeVideo" class="hero-video" data-src="video/home/ghost-protocol.mp4" muted playsinline preload="none" aria-label="GHOST PROTOCOLのミュージックビデオ"></video>
+</div>
 <div class="scan"></div>
 <div class="ui">
   <section class="left">
@@ -97,6 +99,10 @@
 <div class="hero-wordmark" aria-hidden="true">
   gluten<span>free_</span>
   <p class="brand-subtitle" lang="en">\\\AI art / lore / media</p>
+</div>
+<div id="homeVideoControls" class="hero-video-controls" hidden>
+  <button id="homeVideoPlay" type="button" lang="en">PLAY VIDEO</button>
+  <button id="homeVideoSound" type="button" aria-pressed="false" lang="en" hidden>VIDEO SOUND</button>
 </div>
 <a class="hero-scroll" href="#characters" aria-label="キャラクターセクションへ" lang="en">SCROLL <span aria-hidden="true">↓</span></a>
 </section>
@@ -710,7 +716,7 @@
 <script src="js/movie-inventory.js?v=joker-food-ranking"></script>
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
-<script src="js/part-01.js?v=joker-pose-restore"></script>
+<script src="js/part-01.js?v=ghost-home-video"></script>
 <script src="js/ocean-archive.js?v=ocean-sequential-playback"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
