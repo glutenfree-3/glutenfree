@@ -612,7 +612,6 @@ function setupHomeVideo(){
       const time=video.ended?0:video.currentTime;
       video.src=source;
       video.currentTime=time;
-      home.classList.toggle('has-portrait-hero-video',portrait);
     }
     if(video.paused)video.play().catch(error=>{
       if(error.name==='AbortError'||video.getAttribute('src')!==source)return;
