@@ -219,3 +219,4 @@ body:has(#midoriOs:modal) { overflow: hidden; }
 #midoriOs .mos-radio-quote { min-width: 0; padding: 8px 10px; background: #0b1513; border-inline-start: 2px solid var(--mos-speaker,var(--mos-neon)); }
 #midoriOs .mos-radio-quote h4 { margin: 0 0 3px; color: var(--mos-speaker,#b1e575); font-size: .85rem; }
 #midoriOs .mos-radio-quote blockquote { margin: 0; overflow-wrap: anywhere; }
+#midoriOs .mos-radio-notes p + p { margin-block-start: .65em; }
