@@ -158,6 +158,9 @@ main {
   font-size: clamp(.69rem, 1.2vw, .9rem);
 }
 
+#home.has-portrait-hero-video .hero-video { padding-block-start: 0; }
+#home.has-hero-video.has-portrait-hero-video .hero-wordmark { visibility: hidden; }
+
 .hero-video-controls {
   position: absolute;
   z-index: 4;
