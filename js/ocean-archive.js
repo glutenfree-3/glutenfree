@@ -85,7 +85,11 @@
 深い海の　夢のなか`}
   ];
   const openingTrack=0;
-  const archiveSources={ocean:tracks[openingTrack].src,flower:'music/flower-archive/fiorene.m4a'};
+  const archiveSources={
+    ocean:{src:tracks[openingTrack].src, start:openingCueOffset},
+    '108':{src:'music/108/slot-108.mp3', start:0},
+    flower:{src:'music/flower-archive/fiorene.m4a', start:.18}
+  };
   const buttons=tracks.map(({title},index)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -394,10 +398,9 @@
   }
 
   function startArchiveBgm(name,quiet=false) {
-    const source=archiveSources[name];
-    // The 108 directory has its own player. Pause the preview until another selection.
-    if(!source){archiveAudio.pause();return;}
-    const changed=archiveAudio.getAttribute('src')!==source;
+    const track=archiveSources[name];
+    if(!track){stopArchiveBgm();return;}
+    const changed=archiveAudio.getAttribute('src')!==track.src;
     const revealing=archiveBgmQuiet&&!quiet;
     archiveBgmQuiet=quiet;
     try {
@@ -412,9 +415,9 @@
     } catch {}
     if(changed){
       archiveAudio.pause();
-      archiveAudio.src=source;
+      archiveAudio.src=track.src;
     }
-    if(changed||revealing)archiveAudio.currentTime=name==='ocean'?openingCueOffset:.18;
+    if(changed||revealing)archiveAudio.currentTime=track.start;
     syncArchiveBgmLevel();
     if(archiveAudio.paused)archiveAudio.play().catch(()=>{});
   }
