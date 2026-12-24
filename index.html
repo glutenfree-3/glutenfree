@@ -34,6 +34,39 @@
 <link rel="stylesheet" href="css/extra-archive.css?v=extra-short-labels">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=watch-demo">
+<style>
+  .archive-hop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-inline: 12px;
+    min-height: 44px;
+    text-decoration: none;
+    color: #f4f8ef;
+    background: #090e0be8;
+    font: 700 .71rem/1 Oxanium, system-ui, sans-serif;
+    letter-spacing: .12em;
+  }
+  .archive-hop b { font: 1000 1.36rem/1 Arial, sans-serif; letter-spacing: -.08em; }
+  .archive-hop b span { color: #ff5549; }
+  .archive-hop svg { width: 14px; height: 14px; color: var(--jack-accent, #c8ff46); }
+  .archive-hop .hop-lock { width: 12px; height: 14px; color: #cfdbc8; }
+  .archive-hop:is(:hover,:focus-visible) { color: var(--jack-accent, #c8ff46); }
+  .archive-hop:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  #home > .archive-hop {
+    position: absolute;
+    z-index: 4;
+    top: clamp(12px, 2.5vh, 26px);
+    left: clamp(14px, 3vw, 48px);
+    border-bottom: 1px solid var(--jack-accent, #c8ff46);
+  }
+  #footer > .archive-hop { margin-inline-end: auto; padding-inline-start: 0; background: none; }
+  [data-site-mode="joker"] #home > .archive-hop { display: none; }
+  @media (max-width: 430px) {
+    [data-site-mode="joker"] .archive-hop .hop-label { display: none; }
+  }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -104,6 +137,11 @@
   <button id="homeVideoPlay" type="button" lang="en">PLAY VIDEO</button>
   <button id="homeVideoSound" type="button" aria-pressed="false" lang="en" hidden>VIDEO SOUND</button>
 </div>
+<a class="archive-hop" href="https://mens-archive-108.glutenfreeee-12345.chatgpt.site/" rel="noreferrer" aria-label="108. キャラクター図鑑へ（本人限定）" title="108. キャラクター図鑑（本人限定）">
+  <b aria-hidden="true">108<span>.</span></b>
+  <svg class="hop-lock" viewBox="0 0 16 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="8" width="12" height="9" rx="1"/><path d="M4.5 8V5a3.5 3.5 0 1 1 7 0v3M8 11v3"/></svg>
+  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3M3 3h14v14"/></svg>
+</a>
 <a class="hero-scroll" href="#characters" aria-label="キャラクターセクションへ" lang="en">SCROLL <span aria-hidden="true">↓</span></a>
 </section>
 <div class="pagepanel" id="pagePanel">
@@ -456,6 +494,11 @@
 </div>
 </main>
 <footer class="midori-os-entry" id="footer">
+  <a class="archive-hop" href="https://mens-archive-108.glutenfreeee-12345.chatgpt.site/" rel="noreferrer" aria-label="108. キャラクター図鑑へ（本人限定）" title="108. キャラクター図鑑（本人限定）">
+    <b aria-hidden="true">108<span>.</span></b><span class="hop-label" lang="en">ARCHIVE</span>
+    <svg class="hop-lock" viewBox="0 0 16 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="8" width="12" height="9" rx="1"/><path d="M4.5 8V5a3.5 3.5 0 1 1 7 0v3M8 11v3"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3M3 3h14v14"/></svg>
+  </a>
   <button id="midoriTerminal" type="button" aria-label="ターミナル" aria-haspopup="dialog"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 1h22v14H1zM5 5l3 3-3 3m6 0h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
 </footer>
 <dialog id="midoriOs" aria-label="ターミナル"></dialog>
