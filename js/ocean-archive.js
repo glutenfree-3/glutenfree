@@ -2,9 +2,11 @@
   const $=id=>document.getElementById(id);
   const logo=document.querySelector('.logo');
   const gate=$('extraGate'), ocean=$('extraWorld'), boot=$('extraBoot'), fx=$('diveFX');
-  const oceanPortal=$('extraOceanPortal'), oceanSummary=$('extraOceanSummary');
-  const flowerPortal=$('extraFlowerPortal'), flowerSummary=$('extraFlowerSummary');
   const archiveOptions=[...gate.querySelectorAll('button[data-archive-option]')];
+  const archives=archiveOptions.map(button=>{
+    const id=button.getAttribute('aria-controls');
+    return {button, portal:$(id), summary:$(id.replace(/Portal$/, 'Summary'))};
+  });
   const archiveAudio=new Audio();
   archiveAudio.loop=true;
   archiveAudio.preload='auto';
@@ -367,14 +369,11 @@
   selectTrack(openingTrack);
 
   function showExtraArchive(name) {
-    const flower=name==='flower';
     gate.dataset.archive=name;
-    oceanPortal.hidden=flower;
-    flowerPortal.hidden=!flower;
-    oceanSummary.hidden=flower;
-    flowerSummary.hidden=!flower;
-    archiveOptions.forEach(button=>{
-      button.setAttribute('aria-pressed',String(button.dataset.archiveOption===name));
+    archives.forEach(({button,portal,summary})=>{
+      const selected=button.dataset.archiveOption===name;
+      portal.hidden=summary.hidden=!selected;
+      button.setAttribute('aria-pressed',String(selected));
     });
   }
 
@@ -396,6 +395,8 @@
 
   function startArchiveBgm(name,quiet=false) {
     const source=archiveSources[name];
+    // The 108 directory has its own player. Pause the preview until another selection.
+    if(!source){archiveAudio.pause();return;}
     const changed=archiveAudio.getAttribute('src')!==source;
     const revealing=archiveBgmQuiet&&!quiet;
     archiveBgmQuiet=quiet;

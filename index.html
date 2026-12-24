@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/one-page.css?v=ghost-home-full-bleed">
 <link rel="stylesheet" href="css/joker-jack.css?v=mobile-action-pose">
 <link rel="stylesheet" href="css/ocean-archive.css?v=ocean-gallery">
-<link rel="stylesheet" href="css/extra-archive.css?v=extra-short-labels">
+<link rel="stylesheet" href="css/extra-archive.css?v=archive108">
 <link rel="stylesheet" href="css/ocean-silver-player.css?v=ocean-timeline">
 <link rel="stylesheet" href="css/burger-beat.css?v=watch-demo">
 </head>
@@ -462,6 +462,16 @@
 <div id="pageSweep" aria-hidden="true" hidden></div>
 <section id="extraBoot" hidden aria-live="polite"><div id="bootText"></div></section>
 <section id="extraGate" aria-labelledby="extraArchiveHeading" hidden>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="extra108Mark" viewBox="0 0 375 184" overflow="visible">
+ <g fill="currentColor" fill-rule="evenodd">
+ <path d="M0 27 Q28 20 42 3 H80 V181 H28 V61 L0 70Z"/>
+ <path d="M151 0C111 0 87 22 87 66V118C87 162 111 184 151 184S215 162 215 118V66C215 22 191 0 151 0ZM151 39Q164 39 164 58V126Q164 145 151 145Q138 145 138 126V58Q138 39 151 39Z"/>
+ <path d="M283 0C246 0 222 19 222 50Q222 77 246 87Q218 99 218 131C218 164 243 184 283 184C322 184 347 164 347 131Q347 99 319 87Q343 77 343 50C343 19 319 0 283 0ZM283 34C301 34 301 73 283 73S265 34 283 34ZM283 105C303 105 303 149 283 149S263 105 283 105Z"/>
+ </g>
+ <circle cx="366" cy="162" r="19" fill="#f33426"/>
+</symbol>
+  </defs></svg>
   <header class="extra-archive-bar">
     <div class="extra-archive-bar-inner">
       <span class="extra-archive-mark" lang="en">gluten<span>free_</span></span>
@@ -485,18 +495,32 @@
       <span class="extra-portal-credit" lang="en">EXTRA 01 ／ AI ART</span>
       <button class="extra-ocean-enter" id="enterSea" type="button" aria-label="Click to access Ocean Archive" lang="en"><span>Click to access</span></button>
     </article>
+    <article class="extra-portal extra-portal-108" id="extra108Portal" aria-labelledby="extra108Title" hidden>
+      <div class="extra-108-portraits" aria-hidden="true">
+        <img src="images/underground/108-lucien.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+        <img src="images/underground/108-ticka.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+        <img src="images/underground/108-null.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+      </div>
+      <div class="extra-portal-frame" aria-hidden="true"></div>
+      <div class="extra-portal-info">
+        <span class="extra-archive-label" lang="en">EXTRA 02 / UNLOCKED</span>
+        <h2 id="extra108Title" aria-label="108. キャラクター図鑑"><svg viewBox="0 0 387 184" aria-hidden="true"><use href="#extra108Mark" width="375" height="184"/></svg></h2>
+        <p>キャラクター図鑑</p>
+      </div>
+      <a class="extra-108-enter" href="https://archive-108.glutenfreeee-12345.chatgpt.site/" rel="noreferrer" aria-label="108. キャラクター図鑑を開く"><span>図鑑を開く</span></a>
+    </article>
     <article class="extra-portal extra-portal-flower" id="extraFlowerPortal" aria-labelledby="extraFlowerTitle" hidden>
       <img class="extra-portal-art" src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
       <div class="extra-portal-frame" aria-hidden="true"></div>
       <div class="extra-portal-info">
-        <span class="extra-archive-label" lang="en">EXTRA 02 / LOCKED</span>
-        <h2 id="extraFlowerTitle" lang="en">Flower <br>Archve</h2>
+        <span class="extra-archive-label" lang="en">EXTRA 03 / LOCKED</span>
+        <h2 id="extraFlowerTitle" lang="en">FLOWER<br>ARCHIVE</h2>
         <span class="extra-portal-locked-tag" lang="en">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-11 0h12v10H6zm6 4v3"/></svg>
           LOCKED
         </span>
       </div>
-      <span class="extra-portal-credit" lang="en">EXTRA 02 ／ AI ART</span>
+      <span class="extra-portal-credit" lang="en">EXTRA 03 ／ AI ART</span>
     </article>
     <ul class="extra-archives-locked" aria-label="アーカイブを選ぶ" lang="en">
       <li class="extra-archive-option">
@@ -508,16 +532,19 @@
         </button>
       </li>
       <li class="extra-archive-option">
-        <button type="button" data-archive-option="flower" aria-label="EXTRA 02 Flower Archive" aria-controls="extraFlowerPortal" aria-pressed="false">
-          <span class="extra-archive-option-face" data-archive-option="flower">
-            <img src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
+        <button type="button" data-archive-option="108" aria-label="EXTRA 02 108. キャラクター図鑑" aria-controls="extra108Portal" aria-pressed="false">
+          <span class="extra-archive-option-face" data-archive-option="108">
+            <svg viewBox="0 0 387 184" aria-hidden="true"><use href="#extra108Mark" width="375" height="184"/></svg>
             <span>EXTRA 02</span>
           </span>
         </button>
       </li>
       <li class="extra-archive-option">
-        <button class="extra-archive-unavailable" type="button" disabled>
-          <span>EXTRA 03</span><span class="extra-archive-unknown">？</span><span>LOCKED</span>
+        <button type="button" data-archive-option="flower" aria-label="EXTRA 03 Flower Archive" aria-controls="extraFlowerPortal" aria-pressed="false">
+          <span class="extra-archive-option-face" data-archive-option="flower">
+            <img src="images/underground/extra-02-cover.webp" alt="" width="1216" height="832" loading="lazy" decoding="async">
+            <span>EXTRA 03</span>
+          </span>
         </button>
       </li>
     </ul>
@@ -525,6 +552,10 @@
     <section class="extra-archive-summary" id="extraOceanSummary" aria-labelledby="extraOceanSummaryHeading">
       <h2 id="extraOceanSummaryHeading">あらすじ</h2>
       <p>人間にとって、海はまだ知らないことだらけです。陽の光も届かない深い海の底で、ゼーシュは独り静かに佇んでいました。空から降る月のかけらと、かすかに揺らめくくらげの灯。小さな光に導かれ、いくつもの物語が巡り合います。</p>
+    </section>
+    <section class="extra-archive-summary" id="extra108Summary" aria-labelledby="extra108SummaryHeading" hidden>
+      <h2 id="extra108SummaryHeading">煩悩の数だけ、出会いがある。</h2>
+      <p>気になる顔をひとつ、選んでみてください。人物相関図の線をたどると、ふたりがどんな仲なのか、お互いの口から聞けます。</p>
     </section>
     <section class="extra-archive-summary" id="extraFlowerSummary" aria-labelledby="extraFlowerSummaryHeading" hidden>
       <h2 id="extraFlowerSummaryHeading">あらすじ</h2>
@@ -717,7 +748,7 @@
 <script src="js/joker-jack-data.js?v=joker-finale-tail"></script>
 <script src="js/hero-swipe.js?v=1"></script>
 <script src="js/part-01.js?v=ghost-home-full-bleed"></script>
-<script src="js/ocean-archive.js?v=ocean-sequential-playback"></script>
+<script src="js/ocean-archive.js?v=archive108"></script>
 <dialog id="gfViewer" aria-label="イラスト全画面鑑賞">
   <button id="gfCloseArt" type="button" autofocus>× CLOSE / ESC</button>
   <img alt="イラスト" draggable="false">

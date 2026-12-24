@@ -288,12 +288,6 @@
   stroke-linejoin: round;
 }
 
-.extra-archive-unknown {
-  color: #7396a0;
-  font-size: .94rem;
-  text-align: center;
-}
-
 .extra-archive-option button {
   position: relative;
   display: block;
@@ -308,16 +302,6 @@
 
 .extra-archive-option button[aria-pressed="true"] {
   border-color: var(--extra-accent);
-}
-
-.extra-archive-option button.extra-archive-unavailable {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 6px;
-  border-color: #293d46;
-  background: #0b141a;
-  color: #aabcc4;
 }
 
 .extra-archive-option-face {
@@ -403,4 +387,123 @@
   .extra-portal-info { padding: 20px clamp(13px, 3.3vw, 24px) 44px; }
   .extra-portal-info h2 { font-size: clamp(1.7rem, 7.2vw, 2.65rem); }
   .extra-portal-info p { font-size: .85rem; }
+}
+
+/* 108. — the character directory in the second archive slot. */
+#extraGate[data-archive="108"] {
+  --extra-ink: #faf9f6;
+  --extra-accent: #ff7165;
+  --extra-glow: #301a1b;
+  --extra-page: #0e0c0d;
+  --extra-bar: #120f10;
+  --extra-line: #553336;
+  --extra-return: #23181a;
+  --extra-return-hover: #462425;
+  --extra-muted: #d3bbbb;
+  --extra-frame: #b94b44;
+  --extra-corners: #ff7165;
+  --extra-frame-inner: #f8dfdc59;
+  --extra-portal-bg: #101011;
+}
+
+.extra-archive-option-face[data-archive-option="108"] {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  justify-content: center;
+  gap: clamp(9px, 1.6vh, 16px);
+  color: #111110;
+  background: #faf9f6;
+  font-weight: 800;
+  text-shadow: none;
+}
+.extra-archive-option-face[data-archive-option="108"]::before {
+  inset: auto 0 0;
+  height: 5px;
+  background: #ed3024;
+}
+.extra-archive-option-face[data-archive-option="108"] svg {
+  display: block;
+  width: 82%;
+  height: auto;
+  max-height: 60%;
+  margin-inline: auto;
+}
+.extra-archive-option button[data-archive-option="108"][aria-pressed=true] {
+  outline: 2px solid #ff5146;
+  outline-offset: 1px;
+}
+.extra-portal-108 { overflow: hidden; align-items: center; }
+.extra-portal-108::before { content: none; }
+.extra-108-portraits {
+  position: absolute;
+  inset: 0 0 0 37%;
+  background: #f33426;
+  clip-path: polygon(11% 0,100% 0,100% 100%,0% 100%);
+}
+.extra-108-portraits img {
+  width: 41.5%;
+  height: 100%;
+  position: absolute;
+  inset: 0 auto 0 1%;
+  object-fit: cover;
+  object-position: 48% 50%;
+  clip-path: polygon(26.5% 0,100% 0,73.5% 100%,0 100%);
+}
+.extra-108-portraits img:nth-child(2) { left: 32.2%; object-position: 45% center; }
+.extra-108-portraits img:nth-child(3) { left: 63.4%; object-position: 51% center; clip-path: polygon(26.5% 0,100% 0,100% 100%,0 100%); }
+.extra-portal-108 .extra-portal-info {
+  position: relative;
+  width: 42%;
+  padding: 0 3% 0 5%;
+  text-shadow: none;
+}
+.extra-portal-108 h2 { margin: clamp(12px,2.3vw,23px) 0 12px; }
+.extra-portal-108 h2 svg { display: block; color: #faf9f6; width: 100%; height: auto; }
+.extra-portal-108 p {
+  font: 700 clamp(.88rem,1.6vw,1.25rem)/1.4 system-ui,sans-serif;
+  color: #faf9f6;
+  letter-spacing: .09em;
+  margin: 0;
+}
+.extra-108-enter {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.extra-108-enter span {
+  position: absolute;
+  bottom: 17px;
+  right: 17px;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 20px;
+  font: 700 1rem/1.4 system-ui,sans-serif;
+  background: #bf211a;
+  letter-spacing: .05em;
+}
+.extra-108-enter:is(:hover,:focus-visible) span { background: #ed3024; }
+.extra-108-enter:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+@media(max-width:700px) {
+  .extra-portal-108 { align-items: flex-end; }
+  .extra-108-portraits { inset: 0 0 51%; clip-path: none; border-bottom: 3px solid #f33426; }
+  .extra-108-portraits img:first-child { left: -6%; width: 46%; clip-path: polygon(0 0,100% 0,76% 100%,0 100%); }
+  .extra-108-portraits img:nth-child(2) { left: 30%; width: 44%; }
+  .extra-108-portraits img:nth-child(3) { left: 63.4%; }
+  .extra-portal-108 .extra-portal-info {
+    width: 100%;
+    height: 51%;
+    padding: 8px 16px 57px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .extra-portal-108 h2 { width: min(100%, 17svh, 164px); margin: 8px 0; }
+  .extra-portal-108 p { font-size: .88rem; }
+  .extra-portal-108 .extra-archive-label { font-size: .64rem; letter-spacing: .09em; }
+  .extra-108-enter span { bottom: 14px; right: 14px; left: 14px; text-align: center; font-size: .94rem; }
 }
