@@ -35,7 +35,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const backgroundElements = [];
 
   const twoDigits = value => String(value).padStart(2, '0');
-  const isLocked = item => item.locked || (!item.youtubeId && !item.videoParts);
+  const isLocked = item => item.locked || (!item.youtubeId && !item.videoParts && !item.comingSoon);
   const externalURL = item => 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.youtubeId);
   const portraitURL = item => roster.has(item.character)
     ? 'images/characters/' + item.character.toLowerCase() + '.png?v=standing-art'
@@ -59,7 +59,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   }
 
   function renderSlots() {
-    count.textContent = 'ITEMS ' + twoDigits(items.filter(item => !isLocked(item)).length) + ' / ' + twoDigits(items.length);
+    count.textContent = 'ITEMS ' + twoDigits(items.filter(item => !isLocked(item) && !item.comingSoon).length) + ' / ' + twoDigits(items.length);
     buttons = items.map((item, index) => {
       const button = document.createElement('button');
       button.className = 'movie-slot';
@@ -92,10 +92,10 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
         setCover(image, item, button);
       }
 
-      if (isLocked(item) || item.isNew) {
+      if (isLocked(item) || item.isNew || item.comingSoon) {
         const state = document.createElement('span');
         state.className = 'movie-slot-state';
-        state.textContent = isLocked(item) ? 'LOCKED' : 'NEW';
+        state.textContent = isLocked(item) ? 'LOCKED' : item.comingSoon ? '準備中' : 'NEW';
         info.append(state);
       }
       button.append(art, info);
@@ -172,9 +172,12 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     setOptional(field('movieDescription'), locked ? '' : item.description);
     updateCreatorNote(item);
     field('movieAccess').hidden = !locked;
-    previewPlay.hidden = locked;
-    use.disabled = locked;
-    source.hidden = locked || !!item.videoParts;
+    const pending = !!item.comingSoon;
+    previewPlay.hidden = locked || pending;
+    use.disabled = locked || pending;
+    use.hidden = pending;
+    field("moviePending").hidden = !pending;
+    source.hidden = locked || pending || !!item.videoParts;
     extras.hidden = locked;
     if (locked) extrasArtwork.replaceChildren();
     if (locked) {
@@ -184,7 +187,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       source.removeAttribute('href');
     } else {
       setCover(cover, item, preview);
-      if (item.videoParts) source.removeAttribute('href');
+      if (pending || item.videoParts) source.removeAttribute('href');
       else source.href = externalURL(item);
     }
     if (!locked) renderExtras();
@@ -377,7 +380,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
 
   function beginMovie(trigger) {
     const item = items[selectedIndex];
-    if (!item || isLocked(item) || playback) return;
+    if (!item || isLocked(item) || item.comingSoon || playback) return;
     if (takeover) {
       takeover.onPlay();
       return;
