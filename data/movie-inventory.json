@@ -32,6 +32,34 @@
     "sortOrder": 2
   },
   {
+    "id": "besties",
+    "title": "BESTIES™",
+    "character": "",
+    "accentColor": "#c2ff01",
+    "youtubeId": "",
+    "thumbnail": "images/besties.webp",
+    "icon": "▶",
+    "genre": "MV · 02:50 · 日本語字幕",
+    "description": "",
+    "creatorNote": "Xでよく見かける、交流回数で決まる仲良しランキング。\n「いつから『よく話す』＝『仲良し』だよ？」という皮肉を込めた一曲です。",
+    "locked": false,
+    "unlockCondition": null,
+    "isNew": true,
+    "sortOrder": 3,
+    "videoParts": [
+      "video/besties.part00",
+      "video/besties.part01",
+      "video/besties.part02",
+      "video/besties.part03",
+      "video/besties.part04",
+      "video/besties.part05",
+      "video/besties.part06",
+      "video/besties.part07",
+      "video/besties.part08"
+    ],
+    "videoBytes": 47224984
+  },
+  {
     "id": "7394158c-345f-4f96-8521-183205160cae",
     "title": "???",
     "character": "",
@@ -45,6 +73,6 @@
     "locked": true,
     "unlockCondition": null,
     "isNew": false,
-    "sortOrder": 3
+    "sortOrder": 4
   }
 ]

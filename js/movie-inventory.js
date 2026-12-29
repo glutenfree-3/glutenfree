@@ -35,7 +35,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
   const backgroundElements = [];
 
   const twoDigits = value => String(value).padStart(2, '0');
-  const isLocked = item => item.locked || !item.youtubeId;
+  const isLocked = item => item.locked || (!item.youtubeId && !item.videoParts);
   const externalURL = item => 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.youtubeId);
   const portraitURL = item => roster.has(item.character)
     ? 'images/characters/' + item.character.toLowerCase() + '.png?v=standing-art'
@@ -174,7 +174,7 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     field('movieAccess').hidden = !locked;
     previewPlay.hidden = locked;
     use.disabled = locked;
-    source.hidden = locked;
+    source.hidden = locked || !!item.videoParts;
     extras.hidden = locked;
     if (locked) extrasArtwork.replaceChildren();
     if (locked) {
@@ -184,7 +184,8 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       source.removeAttribute('href');
     } else {
       setCover(cover, item, preview);
-      source.href = externalURL(item);
+      if (item.videoParts) source.removeAttribute('href');
+      else source.href = externalURL(item);
     }
     if (!locked) renderExtras();
     buttons.forEach((button, buttonIndex) => {
@@ -381,7 +382,13 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
       takeover.onPlay();
       return;
     }
-    const frame = document.createElement('iframe');
+    const frame = document.createElement(item.videoParts ? 'video' : 'iframe');
+    if (item.videoParts) {
+      frame.controls = true;
+      frame.playsInline = true;
+      frame.poster = item.thumbnail;
+      frame.setAttribute('aria-label', item.title);
+    } else {
     const params = new URLSearchParams({
       autoplay: '1',
       playsinline: '1',
@@ -393,8 +400,9 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     frame.title = item.title + '（YouTube）';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    }
     const fail = () => {
-      if (playback === session)stopMovie({message: '埋め込みで再生できませんでした。「YouTubeで見る」から視聴できます。', restoreFocus: true});
+      if (playback === session)stopMovie({message: item.videoParts ? '動画を読み込めませんでした。もう一度再生してください。' : '埋め込みで再生できませんでした。「YouTubeで見る」から視聴できます。', restoreFocus: true});
     };
     const session = {trigger, timeout: setTimeout(fail, 12000)};
     playback = session;
@@ -408,6 +416,45 @@ function createMovieInventory(root, {characters, startMovieAudio, endMovieAudio,
     expand.hidden = false;
     frameHost.replaceChildren(frame);
     closeButton.focus({preventScroll: true});
+    if (item.videoParts) {
+      clearTimeout(session.timeout);
+      const controller = new AbortController();
+      let url;
+      session.player = {destroy() {
+        controller.abort();
+        frame.onerror = null;
+        if (url) URL.revokeObjectURL(url);
+        frame.pause();
+        frame.removeAttribute('src');
+        frame.load();
+      }};
+      frame.onloadedmetadata = () => { if (playback === session) setFeedback(); };
+      frame.onended = () => { if (playback === session) stopMovie({restoreFocus:true}); };
+      frame.onerror = fail;
+      const parts = new Array(item.videoParts.length);
+      let next = 0, received = 0;
+      async function download() {
+        while (next < parts.length && playback === session) {
+          const i = next++;
+          const response = await fetch(item.videoParts[i], {signal: controller.signal});
+          if (!response.ok) throw new Error('Video unavailable');
+          parts[i] = await response.blob();
+          if (playback !== session) return;
+          received += parts[i].size;
+          setFeedback('動画を読み込み中… ' + Math.floor(received * 100 / item.videoBytes) + '%');
+        }
+      }
+      Promise.all([download(), download(), download()]).then(() => {
+        if (playback !== session) return;
+        if (received !== item.videoBytes) return fail();
+        url = URL.createObjectURL(new Blob(parts, {type: 'video/mp4'}));
+        frame.src = url;
+        frame.play().catch(() => {
+          if (playback === session) setFeedback('動画内の再生ボタンを押してください。');
+        });
+      }).catch(fail);
+      return;
+    }
     loadYouTubeAPI().then(api => {
       if (playback !== session) return;
       session.player = new api.Player(frame, {

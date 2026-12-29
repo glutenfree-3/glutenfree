@@ -125,7 +125,7 @@
 
 #movieCover { object-fit: contain; }
 #movieFrame:empty { display: none; }
-#movieFrame iframe { display: block; width: 100%; height: 100%; border: 0; }
+#movieFrame :is(iframe,video) { display: block; width: 100%; height: 100%; border: 0; }
 
 html.movie-expanded, html.movie-expanded body { overflow: hidden; }
 
@@ -153,7 +153,7 @@ html.movie-expanded, html.movie-expanded body { overflow: hidden; }
   container-type: size;
 }
 
-.movie-preview[data-expanded] #movieFrame iframe {
+.movie-preview[data-expanded] #movieFrame :is(iframe,video) {
   width: min(100%, calc(100cqh * 16 / 9));
   height: auto;
   aspect-ratio: 16 / 9;
